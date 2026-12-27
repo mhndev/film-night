@@ -4,12 +4,19 @@ let ticket=0,movie=null,stream=null,hideTimer,waitTimer,activeRequest,choices=[]
 function request(path,body,independent=false,signal){
  return new Promise((ok,fail)=>{
   let url=new URL(path,site);
-  if(url.origin!==site||body&&url.pathname!==signPath)return fail(Error('Address unavailable'));
+  if(url.origin!==site||url.username||url.password||body&&url.pathname!==signPath)return fail(Error('Address unavailable'));
+  if(tvPlatform.nativePages){
+   const task=tvPlatform.page(url.pathname+url.search,body,signal);
+   if(!independent)activeRequest=task;
+   task.promise.then(ok,fail);return
+  }
   let xhr=new XMLHttpRequest();if(!independent)activeRequest=xhr;
   xhr.open(body?'POST':'GET',url.href);xhr.timeout=16000;xhr.withCredentials=true;
   if(body)xhr.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
   xhr.onload=()=>{if(xhr.status!==200||new URL(xhr.responseURL||url.href).origin!==site)return fail(Error('The site returned '+xhr.status+'.'));ok(xhr.responseText)};
-  xhr.onerror=xhr.ontimeout=xhr.onabort=()=>fail(Error('The movie site did not respond. Check the TV connection and try again.'));
+  xhr.onerror=xhr.ontimeout=xhr.onabort=()=>fail(Error(['web','titan'].includes(tvPlatform.target)
+   ?'Movie site unavailable. Check the network and whether the site permits this TV app’s web address and cookies.'
+   :'The movie site did not respond. Check the TV connection and try again.'));
   if(signal)signal.addEventListener('abort',()=>xhr.abort(),{once:true});
   xhr.send(body||null);
  });
@@ -196,8 +203,11 @@ function startVideo(src,name,id,ep='',files=[]){
   hud()
  };
  v.onplaying=()=>{if(movie===v){clearTimeout(waitTimer);$('#wait').hidden=true;hud()}};
- v.onpause=()=>{if(movie===v){remember();hud()}};
- v.onwaiting=waiting;
+ // Some WebViews report a late waiting event after a remote pause.
+ // A deliberately paused frame must not time out as a failed stream.
+ v.onpause=()=>{if(movie===v){clearTimeout(waitTimer);$('#wait').hidden=true;remember();hud()}};
+ v.onplay=()=>{if(!v.paused&&v.readyState<3)waiting()};
+ v.onwaiting=()=>{if(!v.paused)waiting()};
  v.ontimeupdate=()=>{if(v===movie){clockDisplay();if(Math.abs(v.currentTime-checkpoint)>8){checkpoint=v.currentTime;remember()}}};
  v.onended=()=>{if(v===movie){let isTest=!currentFilm;back();if(isTest)notify('Playback test complete')}};
  v.onerror=()=>fail('The TV could not load this video.  •  V'+(v.error?v.error.code:0));
@@ -500,7 +510,7 @@ function beginSeek(key){
  },100)
 }
 document.addEventListener('keyup',e=>{
- if(seeking&&e.keyCode===seeking.key){e.preventDefault();finishSeek()}
+ if(seeking&&tvPlatform.key(e)===seeking.key){e.preventDefault();finishSeek()}
 });
 window.addEventListener('blur',()=>finishSeek(true,false));
 function playerKey(k){

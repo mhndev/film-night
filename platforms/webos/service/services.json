@@ -1,0 +1,5 @@
+{
+  "id":"io.github.mhndev.filmnight.pages",
+  "description":"Film Night site session",
+  "services":[{"name":"io.github.mhndev.filmnight.pages"}]
+}

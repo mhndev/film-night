@@ -185,7 +185,7 @@ function collectionFor(id,extra=[]){
 function sequelKey(root){return words(root).replace(/^the /,'')}
 async function findSequels(id,panel,previous){
  const film=films[id];
- if(!window.tizen||film.kind!=='film'||!film.year||familyById.has(id)||document.hidden)return;
+ if(!tvPlatform.connected()||film.kind!=='film'||!film.year||familyById.has(id)||document.hidden)return;
  const root=numberedFilm(film).root,key=sequelKey(root);
  if(key.length<3||key.length>80||/^\d+$/.test(key))return;
  const stillOpen=()=>modal==='detail'&&detailId===id&&panel===overlay.firstElementChild&&!movie;

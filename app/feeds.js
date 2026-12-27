@@ -232,7 +232,7 @@ async function loadMovieCollection(name,feed,fresh){
 }
 async function loadFeed(name,more=false){
  const feed=liveFeeds[name];
- if(!feed||feed.busy||!window.tizen||document.hidden||movie||Date.now()<feed.retry)return;
+ if(!feed||feed.busy||!tvPlatform.connected()||document.hidden||movie||Date.now()<feed.retry)return;
  const fresh=feed.at&&Date.now()>=feed.at&&Date.now()-feed.at<(feed.lifetime||feedLifetime);
  const prefilling=feed.auto>feed.pages||(feed.sources&&feed.more)||(feed.archive&&feed.archivePages<moviePrefill);
  if(fresh&&(!feed.more||!more&&!prefilling))return;
@@ -276,14 +276,14 @@ function afterFeedLogin(){
  refreshFeeds()
 }
 function refreshFeeds(){
- if(!window.tizen||document.hidden||movie)return;
+ if(!tvPlatform.connected()||document.hidden||movie)return;
  for(const name of liveNames)loadFeed(name)
 }
 function extendFeed(name,index,length){
  if(index+16>=length)loadFeed(name,true)
 }
 function startFeeds(){
- if(!window.tizen)return;
+ if(!tvPlatform.connected())return;
  refreshFeeds();
  document.addEventListener('visibilitychange',refreshFeeds);
  setInterval(()=>{if(!modal&&[1,2,3].includes(page))refreshFeeds()},15*60*1000)

@@ -211,7 +211,7 @@ function details(id,i=0,checked=false){
 function changePage(i,collection=0){
  backState=null;
  clearTimeout(chartTimer);clearTimeout(lookupTimer);searchSeq++;searchBusy=false;
- page=i;if(i===4)listTab=0;if(i===5)openChart(collection);if(i===0)rescan();filter=0;y=0;x=collection;offsets={};zone=['keys','hero','filter','filter','filter','lists'][page];render();if(i===4&&window.tizen)syncLists();if([1,2,3].includes(i))refreshFeeds();
+ page=i;if(i===4)listTab=0;if(i===5)openChart(collection);if(i===0)rescan();filter=0;y=0;x=collection;offsets={};zone=['keys','hero','filter','filter','filter','lists'][page];render();if(i===4&&tvPlatform.connected())syncLists();if([1,2,3].includes(i))refreshFeeds();
 }
 function go(z,i=0,j=0){zone=z;x=i;y=j;position()}
 function back(){
@@ -285,10 +285,16 @@ function action(a){
  if(cmd==='refreshLists')return syncLists(true);
  if(cmd==='listTab'){listTab=+v;x=listTab;zone='filter';render();if(result.length)go('grid');return}
  if(cmd==='play'){detailId=v;return connectFilm(v)}
- if(cmd==='account'){detailId='';return account()}
+ if(cmd==='account'){
+  detailId='';
+  if(['samsung','preview'].includes(tvPlatform.target))return account();
+  return box('account','Playback settings','Use the silent test clip to check video and remote controls without signing in.',
+   button('test','Test player')+button('siteAccount','Movie site')+button('close','Back'))
+ }
+ if(cmd==='siteAccount')return account();
  if(cmd==='close')return closePanel();
  if(cmd==='back')return back();
- if(cmd==='exit'){try{tizen.application.getCurrentApplication().exit()}catch(_){closePanel()}return}
+ if(cmd==='exit'){closePanel();tvPlatform.exit();return}
  playbackAction(cmd,v);
 }
 function move(k){
@@ -368,7 +374,7 @@ function move(k){
 }
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(b&&!b.disabled)action(b.dataset.act)});
 document.addEventListener('keydown',e=>{
- const k=e.keyCode;
+ const k=tvPlatform.key(e);
  if(modal==='person'&&(k===415||k===10252)){
   e.preventDefault();if(!e.repeat)jumpToNames();return
  }
@@ -391,7 +397,7 @@ document.addEventListener('keydown',e=>{
   if(modal==='similar'&&b.startsWith('recommend:'))chooseSimilar(b.split(':')[1],true);else if(modal==='episodes'||modal==='seasons')action(b);else if(modal==='detail')action('play:'+(b.startsWith('chapter:')?b.split(':')[1]:detailId));else if(!modal&&b.startsWith('card:'))action('play:'+b.split(':')[2]);else if(!modal&&zone==='hero')action('play:'+pick().id)
  }
 });
-try{['MediaPlay','MediaPause','MediaPlayPause','MediaStop','MediaRewind','MediaFastForward'].forEach(n=>{try{tizen.tvinputdevice.registerKey(n)}catch(_){}})}catch(_){}
+tvPlatform.register();
 render();
 overlay.addEventListener('input',e=>{if(e.target.tagName==='INPUT')e.target.parentElement.classList.toggle('full',!!e.target.value)});
 overlay.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')mx=$$('.login input').indexOf(e.target)});

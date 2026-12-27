@@ -86,7 +86,7 @@ function indexSiteDirectory(html){
  return added
 }
 async function refreshDirectory(){
- if(!window.tizen||document.hidden||movie)return;
+ if(!tvPlatform.connected()||document.hidden||movie)return;
  try{
   const html=await memberPage('/page/top-films/',true);
   if(!needsLogin(html)&&indexSiteDirectory(html)&&page===5&&!modal)render()

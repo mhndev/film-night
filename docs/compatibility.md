@@ -12,11 +12,12 @@
 | Samsung Tizen 6.5, generally 2022 | Chromium M85. | Experimental. Test the actual package before relying on it. |
 | Samsung Tizen 6.0 with the original 2021 engine | Chromium M76. The app uses optional chaining and nullish coalescing, which this generation cannot parse. | Expect startup failure on the original engine. A compatibility build and separate testing would be needed. |
 | Samsung Tizen 5.5 or earlier, legacy Smart Hub, signage | Below the widget's platform declaration or a different device profile. | Outside the current target. |
-| Android TV, Google TV, LG webOS, Apple tvOS, Roku | Different app package, input, storage and media systems. | See the [porting guide](ports.md). No APK, IPK, Apple TV build or Roku channel is included. |
+| Android TV, Google TV, Fire OS, LG webOS TV, Titan OS, web and Apple TV | Experimental builds. No verified physical devices on these platforms yet. | Use the [platform guide](ports.md) for test results and installation. |
+| Panasonic and other multi-OS brands | The installed OS decides which package can run. | [Choose your TV](../README.md#choose-your-tv) by OS. There is no native Roku, TiVo, Vega or My Home Screen build. |
 
 The widget declares `required_version="6.0"` in [config.xml](../app/config.xml). This controls platform eligibility. It cannot guarantee that scripts parse, credentials persist or a particular stream plays. Samsung's [TV model groups](https://developer.samsung.com/smarttv/develop/specifications/tv-model-groups.html) and [web engine table](https://developer.samsung.com/smarttv/develop/specifications/web-engine-specifications.html) are the sources for the model and engine mapping. The compatibility judgments above are project estimates.
 
-## Check another TV in ten minutes
+## Check another Samsung TV
 
 1. **Identify it.** Find the full model under Support → About This TV. After [connecting](samsung.md), run `sdb -s "$TV_IP:26101" capability` and note only the profile and platform version. Verify the DUID is covered by the distributor certificate.
 2. **Cold start.** Launch twice. Check for a visible focus ring, no cropped main controls, Back returning from detail, and usable English and Persian keyboards.

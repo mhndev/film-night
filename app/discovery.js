@@ -125,7 +125,7 @@ async function openSimilar(id){
  const pending={id,ids:[],index:0,loading:true};
  drawSimilar(pending);
  let items=[],timeout;
- if(window.tizen){
+ if(tvPlatform.connected()){
   try{
    const url='/archive/category/suggestions/?type=film&ref='+encodeURIComponent(id);
    const response=await Promise.race([fetchCatalog(url,true),new Promise(resolve=>{timeout=setTimeout(resolve,5500)})]);

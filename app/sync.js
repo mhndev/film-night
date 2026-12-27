@@ -178,7 +178,7 @@ async function changeMembership(id,kind){
  }finally{writing=false}
 }
 function startLists(){
- if(!window.tizen)return;
+ if(!tvPlatform.connected())return;
  syncLists();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncLists()});
  setInterval(()=>{if(!document.hidden&&!modal&&page===4&&Date.now()-lastSync>45000)syncLists()},60000)

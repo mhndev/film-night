@@ -1,0 +1,7 @@
+{
+  "name": "io.github.mhndev.filmnight.pages",
+  "private": true,
+  "version": "1.0.0",
+  "main": "service.js",
+  "dependencies": {"tough-cookie":"5.1.2"}
+}

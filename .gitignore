@@ -27,3 +27,19 @@ node_modules/
 .DS_Store
 .vscode/
 .idea/
+
+# Per-platform build products, local configuration and signing
+.gradle/
+**/build/
+**/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+*.ipk
+*.ipa
+*.mobileprovision
+*.xcuserstate
+xcuserdata/
+DerivedData/
+__pycache__/

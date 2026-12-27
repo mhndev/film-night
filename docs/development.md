@@ -1,8 +1,12 @@
 # Development and release handbook
 
-[Home](../README.md) · [Architecture](design.md) · [Samsung installation](samsung.md) · [Porting](ports.md)
+[Home](../README.md) · [Architecture](design.md) · [Samsung installation](samsung.md) · [Platform builds](ports.md)
 
-## Reproduce the build
+## Build for another TV
+
+Run `python3 scripts/build.py --help` for the target list. Read the [platform guide](ports.md) before installing SDKs or connecting to a device. The [build driver](../scripts/build.py) stages only runtime assets. The [platform adapter](../app/platform.js) handles remote keys, app exit and local page transports. The [catalog exporter](../scripts/catalog.cjs) feeds the native Apple app. Run `npm test` before rebuilding affected targets. Test each package on its own OS before promoting its compatibility status.
+
+## Reproduce the Samsung build
 
 Clone the repository locally. See the [engineering field notes](lessons.md) for the failures behind the regression tests. The reference environment used macOS, Node 24, npm 12, Python 3.13, Tizen CLI 2.5.25 and SDB 4.2.36. The CLI must have access to your Samsung signing profile. The app itself uses plain HTML, CSS and JavaScript. No server, npm runtime or transpiler is deployed to the TV.
 

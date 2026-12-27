@@ -4,7 +4,7 @@
 
 The acceptance test was simple. Turn off the development computer, sit on the sofa, find a movie with the remote and play it with sound. Then press Back and land on the poster you chose. Several prototypes passed one part of that test and failed another.
 
-These are the decisions behind version 2.26.0. The physical reference was a Samsung QN90F reporting Tizen 10.0. The earliest experiments predate the first Git snapshot. For later changes the links below point to code, repeatable checks and release notes. Measurements describe individual runs.
+These notes cover the decisions through version 2.27.0. The physical reference was a Samsung QN90F reporting Tizen 10.0. The earliest experiments predate the first Git snapshot. For later changes the links below point to code, repeatable checks and release notes. Measurements describe individual runs.
 
 | What went wrong | Start here |
 | --- | --- |
@@ -206,3 +206,13 @@ node --test tests/people-stability.test.cjs tests/collections.test.cjs tests/pla
 Use the [device checklist](compatibility.md) before extending a compatibility claim. In a temporary test build, collect only the counts and pass/fail results needed for the question. Replace that build with a clean signed release and compare runtime files to the reviewed commit. Keep diagnostic endpoints out of the shipped code.
 
 **For a public issue**, give the app version, TV model, platform, public title, exact button sequence, expected result and observed result. A synthetic example of a changed page is useful. Leave out personal photos, account details, cookies, device IDs, home addresses, raw site responses, signed media links, certificates and widgets.
+
+## When the home screen lost its right half
+
+The first Android emulator run had a 1920 × 1080 display and a pixel density of 2. A fixed viewport 1920 CSS pixels wide rendered much too large. [The build step](../scripts/build.py) now uses device width on the new web-based targets. The same layout fits the whole display and preserves the original Samsung viewport.
+
+A second issue surfaced when pressing Pause as a frame loaded. The engine could emit a late waiting event, leave the loading label over a paused picture and eventually report a timeout. The player now clears the timer on Pause and waits again on Resume only if the video actually needs data. The [emulator captures](ports.md#android-emulator-checks) show the corrected layout and paused clip.
+
+## Why the same catalog has several packages
+
+The shared part is easiest to test with a bundled title list, local posters and a silent clip. Account access depends on where a platform stores cookies. Android can share its WebView jar with a native page client. LG needs an on-TV service with its own jar. A hosted Titan page still needs permission from the provider to read responses from another origin. Apple TV uses native views and an exported catalog. This is why the [verification checklist](ports.md#verify-a-model) records local playback, real sign-in and movie playback separately.

@@ -1,93 +1,125 @@
-# Bringing Film Night to another TV
+# Build Film Night for your TV
 
-[Home](../README.md) · [Current design](design.md) · [Tested hardware](compatibility.md)
+[Choose your TV](../README.md#choose-your-tv) · [Samsung installer](samsung.md) · [Compatibility](compatibility.md) · [Development](development.md)
 
-**This is an implementation guide.** The working project targets Samsung Tizen. There is no Android APK in this repository. A Samsung widget cannot be renamed into an APK. An Android TV version would run on an existing Android TV or Google TV device. It does not require replacing the operating system on the Samsung.
+## Before you build
 
-## What to keep
-
-Retain the remote behavior, catalog data, artwork where permitted, list semantics, search cases and error recovery. Give each platform its own implementation of focus, lifecycle, secure storage, network sessions and video playback. First reproduce the offline experience. Then connect a permitted test account. The finished app should play with the development machine switched off.
-
-| Samsung behavior | Android TV or Google TV implementation |
-| --- | --- |
-| Home, shelves, search, details | Kotlin and Compose for TV. Stable item keys by site ID. Restore focus by screen, row and ID. |
-| Website session | One scoped HTTPS client and cookie jar for the authorized account. Keep the provider behind a repository interface. |
-| HTML parsing | Prefer the provider's documented API where available. Otherwise, when permitted, port the small page parsers and validate against synthetic fixtures. |
-| Local state | Room for titles, chart and progress. DataStore for small preferences. Protect secret material with Android Keystore. |
-| hls.js and HTML video | Media3 ExoPlayer with HLS support and a MediaSession. Use native subtitle and track selection. |
-| Key events | D-pad and media buttons. Handle press and release for seeking. Let system Home, volume and accessibility controls work normally. |
-| Tizen signing and SDB | Android signing, APK and ADB for local tests. Keep the signing identity for subsequent updates. |
-
-## Android TV implementation sequence
-
-### 1. Create a TV application
-
-In Android Studio create a Kotlin TV project with [Compose for TV](https://developer.android.com/training/tv/playback/compose). Use an application ID you control. Provide a banner, icon, TV theme and an exported launcher activity. For a TV-only application merge the relevant entries below into the generated manifest. The activity and drawable names must exist in the project.
-
-```xml
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-feature android:name="android.software.leanback" android:required="true" />
-    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-    <application android:banner="@drawable/tv_banner" android:usesCleartextTraffic="false">
-        <activity android:name=".MainActivity" android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-        </activity>
-    </application>
-</manifest>
-```
-
-Check Google's [TV project setup](https://developer.android.com/training/tv/get-started/create) and [D-pad navigation guide](https://developer.android.com/training/tv/get-started/navigation). Make every action reachable without touch. Test focus restoration when the results reorder and when the player closes.
-
-### 2. Get the local clip working
-
-Copy the silent `app/test.mp4` into the prototype's `app/src/main/assets/test.mp4`. Add the same compatible release of `androidx.media3:media3-exoplayer`, `media3-exoplayer-hls`, `media3-ui` and `media3-session` to the Android app. Start with a player bound to a PlayerView. This Kotlin fragment assumes an existing view and activity context.
-
-```kotlin
-val player = ExoPlayer.Builder(context).build()
-playerView.player = player
-val session = MediaSession.Builder(context, player).build()
-player.setMediaItem(MediaItem.fromUri("asset:///test.mp4"))
-player.prepare()
-player.play()
-```
-
-Create one player for the active screen. On teardown detach the view, release the session and release the player. Preserve position before leaving playback. Respect pause and audio focus on backgrounding. Follow [Media3 setup](https://developer.android.com/media/media3/exoplayer/hello-world), [HLS playback](https://developer.android.com/media/media3/exoplayer/hls) and [MediaSession integration](https://developer.android.com/media/media3/session/control-playback).
-
-### 3. Implement a small provider interface
-
-Define operations for search, chart pages, title details, playback choices, account lists and membership updates. Keep opaque IDs and temporary media URLs separate. Start with a fake provider backed by test data. Reproduce the English and Persian cases in [rank tests](../tests/rank.test.cjs) and the incremental ordering in [sort tests](../tests/sort.test.cjs).
-
-For real playback, use a supported account flow and a media URL the account is authorized to play. Keep sign-in requests on the trusted site origin. Configure the player to send credentials only to origins that require and are allowed to receive them. Do not copy browser cookies, persist temporary stream links or forward account headers across arbitrary redirects. Use [Android Keystore](https://developer.android.com/privacy-and-security/keystore) for key protection. Clear account data on sign-out.
-
-### 4. Match the playback and sync behavior
-
-- Offer Auto and stream-provided quality tiers. Use [Media3 track selection](https://developer.android.com/media/media3/exoplayer/track-selection) for languages and quality. Attach available external subtitles as MediaItem subtitle configurations and test Persian shaping and text direction.
-- On a tap jump ten seconds. On hold, use elapsed time from a monotonic clock, pause if necessary and update only the preview. Commit one seek on key-up. Restore the prior play state. Check the distances in [hold tests](../tests/hold.test.cjs), including preview moves of 40 seconds at two seconds, 600 seconds at eight seconds and 1,240 seconds at ten seconds for long videos. The 32× cap begins at ten seconds.
-- Save the stream identifier with resume position. Do not apply a previous episode's offset to a new one. The current Samsung client stores one checkpoint per title.
-- Keep Watchlist, Favorites and Watched independent. Read before a toggle, verify the collection afterward and never retry an uncertain toggle blindly. Use [list tests](../tests/list.test.cjs) for interrupted responses.
-
-### 5. Validate an Android build
-
-Use a TV emulator first, then a real TV for remote repeat timing, codecs, subtitles, sleep and audio routing. In the **new Android project**, enable debugging only on the intended test device and use Android Studio Run or [ADB](https://developer.android.com/tools/adb). For a conventional debug variant, replace the serial with the one reported by ADB.
+1. Open Settings on the TV. Record the OS, version and model. Keep serial numbers, account details and pairing codes private.
+2. Check the [OS table](../README.md#choose-your-tv). For example, a Panasonic with Google TV takes the Android build. One with Fire OS takes the Fire OS build. [Panasonic also sells other platforms](https://television.panasonic.com/en-gb/pages/faqs). Stop if the OS is unknown or unsupported.
+3. Use a local checkout, Python 3.10+ and the tools for your target only. The development tests use Node 24 and npm. From the repository root run the following.
 
 ```sh
-./gradlew :app:assembleDebug
-adb devices
-adb -s YOUR_DEVICE_SERIAL install -r app/build/outputs/apk/debug/app-debug.apk
+npm ci --ignore-scripts
+npm test
+python3 scripts/build.py --help
 ```
 
-Test with the developer computer offline. A successful emulator run does not establish hardware decoder support. Record the device, OS, app version and results using the [checklist](compatibility.md).
+Choose one or more targets. For example, this builds both Android variants.
 
-## Other platforms
+```sh
+python3 scripts/build.py android fireos
+```
 
-| Platform | First milestone | Main work before parity |
-| --- | --- | --- |
-| LG webOS | Start a [webOS web app](https://webostv.developer.lge.com/develop/getting-started/build-your-first-web-app) and load the packaged Home interface. Use LG's [Developer Mode app](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app) for testing. | Supply appinfo.json and IPK packaging. Replace Tizen key registration, lifecycle and exit. Test storage, credentialed requests, HLS and remote focus on each engine. |
-| Apple TV | Build a tvOS project and play the local clip with [AVPlayer](https://developer.apple.com/documentation/avfoundation/avplayer) and [AVPlayerViewController](https://developer.apple.com/documentation/avkit/avplayerviewcontroller). | Recreate navigation in SwiftUI or UIKit, adapt focus and Siri Remote input, use Keychain for secrets and implement an authorized networking layer. |
-| Roku | Build a [SceneGraph and BrightScript app](https://developer.roku.com/docs/dev/getting-started) with a poster grid and the local playback test. | Reimplement the UI and player integration. Validate the provider's sign-in model, supported stream formats and account storage before investing in full search. |
+The [builder](../scripts/build.py) stages runtime files into `dist/`, replaces the selected generated folders, prints the output paths and returns a failure if any target failed. Build multiple targets in one command to avoid concurrent access to shared resources. The builder does not install, publish or host anything. Keep personal files out of `dist/`. Use the same signing identity for subsequent installations. Deleting the app to change signatures may erase local data.
 
-A platform port is complete only after testing real remote navigation, sign-in renewal, online sound and video, subtitle rendering, resume and independent list changes. Distribution outside personal testing also needs a review of provider permissions, artwork rights and platform policies.
+**What has been verified** — All eight target names built on a Mac. Only the Samsung QN90F has verified real movie playback, on a prior release. An Android emulator and a desktop browser checked local video. No new target has passed an end-to-end account and online playback test on a physical TV. A working home screen alone cannot prove this.
+
+## Samsung Tizen
+
+Use the [Samsung signing and installation guide](samsung.md) for Tizen Studio, the Samsung certificate extension, TV Developer Mode and registration. The **Host PC IP** is the computer. The installer targets the TV. Once your signing profile exists, build locally.
+
+```sh
+python3 scripts/build.py samsung --profile FilmNightTV
+```
+
+The output is `dist/FilmNight.wgt`. The [existing installer](../scripts/tv.py) remains available. A widget signed for one TV may exclude a friend's TV. Build a fresh widget using the appropriate certificate. Once installed, the Samsung app can run with your computer asleep.
+
+## Android TV and Fire OS
+
+Use `android` for [Android TV and Google TV](https://developer.android.com/training/tv/get-started/create). Use `fireos` for [Android-based Fire OS](https://developer.amazon.com/docs/fire-tv/fire-os-overview). These builds require API 26+ and a recent [WebView](https://developer.android.com/reference/android/webkit/WebView) that can run modern JavaScript, IndexedDB and HTML video. An older WebView may fail even when the APK installs. Amazon's [Vega OS](https://developer.amazon.com/docs/vega/latest/run-apps) requires a separate target.
+
+Install JDK 17, Gradle 8.11.1 and Android SDK Platform 35, Build Tools 35.0.1 and Platform Tools. Set `ANDROID_HOME` to the SDK location. Put `gradle` and `adb` on PATH or set `GRADLE` to the Gradle executable. The first build downloads the Gradle plugin and dependencies. For an already populated cache, set `GRADLE_OFFLINE=1`.
+
+```sh
+python3 scripts/build.py android
+adb devices -l
+adb -s YOUR_DEVICE_SERIAL install -r dist/android/FilmNight-android-debug.apk
+adb -s YOUR_DEVICE_SERIAL shell am start -n io.github.mhndev.filmnight/.MainActivity
+```
+
+Enable developer debugging and pair your own TV before the ADB steps. Confirm the TV's prompt. Replace YOUR_DEVICE_SERIAL with the exact device shown by ADB. For Fire OS use these commands instead.
+
+```sh
+python3 scripts/build.py fireos
+adb -s YOUR_DEVICE_SERIAL install -r dist/fireos/FilmNight-fireos-debug.apk
+adb -s YOUR_DEVICE_SERIAL shell am start -n io.github.mhndev.filmnight.fire/io.github.mhndev.filmnight.MainActivity
+```
+
+Disable debugging after testing. Both APKs are locally debug-signed development packages. Store distribution needs separate release signing and review. The [activity](../platforms/android/src/main/java/io/github/mhndev/filmnight/MainActivity.java) serves bundled content inside the app, keeps the top-level page local and sends it a dedicated message port. A [site client](../platforms/android/src/main/java/io/github/mhndev/filmnight/Site.java) shares the WebView cookie store and restricts page requests and redirects to the movie provider. Playback uses the device web engine, including its codec limits.
+
+### Android emulator checks
+
+| Home after Back | Silent test paused with the remote |
+| --- | --- |
+| ![Android emulator home screen](android-home.png) | ![Android emulator with the silent clip paused](android-playback.png) |
+
+These captures come from an Android API 36 emulator at 1920 × 1080 with a television display profile. It used the general Android system image. The test did not cover a physical remote, the Android TV launcher or Fire OS.
+
+## LG webOS TV
+
+Start with webOS TV 24 or 25. The [bundled service](../platforms/webos/service) targets the [Node 16 runtime](https://webostv.developer.lge.com/develop/guides/js-service-basics). LG documents that [packaged web apps lack browser cookie support](https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine). A private JavaScript service handles the app's movie pages with an in-memory cookie jar. Closing the service loses that session. A first-visit page that requires browser JavaScript or a stream requiring the service's cookies can still block playback.
+
+Install the [LG CLI](https://webostv.developer.lge.com/develop/getting-started/build-your-first-web-app). These commands keep the CLI outside the source tree's dependencies on macOS and Linux.
+
+```sh
+npm install --prefix dist/lg-tools @webos-tools/cli@3.2.6
+export PATH="$PWD/dist/lg-tools/node_modules/.bin:$PATH"
+python3 scripts/build.py webos
+```
+
+On the TV follow [LG Developer Mode](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app), including Key Server. Add the TV as `livingroom` using the connection values in LG's guide. Use the actual IPK filename printed by the builder.
+
+```sh
+ares-setup-device
+ares-novacom --device livingroom --getkey
+ares-install -d livingroom dist/webos/io.github.mhndev.filmnight_2.27.0_all.ipk
+ares-launch -d livingroom io.github.mhndev.filmnight
+```
+
+Monitor the developer session expiry. Check [Back](https://webostv.developer.lge.com/develop/guides/back-button) on a dialog and at Home. Confirm the service accepts its own app's requests before relying on live lists.
+
+## Titan OS and web
+
+```sh
+python3 scripts/build.py titan web
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/titan/site
+```
+
+Open [the local preview](http://127.0.0.1:8080/) on the computer. Stop it with Ctrl+C. This loopback server is only for local testing. The two archives, `dist/titan/FilmNight-titan.zip` and `dist/web/FilmNight-web.zip`, contain static site files. They cannot be installed by copying the ZIP onto a TV.
+
+For [Titan OS](https://docs.titanos.tv/introduction), serve only the contents of `dist/titan/site/` on a trusted HTTPS origin. Follow [DevView](https://docs.titanos.tv/devviewinstall) to configure the test URL and pair a supported TV through the partner sandbox. Check the [remote keys](https://docs.titanos.tv/remote-control). A public listing requires a separate distribution process. A hosted build needs a reachable host whenever it loads. Your computer can sleep if another trusted server hosts it. No site is deployed by this repository.
+
+For the generic web preview, use `dist/web/site/` on a modern 16:9 browser. This fallback requires opening the browser. Native app launch is unavailable there.
+
+**Account limitation** — Hosted versions use credentialed browser requests. The movie provider must permit the exact hosted origin and cookies, and media servers must allow playback. A desktop test encountered blocked cross-origin requests. Expect only bundled browsing and the silent clip until the provider permits access. Never enter login details on an untrusted host, disable browser security or forward credentials through a public proxy.
+
+## Apple TV
+
+Use a Mac with Xcode and the tvOS SDK. The project was built with Xcode 26.2 for tvOS 17+. It uses SwiftUI and [AVKit](https://developer.apple.com/documentation/avkit/videoplayer). This targets an Apple TV device.
+
+```sh
+python3 scripts/build.py appletv appletv-sim
+open platforms/apple/FilmNight.xcodeproj
+```
+
+The command exports the shared catalog, artwork and silent clip to `dist/apple-res/`. Keep that directory when running Xcode. Device and simulator bundles are `dist/appletv/FilmNight.app` and `dist/appletv-sim/FilmNight.app`. Both command-line builds have signing disabled. For hardware choose your team and a unique bundle ID in Signing & Capabilities, pair your Apple TV in Xcode and run the target. For a simulator install the matching runtime and choose a tvOS simulator. Distribution also needs production art, signing and review.
+
+The [native preview](../platforms/apple/FilmNight.swift) supports poster rows, local search and aliases, related collection entries, on-device My List, episode groups, a silent test and an experimental [site client](../platforms/apple/Provider.swift) for direct HTTPS MP4 or HLS sources. The app keeps its session in memory. Use **Clear session** to remove it. No password is bundled. Live catalog refresh, website list sync, the Samsung season carousel and custom seek previews are absent. First-visit JavaScript and media requiring special headers or cookies may prevent streaming.
+
+## Verify a model
+
+1. With no account, cold launch twice. Check all four edges, readable text and a visible focus indicator.
+2. Open details, press Back, search for Home Alone and confirm focus returns to the correct control.
+3. Select the profile icon → **Test player**, or **Test player** at the top on Apple TV. Start, pause, wait 30 seconds, resume and exit the silent clip. The other web-based builds put account settings under **Movie site**.
+4. Only on a trusted build, use your own authorized account. Confirm a real title plays with sound, try an episode, subtitles and seeking, then relaunch and check session behavior. Test signing out. Put the development computer to sleep during playback if the build is intended to be standalone.
+5. Record model, OS version, app version and which steps passed. Redact network details, serial numbers, passwords, cookies, account names and stream URLs. Record only the steps actually verified.

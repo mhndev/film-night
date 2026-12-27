@@ -1,5 +1,12 @@
 # Film Night change history
 
+## 2.27.0 — Build for multiple TV operating systems
+
+- Select targets with [one build command](docs/ports.md). Keep Samsung signing, add Android TV and Fire OS debug APKs, an LG webOS IPK with a local service, and hosted Titan OS and web builds.
+- Export the shared catalog to a native tvOS preview with local lists, search, collection links, episode groups and AVKit playback. Device signing and physical testing remain open.
+- Open the silent test directly from the profile on new web-based targets. Scale layouts to the device width and avoid a loading timeout while deliberately paused.
+- All 31 automated checks passed. Verified remote navigation and silent video in an Android emulator and the Titan package in a desktop browser. Both Apple targets compiled. No new physical TV or online streaming session was verified for this release.
+
 ## 2.26.0 — Alternate movie titles and Similar movies
 
 - Match international names and nicknames, preserve alternate labels as listings change and show the matched alias in details.

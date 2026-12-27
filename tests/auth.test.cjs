@@ -1,6 +1,6 @@
 const fs=require('fs'),{webcrypto:crypto}=require('node:crypto'),{indexedDB}=require('fake-indexeddb'),assert=require('node:assert/strict');
 let mem={},read=(k,d)=>mem[k]??d,save=(k,v)=>mem[k]=v;
-const scripts=['vault.js','playback.js'].map(f=>fs.readFileSync('app/'+f,'utf8')).join('\n');
+const scripts=['vault.js','platform.js','playback.js'].map(f=>fs.readFileSync('app/'+f,'utf8')).join('\n');
 const document={addEventListener(){}},window=document;
 eval(scripts+'\n;global.api={vault,memberPage,verifyPair,stub:(fn)=>request=fn}');
 (async()=>{

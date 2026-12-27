@@ -1,6 +1,6 @@
 {
   "name": "film-night",
-  "version": "2.26.0",
+  "version": "2.27.0",
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.cjs"

@@ -1,0 +1,10 @@
+{
+  "title":"Film Night",
+  "type":"web",
+  "main":"index.html",
+  "icon":"icon.png",
+  "vendor":"Film Night",
+  "requiredACG":[],
+  "resolution":"1920x1080",
+  "disableBackHistoryAPI":true
+}
