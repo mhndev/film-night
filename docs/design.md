@@ -116,6 +116,12 @@ For supported HLS on a compatible runtime, the bundled hls.js player handles ada
 
 A tap skips 10 seconds. A hold previews a position, pauses the video as needed and commits one seek on release. The multiplier applies to a base preview rate of 20 media seconds per real second. At 2, 4, 6, 8 and 10 seconds the multiplier becomes 2×, 4×, 8×, 16× and 32×. It stays at 32× until release. The preview clamps at the start and end. Paused playback stays paused. This avoids starting a new network seek on every repeat event.
 
+### Seek thumbnails
+
+After a half-second hold, a second muted video shows nearby scenes above the playhead. The preview uses the same source with its own element and, for HLS, a separate reader capped at the lowest quality. The app displays the video element directly because drawing a frame on a canvas returned black pixels on the reference set. The main video remains paused until release. A separate reader uses extra bandwidth while active. It keeps one preview seek outstanding, samples a few times per second and can lag behind the displayed target. The target time determines the actual jump.
+
+The preview closes at 8×, on release, when leaving playback or after a failed or stalled request. The app drops back to the timestamp when the main video exceeds 1920 × 1080 or the active HLS level reports a non-AVC codec or more than 30 fps. See [Samsung’s dual video playback limits](https://developer.samsung.com/smarttv/develop/guides/multimedia/simultaneous-video-playback.html). The app does not save thumbnail frames or media URLs to disk.
+
 ## Trust boundaries and limitations
 
 - The app needs to decrypt the stored login to renew a session. A non-exportable key does not prevent code running as the app from using it. Treat the TV, source and signing keys as trusted. Anyone with the remote may use the active account.

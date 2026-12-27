@@ -41,6 +41,12 @@ The TV remembers one playback position per show, including which version you pla
 | Hold Left or Right | Preview backward or forward. The preview speed doubles every 2 seconds. It reaches 2× at 2 seconds, 4× at 4 seconds, 8× at 6 seconds, 16× at 8 seconds and stays at 32× from 10 seconds onward. Release to jump to the displayed time. |
 | Back | Close the player, return to browsing, or bring up the exit prompt |
 
+### Find a scene
+
+After half a second, a small muted preview follows the progress bar through **1×**, **2×** and **4×** on compatible videos. Watch the time below the picture. The picture updates in steps and can trail the timestamp while loading. Release to jump to the indicated time. If you started paused, press **OK** to play.
+
+At **8×**, **16×** and **32×**, the picture closes and the timestamp keeps moving. You can also see just the time on 4K videos or when the preview cannot load. A quick tap still skips ten seconds.
+
 ## Watchlist and Favorites
 
 Open **My List** in the top menu. Use **Left** and **Right** to switch between **Watchlist** and **Favorites**. Press **Down** to browse the posters. A check mark means the title is on your Watchlist. A red heart means it is in Favorites. A title can be in both.

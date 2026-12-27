@@ -132,7 +132,15 @@ input:focus,.field.full input{opacity:1;background:#35353a}
 #caption span{background:#000b;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:.14vw .45vw;border-radius:.15vw}
 #hud:not([hidden])~#caption{bottom:27%}
 
-#seekBadge{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#101014ec;border-radius:.65vw;border-bottom:.22vw solid var(--red);font-size:2.05vw;line-height:1.3;padding:.7vw 1.5vw;font-weight:bold;font-variant-numeric:tabular-nums;white-space:pre}
+.timeline{position:relative}
+#hud.scrubbing h2,#hud.scrubbing #sound,#hud.scrubbing~#caption{visibility:hidden}
+#hud.scrubbing #buffer{position:relative}
+#hud.scrubbing #buffer:after{content:"";position:absolute;right:0;top:50%;transform:translate(50%,-50%);width:1.04vw;height:1.04vw;border-radius:50%;background:var(--red);box-shadow:0 0 0 .16vw white}
+#seekCard{position:absolute;bottom:1.35vw;width:17vw;left:clamp(8.5vw,var(--at),calc(100% - 8.5vw));transform:translateX(-50%);border:.15vw solid #fff;border-radius:.54vw;overflow:hidden;box-shadow:0 .36vw 1.6vw #000b}
+#seekImage{height:0;overflow:hidden;visibility:hidden}
+#seekImage.ready{height:9.4vw;visibility:visible}
+#seekImage video{position:static;display:block;width:100%;height:9.4vw;object-fit:contain}
+#seekBadge{background:#101014fa;text-align:center;font-size:1.35vw;line-height:1.3;padding:.45vw 0;font-weight:bold;font-variant-numeric:tabular-nums;white-space:pre}
 .score,.rank{position:absolute;left:.42vw;top:.45vw;padding:.23vw .47vw;border-radius:.28vw;background:#0b0b10ee;color:#ffdc76;font-size:1.04vw;font-weight:700;line-height:1.3}
 .rank{top:auto;bottom:2.55vw;color:white;background:#ad1022;font-size:1.09vw}
 .filterBar{display:flex;align-items:center;gap:.9vw;margin:0 0 1.15vw}

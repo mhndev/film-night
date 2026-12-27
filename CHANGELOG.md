@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.16.0 — Scene previews on the timeline
+
+- Hold either direction for half a second to see a muted video preview above the seek target on compatible streams. The box follows the playhead through 4×. Faster speeds and unsupported streams keep the time label.
+- Keep the main player in place while sampling scenes. Remove the preview on release, Back, a media error or a stall. Preserve the existing tap distance, speed steps and paused state.
+- All 18 test files passed. The desktop preview used the silent test clip repeated as HLS. Temporary checks on the QN90F exercised MP4 and HLS playback, preview seeks, cleanup and resuming playback. No test server or reporting code ships in the release.
+
 ## 2.15.0 — Stable director and producer search
 
 - Prioritize featured surname prefixes, recognize initials and append website suggestions below existing names. Reuse matching suggestions as the viewer types or deletes letters.

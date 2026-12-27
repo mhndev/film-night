@@ -182,8 +182,9 @@ function hud(){
 }
 function startVideo(src,name,id,ep='',files=[]){
  cancelPlayback();captionFiles=files;currentFilm=id;currentEpisode=ep;
- popup('player','<div class="player"><video playsinline></video><div id="wait">Loading video…</div><div id="hud"><div id="seekBadge" hidden></div><h2>'+safe(name)+'</h2><div id="sound" dir="auto"></div><div class="seek"><span id="toggle"></span><span id="elapsed"></span><div class="timeline"><div id="buffer"></div></div><span id="duration"></span></div><div class="hints">←  10s &nbsp;&nbsp;&nbsp; OK &nbsp; Play / Pause &nbsp;&nbsp;&nbsp; 10s  → &nbsp;&nbsp;&nbsp; Hold up to 32× &nbsp;&nbsp;&nbsp; Back &nbsp; Close</div></div><div id="caption" hidden><span dir="auto"></span></div><div id="viewMenu" hidden></div></div>');
+ popup('player','<div class="player"><video playsinline></video><div id="wait">Loading video…</div><div id="hud"><h2>'+safe(name)+'</h2><div id="sound" dir="auto"></div><div class="seek"><span id="toggle"></span><span id="elapsed"></span><div class="timeline"><div id="buffer"></div><div id="seekCard" hidden><div id="seekImage"></div><div id="seekBadge" hidden></div></div></div><span id="duration"></span></div><div class="hints">←  10s &nbsp;&nbsp;&nbsp; OK &nbsp; Play / Pause &nbsp;&nbsp;&nbsp; 10s  → &nbsp;&nbsp;&nbsp; Hold up to 32× &nbsp;&nbsp;&nbsp; Back &nbsp; Close</div></div><div id="caption" hidden><span dir="auto"></span></div><div id="viewMenu" hidden></div></div>');
  let v=movie=$('video'),checkpoint=0;
+ v.previewSource=src;
  function fail(s){if(v===movie){cancelPlayback();problem(s)}}
  function waiting(){if(movie!==v)return;$('#wait').hidden=false;clearTimeout(waitTimer);waitTimer=setTimeout(()=>fail('Video did not start.  •  V1'),24000)}
  function play(){v.play().catch(e=>{if(movie===v&&e.name==='NotAllowedError'){clearTimeout(waitTimer);$('#wait').textContent='Press OK to play';$('#wait').hidden=false}else if(movie===v&&e.name!=='AbortError')fail('The TV could not play this format.  •  V2')})}
@@ -237,13 +238,79 @@ function nextAudio(){
  let name=trackLabel(stream.audioTracks[i],i);if(currentFilm)save('audio'+currentFilm,name);
  notify('Audio  ·  '+name);showTracks();
 }
+// A muted second video presents a frame directly on the TV. Its hardware video
+// plane can be black when copied to canvas. Never seek the main video here.
+function stopThumbnail(s){
+ const shot=s.shot;
+ if(!shot)return;
+ s.shot=null;
+ const v=shot.video;
+ v.onloadedmetadata=v.onloadeddata=v.onseeked=v.onerror=null;
+ v.pause();
+ try{shot.hls?.destroy()}catch(_){}
+ v.removeAttribute('src');v.load();v.remove();
+ shot.box.classList.remove('ready')
+}
+function startThumbnail(s,t){
+ const box=$('#seekImage'),src=s.video.previewSource;
+ if(!box||!src||s.video.videoWidth>1920||s.video.videoHeight>1080)return;
+ const level=stream?.levels?.[stream.currentLevel];
+ if(level&&(level.frameRate>30||level.videoCodec&&!/^avc/i.test(level.videoCodec)))return;
+ const video=document.createElement('video');
+ video.muted=true;video.playsInline=true;video.preload='auto';
+ const shot=s.shot={box,video,target:s.target,sent:t,pending:true};
+ box.appendChild(video);
+ const failed=()=>{if(s.shot===shot)stopThumbnail(s)};
+ video.onerror=failed;
+ video.onloadedmetadata=()=>{
+  if(s.shot!==shot)return;
+  if(!Number.isFinite(video.duration)||video.duration<=0)return failed();
+  try{if(Math.abs(video.currentTime-shot.target)>.1)video.currentTime=shot.target}catch(_){failed()}
+ };
+ video.onseeked=video.onloadeddata=()=>{
+  if(s.shot!==shot||video.seeking||video.readyState<2||Math.abs(video.currentTime-shot.target)>.75)return;
+  shot.pending=false;shot.shown=shot.target;
+  box.classList.add('ready');
+  // On Tizen the decoder may only present the first frame while paused.
+  if(window.tizen&&!shot.started){
+   shot.started=true;video.play().catch(()=>{})
+  }
+ };
+ if(stream){
+  // Separate low-bandwidth HLS reader. Load only around the requested instant.
+  const hls=shot.hls=new Hls({enableWorker:false,startLevel:0,startPosition:shot.target,
+   maxBufferLength:1,maxMaxBufferLength:2,backBufferLength:0,
+   xhrSetup(xhr,url){if(new URL(url,site).origin===site)xhr.withCredentials=true}});
+  hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)failed()});
+  hls.loadSource(src);
+  hls.autoLevelCapping=0; // loadSource resets the bandwidth cap.
+  hls.attachMedia(video)
+ }else video.src=src
+}
+function updateThumbnail(s,t,speed){
+ if(speed>4)return stopThumbnail(s);
+ try{
+  if(!s.tried){s.tried=true;startThumbnail(s,t);return}
+  const shot=s.shot;
+  if(!shot)return;
+  const age=t-shot.sent;
+  if(shot.pending){
+   if(age>1800)stopThumbnail(s);
+   return
+  }
+  // Coalesce remote repeats. Allow only one outstanding preview seek.
+  if(age<(shot.hls&&speed<4?380:260)||Math.abs(shot.shown-s.target)<.5)return;
+  shot.sent=t;shot.pending=true;shot.target=s.target;
+  shot.video.currentTime=shot.target
+ }catch(_){stopThumbnail(s)}
+}
 // Move the playhead preview on a monotonic clock. Commit one media seek on release
 // so a held direction doesn't start a separate network request for every repeat.
 let seeking=null;
 const seekCodes=[37,39,412,417];
 const seekSteps=[[500,1],[2000,2],[4000,4],[6000,8],[8000,16],[10000,32]];
 function previewTime(){return seeking?seeking.target:movie.currentTime}
-function seekPosition(s,t){
+function seekPosition(s,t,final=false){
  const elapsed=Math.max(0,t-s.start);
  // Integrate each rate only over its own interval, even if a timer tick is late.
  let speed=1,weightedMs=0;
@@ -266,14 +333,25 @@ function seekPosition(s,t){
   s.held=true;
   if(!s.video.paused)s.video.pause();
  }
+ if(!final){
+  const card=$('#seekCard');
+  if(card){
+   card.hidden=false;card.style.setProperty('--at',100*s.target/s.video.duration+'%');
+   $('#hud').classList.add('scrubbing');
+   if(s.held)updateThumbnail(s,t,speed)
+  }
+ }
  clockDisplay()
 }
 function finishSeek(commit=true,resume=true){
  const s=seeking;
  if(!s)return;
  clearInterval(s.timer);
- if(commit&&movie===s.video)seekPosition(s,performance.now());
+ if(commit&&movie===s.video)seekPosition(s,performance.now(),true);
  seeking=null;
+ stopThumbnail(s);
+ const card=$('#seekCard');if(card)card.hidden=true;
+ $('#hud')?.classList.remove('scrubbing');
  const badge=$('#seekBadge');if(badge)badge.hidden=true;
  if(movie!==s.video||!commit)return;
  if(Number.isFinite(s.target))movie.currentTime=s.target;
