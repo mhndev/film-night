@@ -100,7 +100,9 @@ From the featured movie on Home, press **Up**, **Left**, then **OK** to open Sea
 
 A recognized collection comes first. Titles matching the typed text appear ahead of spelling suggestions. Each group uses **highest IMDb rating first**, with the IMDb Top 250 position breaking ties when available. Adding a year gives priority to matching releases.
 
-From the top row of letters, press **Up**. Select **IMDb**, type, genre or year and press **OK**. Choose a value with **Up** or **Down** and confirm with **OK**. When choosing a year, **Left** and **Right** jump by ten years. **Reset filters** removes the filters. **Clear** erases the title.
+From the top row of letters, press **Up**. Select **IMDb**, type, genre or year and press **OK**. Choose a value with **Up** or **Down** and confirm with **OK**. When choosing a year, **Left** and **Right** jump by ten years. **Reset filters** keeps your title and removes all filters, including Director and Producer. When filters hide every result, look for this shortcut in place of **Results**. **Clear all** clears the title and filters together.
+
+Try **homealone** without spaces. Search also recognizes collection names such as **Star Wars**, **James Bond** or **007**, **Marvel** or **MCU**, **Criterion**, **Mountains**, **Animals** and **National Theatre Live**. Search ranks the loaded titles by IMDb rating. Open **Lists** for the original website order. Movie details show nearby list entries if there is no separate film collection. Use **Back** and scroll down for more.
 
 To find films or shows by a person, start with an empty title.
 
@@ -108,7 +110,7 @@ To find films or shows by a person, start with an empty title.
 2. Browse 100 featured names with **Up** and **Down**. **Right** jumps ten names. **Left** takes you to the keyboard and remembers the last key. Try **MI** for **Hayao Miyazaki**. The first names appear immediately. More matches arrive below them.
 3. Press **Play/Pause** to jump to the first match from any letter. You can also select **Names** or move past the right edge of the keyboard. Use **Up** and **Down** to choose another match.
 4. Press **OK** on the name. You can add the other role to see work they did together, or narrow the results by title, score, year, genre or type. Try Christopher Nolan and Emma Thomas together.
-5. Move down near the end of the grid to load more credits. If there are no matches yet and more pages remain, choose **Results** to continue. Reopen a role to clear it or choose **Reset filters** to clear both.
+5. Move down near the end of the grid to load more credits. If there are no matches yet and more pages remain, choose **More** to continue. Reopen a role to clear it or choose **Reset filters** to clear both.
 
 The lists are shortcuts. Results depend on the website’s profile and role information. A cast appearance alone does not count. A show may match for work on individual episodes.
 

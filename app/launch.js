@@ -87,6 +87,14 @@ function grid(){
  gridEl.replaceChildren();delete gridEl.dataset.start;
  if(result.length&&(page===3||page===0))drawMovieGrid();
  else gridEl.innerHTML=result.map((id,i)=>poster(id,i)).join('')||'<div class="empty">'+safe(empty)+'</div>';
+ if(page===0){
+  const blocked=!result.length&&q.trim()&&(activeFilters()||hasCredits())&&!searchBusy&&!nextSearch;
+  if(blocked)empty='No matches with these filters. Select Reset filters to keep your title.';
+  const done=$('[data-act="key:done"]');
+  done.textContent=blocked?(fa?'حذف فیلترها':'Reset filters'):nextSearch&&!result.length?(fa?'بیشتر':'More'):(fa?'نتایج':'Results');
+  done.dataset.reset=blocked?'yes':'no';
+  if(blocked&&$('.empty'))$('.empty').textContent=empty
+ }
  if(page===0)$('.query span').textContent=q||(fa?'جستجو':'Search by title or year');
  if(page===0||page===5)$('.gridTitle').textContent=browseTitle();
  loadPosters();showArt.watch(stage)
@@ -94,7 +102,7 @@ function grid(){
 function keyboard(){
  let chars=Array.from(fa?'اآبپتثجچحخدذرزژسشصضطظعغفقکگلمنوهیئؤة':'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789');
  currentKeys=chars.concat(['space','delete','swap','clear','done','hide']);
- $('.keyboard').innerHTML=chars.map(c=>button('key:'+c,safe(c),'key')).join('')+button('key:space',fa?'فاصله':'Space','key wide')+button('key:delete',ico('erase'),'key wide','Delete')+button('key:swap',fa?'ABC':'فارسی','key wide')+button('key:clear',fa?'پاک کردن':'Clear','key wide')+button('key:done',fa?'نتایج':'Results','key wide')+button('key:hide',fa?'بازگشت':'Back','key wide');
+ $('.keyboard').innerHTML=chars.map(c=>button('key:'+c,safe(c),'key')).join('')+button('key:space',fa?'فاصله':'Space','key wide')+button('key:delete',ico('erase'),'key wide','Delete')+button('key:swap',fa?'ABC':'فارسی','key wide')+button('key:clear',fa?'پاک کردن همه':'Clear all','key wide')+button('key:done',fa?'نتایج':'Results','key wide')+button('key:hide',fa?'بازگشت':'Back','key wide');
 }
 function pageGrid(){
  if(page===4){stage.innerHTML=collectionPage();grid();return}
@@ -184,8 +192,8 @@ function closePanel(){
 function details(id,i=0,checked=false){
  detailId=id;const f=films[id],p=progress[id];
  const practice=page===1&&zone==='rail'&&practiceRows[rows[y]?.name]?practiceTips[id]:null;
- const family=collectionFor(id);
- const label=family?family.name+' collection   /   '+(family.ids.indexOf(id)+1)+' of '+family.ids.length:practice?rows[y].name:f.category;
+ const family=collectionFor(id)||playlistStrip(id);
+ const label=family?.playlist?family.name:family?family.name+' collection   /   '+(family.ids.indexOf(id)+1)+' of '+family.ids.length:practice?rows[y].name:f.category;
  const info=practice?{...f,genre:practice.topic}:f;
  const actions=button('play:'+id,ico('play')+(f.kind==='series'?'Seasons':p&&p.at>=10?'Resume':'Play'),'btn strong')+
   listButton(id)+favoriteButton(id)+button('close','Back');
@@ -195,7 +203,7 @@ function details(id,i=0,checked=false){
   (practice||f.desc?'<p class="synopsis">'+safe(practice?.hint||f.desc)+'</p>':'')+
   '<div class="actions">'+actions+'</div></div>';
  popup('detail',family?'<div class="panel saga"><div class="feature">'+body+'</div>'+familyStrip(family,id)+'</div>':'<div class="panel">'+body+'</div>',i);
- if(!checked)findSequels(id,overlay.firstElementChild,family);
+ if(!checked&&!family?.playlist)findSequels(id,overlay.firstElementChild,family);
 }
 function changePage(i,collection=0){
  backState=null;
@@ -253,8 +261,14 @@ function action(a){
   x=currentKeys.indexOf(v);zone='keys';
   if(v==='hide')return changePage(1);
   if(v==='swap'){fa=!fa;keyboard()}
-  else if(v==='clear')q='';
-  else if(v==='done'){if(result.length)go('grid');else if(hasCredits()&&nextSearch)moreResults();else notify('No matches');return}
+  else if(v==='clear'){q='';clearSearchFilters();rescan();render();return}
+  else if(v==='done'){
+   if(result.length)go('grid');
+   else if(nextSearch)moreResults();
+   else if($('[data-act="key:done"]').dataset.reset==='yes'){clearSearchFilters();rescan();render()}
+   else notify(searchBusy?'Searching…':'No matches');
+   return
+  }
   else if(v==='delete')q=q.slice(0,-1);
   else if(q.length<50)q+=v==='space'?' ':v;
   rescan();grid();position();return
@@ -383,4 +397,4 @@ if(!read('introducedLists',false)&&topIDs.length===250){
 if(window.tizen&&!read('introducedSync271',false)){
  save('introducedSync271',true);changePage(4)
 }
-startLists();startFeeds();
+startLists();startFeeds();refreshDirectory();

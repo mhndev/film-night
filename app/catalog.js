@@ -33,6 +33,7 @@ const charts=[
  ['IMDb Top 250','imdb-top-250'],['Top TV shows','imdb-top-250-tv-series'],['Popular shows','most-popular-tv-shows'],
  ['English series','/archive/series/language/english/'],['German series','/archive/series/language/german/'],
  ['Classic films','top-100-classic-movies'],['Drama','top-100-drama-movies'],['Action','top-100-action-movies'],['Comedy','top-100-comedy-movies'],['Horror','top-100-horror-movies'],['Animation','top-100-animation-movies'],['Sci-Fi','top-100-sci-fi-movies'],['Psychological','top-200-psychological-movies'],['Romance','top-50-romantic-movies'],['Documentaries','top-500-documentary-movies'],['International','top-foreign-movies'],['Criterion','criterion-collection-films'],['Sight and Sound','sight-and-sound'],['James Bond','the-james-bond-films'],['Marvel','marvel-cinematic-universe'],['DC','all-dc-movies'],['Star Wars','star-wars-movies'],
+ ['Mountains','top-climbing-and-mountain-movies'],['Animals','top-animal-movies'],['National Theatre Live','national-theatre-live'],
  ['Persian dubs','/archive/category/dubbed-films/'],['Iranian movies','/archive/film/country/iran/'],['New releases','/archive/category/new-films/'],['Kids','/archive/category/safe-for-children/'],['Anime','/archive/category/anime/?type=film']
 ];
 const chartPath=i=>charts[i][1].startsWith('/')?charts[i][1]:'/archive/playlist/show/'+charts[i][1]+'/';
@@ -41,6 +42,96 @@ const compact=s=>String(s||'').replace(/\s+/g,' ').trim();
 const genres=[['All genres','all',''],['Action',1,'اکشن'],['Adventure',2,'ماجراجویی'],['Animation',3,'انیمیشن'],['Comedy',5,'کمدی'],['Crime',6,'جنایی'],['Documentary',7,'مستند'],['Drama',8,'درام'],['Family',9,'خانوادگی'],['Fantasy',10,'فانتزی'],['History',11,'تاریخی'],['Horror',12,'ترسناک'],['Mystery',15,'معمایی'],['Romance',16,'عاشقانه'],['Sci-Fi',17,'علمی تخیلی'],['Thriller',19,'هیجان انگیز'],['War',20,'جنگی'],['Western',21,'وسترن']];
 function words(s){return digits(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'').replace(/ي|ى/g,'ی').replace(/ك/g,'ک').replace(/[^a-z0-9\u0621-\u06ff]+/g,' ').trim()}
 function norm(s){return words(s).replace(/ /g,'')}
+// The site's Top Films directory and both TV charts. Index the site slugs
+// as well as the shorter labels used by the remote.
+const playlistNames=new Map(),playlistPages=new Map();
+const tvCharts=new Set(['imdb-top-250-tv-series','most-popular-tv-shows']);
+function indexPlaylist(i,names=[]){
+ const [title,slug]=charts[i];
+ if(slug.startsWith('/'))return;
+ for(const alias of [title,slug,...names])playlistNames.set(norm(alias),i)
+}
+const extraNames={
+ 'IMDb Top 250':['IMDb','Top 250','IMDb 250','250 فیلم برتر از دیدگاه IMDB'],
+ 'Top TV shows':['Top 250 TV','سریال های برتر'],'Popular shows':['Popular TV','سریال های محبوب'],
+ 'Classic films':['Classics','Movie classics','100 فیلم برتر سینمای کلاسیک'],
+ Drama:['100 فیلم برتر درام'],Action:['100 فیلم برتر اکشن'],Comedy:['100 فیلم برتر کمدی'],Horror:['100 فیلم برتر ترسناک'],
+ Animation:['100 انیمیشن برتر'],'Sci-Fi':['science fiction','100 فیلم برتر علمی تخیلی'],
+ Psychological:['200 فیلم برتر روانشناختی'],Romance:['50 فیلم برتر عاشقانه'],Documentaries:['500 فیلم برتر مستند'],
+ International:['فیلم های برتر غیرانگلیسی'],Criterion:['Criterion Collection','مجموعه کرایتریون'],
+ Mountains:['Climbing','فیلم های برتر در مورد کوهنوردی'],Animals:['فیلم های برتر در مورد حیوانات'],
+ 'James Bond':['007','Bond','James Bond Films','جیمز باند'],Marvel:['MCU','مارول'],DC:['DC movies','دی سی'],
+ 'Star Wars':['جنگ ستارگان'],'National Theatre Live':['NT Live','National Theater Live']
+};
+charts.forEach(([title],i)=>indexPlaylist(i,extraNames[title]));
+function playlistFor(term){return playlistNames.get(norm(term))??-1}
+function playlistKind(i){return tvCharts.has(charts[i][1])?'series':'film'}
+function indexSiteDirectory(html){
+ const t=document.createElement('template');t.innerHTML=html;
+ let added=0;
+ for(const a of t.content.querySelectorAll('a[href]')){
+  let url;try{url=new URL(a.getAttribute('href'),site)}catch(_){continue}
+  const slug=url.pathname.match(/^\/archive\/playlist\/show\/([a-z0-9-]{2,90})\/$/)?.[1];
+  // The same directory also contains actor and director rankings.
+  if(!slug||url.origin!==site||/(^|-)(directors|actors|actresses)(-|$)/.test(slug))continue;
+  const label=compact(a.textContent).slice(0,90);
+  let i=charts.findIndex(c=>c[1]===slug);
+  if(i<0){
+   if(charts.length>=100)break;
+   i=charts.push([slug.replace(/-/g,' ').replace(/\b[a-z]/g,c=>c.toUpperCase()),slug])-1;
+   added++
+  }
+  indexPlaylist(i,label?[label]:[])
+ }
+ return added
+}
+async function refreshDirectory(){
+ if(!window.tizen||document.hidden||movie)return;
+ try{
+  const html=await memberPage('/page/top-films/',true);
+  if(!needsLogin(html)&&indexSiteDirectory(html)&&page===5&&!modal)render()
+ }catch(_){/* The packaged directory is always available. */}
+}
+function playlistPage(i,n){return chartPath(i)+(n>1?n+'/':'')}
+function playlistRows(i){
+ if(!playlistPages.has(i))playlistPages.set(i,{ids:[],pages:0,more:true});
+ const list=playlistPages.get(i);
+ if(i===0&&topIDs.length>list.ids.length){
+  list.ids=topIDs.slice();list.pages=topCache.pages;list.more=list.pages<32
+ }
+ return list
+}
+async function searchPlaylist(i,current,more){
+ const list=playlistRows(i);
+ const goal=more?list.pages+3:Math.max(list.pages,3);
+ while(current()&&list.more&&list.pages<goal){
+  const n=list.pages+1,url=playlistPage(i,n);
+  const data=await fetchCatalog(url);
+  if(!current())return;
+  const items=data.items.filter(f=>f.kind===playlistKind(i));
+  if(!items.length||!items.some(f=>!list.ids.includes(f.id)))throw Error('No new titles');
+  list.ids=[...new Set(list.ids.concat(adopt(items)))];list.pages=n;
+  list.more=!!data.next&&data.next===playlistPage(i,n+1);
+  if(n===1)refreshResults();
+  if(list.more&&n<goal)await new Promise(resolve=>setTimeout(resolve,150))
+ }
+ if(current()){
+  nextSearch=list.more?playlistPage(i,list.pages+1):'';
+  searchStatus=list.more?'More below':''
+ }
+}
+// A bounded strip keeps long playlists from creating hundreds of poster elements.
+function playlistStrip(id){
+ if(films[id].kind!=='film')return;
+ const i=page===5?selectedChart:page===0&&!hasCredits()?playlistFor(q):-1;
+ if(i<0||charts[i][1].startsWith('/'))return;
+ const ids=page===5?chartRows:playlistRows(i).ids;
+ const index=ids.indexOf(id);
+ if(index<0||ids.length<2)return;
+ const start=Math.max(0,Math.min(index-3,ids.length-8));
+ return {name:charts[i][0],ids:ids.slice(start,start+8),offset:start,playlist:true}
+}
+
 // Website labels use Persian digits and rounded units, e.g. ۱ میلیون و ۲۱۲ هزار رای.
 function siteVotes(text){
  const count=digits(text).match(/از\s*10\s*با\s*([\d٬, .]+(?:(?:هزار|میلیون|و)[\d٬, .]*)*)\s*ر[اأ]ی/);
@@ -113,22 +204,25 @@ function safePoster(f){
  if(copy.image){const u=new URL(copy.image);if(u.origin!==site||u.search)delete copy.image}
  return copy
 }
-function distance(a,b){
+function distance(a,b,limit=Infinity){
+ if(Math.abs(a.length-b.length)>limit)return limit+1;
  let prev=Array.from({length:b.length+1},(_,i)=>i),older;
  for(let i=1;i<=a.length;i++){
-  const row=[i];
+  const row=[i];let best=i;
   for(let j=1;j<=b.length;j++){
    row[j]=Math.min(prev[j]+1,row[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
    if(i>1&&j>1&&a[i-2]===b[j-1]&&a[i-1]===b[j-2])row[j]=Math.min(row[j],older[j-2]+1)
+   if(row[j]<best)best=row[j]
   }
+  if(best>limit)return limit+1;
   older=prev;prev=row
  }
  return prev[b.length]
 }
 function titleScore(raw,name,literalOnly=false){
  if(!name)return 0;
- const t=words(name),v=t.replace(/^(the|an|a) /,''),n=norm(v),key=norm(raw),k=norm(raw.replace(/^(the|an|a) /,''));
- if(t===raw||norm(t)===key)return 1200;
+ const t=words(name),v=t.replace(/^(the|an|a) /,''),n=v.replace(/ /g,''),key=raw.replace(/ /g,''),k=raw.replace(/^(the|an|a) /,'').replace(/ /g,'');
+ if(t===raw||t.replace(/ /g,'')===key)return 1200;
  if(k&&k===n)return 1160;
  if(!k)return 0;
  if(n.startsWith(k))return 1000-Math.min(90,n.length-k.length);
@@ -137,12 +231,12 @@ function titleScore(raw,name,literalOnly=false){
  if(n.includes(k))return 760-Math.min(80,n.length);
  if(literalOnly||k.length<4||k.length>60)return 0;
  const budget=k.length>=8?2:1;
- if(Math.abs(n.length-k.length)<=budget&&distance(n,k)<=budget)return 930-Math.abs(n.length-k.length);
+ if(Math.abs(n.length-k.length)<=budget&&distance(n,k,budget)<=budget)return 930-Math.abs(n.length-k.length);
  if(wanted.length&&wanted.every(part=>w.some(z=>{
   if(z.startsWith(part))return true;
   if(part.length<4)return false;
   const max=part.length>=8?2:1;
-  return distance(part,z.slice(0,part.length))<=max||Math.abs(part.length-z.length)<=max&&distance(part,z)<=max
+  return distance(part,z.slice(0,part.length),max)<=max||z.length>part.length&&distance(part,z,max)<=max
  })))return 690-Math.min(80,n.length);
  return 0
 }
@@ -174,6 +268,11 @@ function rankedIDs(){
  if(hasCredits())return creditIDs();
  const term=q.trim();
  if(!term&&!activeFilters())return [...new Set([...all,...topIDs,...liveNames.flatMap(name=>shelves[name])])];
+ const chart=playlistFor(term);
+ if(chart>=0){
+  const loaded=playlistRows(chart).ids;
+  if(loaded.length)return loaded.filter(id=>satisfies(films[id])).sort((a,b)=>(films[b].rating||0)-(films[a].rating||0))
+ }
  const ids=matchTerm===term?matchIDs:[];
  const pool=[...new Set([...ids,...topIDs,...all,...Object.keys(films)])].filter(id=>satisfies(films[id]));
  if(!term)return pool;
@@ -224,15 +323,18 @@ async function runLookup(seq,term,more=''){
  if(!current()||searchBusy)return;
  searchBusy=true;
  try{
+  const chart=playlistFor(term);
+  if(chart>=0)return await searchPlaylist(chart,current,more);
   const args={...searchFilters};
   const query=t=>'/search/?s='+encodeURIComponent(t.toLowerCase());
-  const primary=term.replace(/\s+(?:19|20)\d{2}$/,'').trim();
+  const text=term.replace(/\s+(?:19|20)\d{2}$/,'').trim();
+  const family=familyQuery(text),primary=family?.alias||compact(text);
   const yearOnly=/^(?:19|20)\d{2}$/.test(digits(term));
   if(yearOnly)args.year=Number(digits(term));
   const url=more||(term&&!yearOnly?query(primary):archiveQuery(args));
   const data=await fetchCatalog(url);if(!current())return;
   matchIDs=[...new Set(matchIDs.concat(adopt(data.items)))];nextSearch=data.next!==url?data.next:'';
-  if(term&&!yearOnly&&!more&&primary.length>=4&&!data.items.some(f=>matchScore(term,f)>750)){
+  if(term&&!yearOnly&&!more&&!family&&primary.length>=4&&!data.items.some(f=>matchScore(term,f)>750)){
    // Try one distinctive word for incomplete multiword titles.
    let parts=words(primary).split(' ').filter(z=>z.length>=3&&!['the','and'].includes(z)).sort((a,b)=>b.length-a.length);
    const other=parts.find(z=>z!==primary.toLowerCase()&&z.length>=4);
@@ -259,7 +361,7 @@ async function pullChart(i=selectedChart){
   let data=await fetchCatalog(url);
   if(i!==selectedChart||page!==5||url!==chartBusy)return;
   const language=charts[i][1].startsWith('/archive/series/language/');
-  const items=language?data.items.filter(f=>f.kind==='series'):data.items;
+  const items=language?data.items.filter(f=>f.kind==='series'):charts[i][1].startsWith('/')?data.items:data.items.filter(f=>f.kind===playlistKind(i));
   if(!items.length)throw Error('No titles');
   chartPage++;
   chartRows=[...new Set(chartRows.concat(adopt(items)))];
@@ -302,10 +404,13 @@ function optionsBar(){
   return button('choose:'+i,safe(label)+(i===6?'':'  ▾'),'chip'+(i<4&&v&&v!=='both'?' chosen':''))
  }).join('')+'</div>'
 }
+function clearSearchFilters(){
+ credits.fill(null);Object.assign(searchFilters,{rating:0,kind:'both',genre:0,year:0})
+}
 function picker(i){
  choiceFor=i;
  if(i===4||i===5)return openPerson(i-4);
- if(i===6){credits.fill(null);Object.assign(searchFilters,{rating:0,kind:'both',genre:0,year:0});return updateFilters(0)}
+ if(i===6){clearSearchFilters();return updateFilters(0)}
  choiceItems=filterOptions(i);
  const active=choiceItems.findIndex(it=>it[0]===searchFilters[fieldKeys[i]]);
  popup('select','<div class="minipanel picker"><h2>'+filterNames[i]+'</h2><p>↑ ↓  Choose     ·     OK  Apply     ·     '+(i===3?'← →  Skip 10 years':'Back  Cancel')+'</p><div class="episodeList">'+choiceItems.map((it,j)=>button('apply:'+j,(j===active?'✓  ':'')+safe(it[1]))).join('')+'</div></div>',active);
@@ -321,6 +426,9 @@ function chartMenu(){
 function browseTitle(){
  const n=result.length;
  if(page===5)return charts[selectedChart][0]+(n?'   ·   '+n+(chartMore?'+':''):'')+(chartError?'   ·   '+chartError:'');
+ const chart=playlistFor(q);
+ if(!n&&q.trim()&&(activeFilters()||hasCredits())&&!searchBusy&&!nextSearch)return 'Filtered results';
+ if(chart>=0&&!hasCredits())return charts[chart][0]+'   ·   '+n+(nextSearch?'+':'')+'   ·   IMDb'+(searchStatus?'   ·   '+searchStatus:'');
  if(hasCredits())return n+' '+(n===1?'match':'matches')+(n?'   ·   Highest IMDb first':'')+(searchStatus?'   ·   '+searchStatus:'');
  return !q&&!activeFilters()?'Browse titles':(n?n+(n===1?' match':' matches'):'Search')+(q.trim()&&n?'   ·   Relevance + IMDb':'')+(searchStatus?'   ·   '+searchStatus:'')
 }

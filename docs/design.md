@@ -118,6 +118,14 @@ The QN90F check found *Interstellar* in the shared Christopher Nolan and Emma Th
 
 The reference TV loaded all 250 entries over 32 pages. A clean install starts with bundled shelves and fetches chart pages while browsing Lists. A completed local chart is a snapshot and can become stale. It is not a permanent feed of live IMDb changes.
 
+## Website playlists in Search
+
+The [Top Films directory](https://lisa.andrei-tarkovsky.net/page/top-films/) includes 21 movie playlists. The series menu adds two TV charts. The app indexes English names, slugs, Persian labels and selected shortcuts. On startup it checks the directory for new same-site playlist links, skipping the separate actor and director rankings. The packaged names remain available if the directory request fails.
+
+An exact list name follows the playlist directly so a query like *James Bond* can return films without those words in the title. Search reads up to three pages at a time and checks the next path and item type. Moving down near the end requests the next batch. Search sorts the loaded entries by score. Lists keeps the source order. The details panel favors known franchises, then shows up to eight nearby films from the active list. TV results retain the season picker.
+
+The QN90F returned entries for all 23 film and TV playlists. This checks the initial search batches, not every film or stream. The remote input check found all six Home Alone movies with a space, no space, extra space and an adjacent letter swap. The website returned unrelated results for the joined spelling. Film Night now sends the recognized name with normal spaces. A Shows-only filter produced an empty local search and resetting the filters restored the six movies without changing the query.
+
 ## Movie collections
 
 The [collection index](../app/collections.js) uses site film IDs for Rocky, The Dark Knight, The Godfather, The Lord of the Rings, John Wick, The Matrix, Toy Story, Harry Potter, Terminator, Home Alone, Back to the Future, Die Hard, Indiana Jones, Shrek, Jurassic Park and Lethal Weapon. The Jurassic collection includes the four Jurassic World movies. The site lists Home Alone 4 under The Wonderful World of Disney, so the index keeps the full site path separately from its short title. The title alone was ambiguous. Searching Rocky on the site showed unrelated films with the same name and omitted *Rocky Balboa* from the first ten. The index supplies release order, initial scores, aliases and poster paths. The site can update scores and art. Film Night uses its usual movie-site connection and individual IDs for playback, favorites and progress.

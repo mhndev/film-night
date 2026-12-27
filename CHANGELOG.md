@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.25.0 — Search collections and recover filtered results
+
+- Normalize spacing and minor spelling errors for known film collections. Reset filters without retyping the title, or choose Clear all for a fresh search.
+- Search all 21 published movie playlists and both TV charts. Add Mountains, Animals and National Theatre Live to Lists. Check the directory for additional movie playlists at launch.
+- All 24 automated test files passed. The QN90F found the expected local results for 16 curated collection names and returned live items for 23 film and TV playlists. The remote input checks verified four Home Alone spellings, opening details, filter recovery and returning to the results.
+
 ## 2.24.0 — More collections and sequel discovery
 
 - Add Terminator, Home Alone, Back to the Future, Die Hard, Indiana Jones, Shrek, Jurassic Park and Lethal Weapon. Try T2, Terminator 5 or Home Alone 6.

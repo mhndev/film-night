@@ -70,6 +70,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [Artwork](../tests/artwork.test.cjs) | Distinct covers, trusted sources, validation, eviction, expiry and cancellation |
 | [Titles](../tests/titles.test.cjs) | Site priority, Persian labels, unique matches, missing names, delayed responses, focus, player and offline behavior |
 | [Search](../tests/rank.test.cjs) | 250 synthetic chart positions, score filter, Persian normalization and English spelling errors |
+| [Playlist search](../tests/playlist-search.test.cjs) | All 23 film and TV playlist names, collection spacing, typo correction, filter recovery, dynamic directory links, paging and Back |
 | [Movie collections](../tests/collections.test.cjs) | Literal and approximate matches, collection ordering, filters, year, editions, remote focus, late sequel responses, offline behavior and return to results |
 | [Ordering](../tests/sort.test.cjs) | Per-key sort, missing scores, deduplication, delayed pages, focus and fallback suggestions |
 | [Preview frames](../tests/keyframes.test.cjs) | Decode ownership, segment offsets, cancellation, stale work and fixed fallback |

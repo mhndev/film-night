@@ -123,28 +123,31 @@ filmFamily('Lethal Weapon',['Lethal Weapon','اسلحه مرگبار'],[
  [28628,'Lethal Weapon 4',1998,6.6,'ba006e5130d18065199d2cc465a2b4ef']
 ]);
 
-// A direct collection query also finds installments with different names.
-// Use exact aliases for this promotion so longer, specific queries still work.
-function familyHits(term){
- const key=words(term);
- if(/^t[1-6]$/.test(key))return [familyById.get('23988').ids[Number(key[1])-1]];
- if(/^jurassic world(?: [1-4])?$/.test(key)){
-  const world=familyById.get('24579').ids.slice(3);
-  return key==='jurassic world'?world:[world[Number(key.slice(-1))-1]]
+// Keep the site's word boundaries for lookup, even when the viewer skips Space.
+const familyKeys=filmFamilies.flatMap(family=>family.aliases.map(alias=>({alias,key:norm(alias),ids:family.ids})));
+familyKeys.unshift({alias:'jurassic world',key:'jurassicworld',ids:familyById.get('24579').ids.slice(3)});
+function familyQuery(term){
+ const key=norm(term);
+ if(!key)return;
+ if(/^t[1-6]$/.test(key))return {alias:'terminator',ids:[familyById.get('23988').ids[Number(key[1])-1]]};
+ for(const entry of familyKeys){
+  if(key===entry.key)return entry;
+  if(!key.startsWith(entry.key))continue;
+  const n=key.slice(entry.key.length).match(/^(?:part|chapter)?([1-9])$/);
+  if(n&&entry.ids[n[1]-1])return {alias:entry.alias,ids:[entry.ids[n[1]-1]]}
  }
+ // Specific sequel names and explicit years take precedence over a typo.
+ if(/\d$/.test(key))return;
  for(const family of filmFamilies){
-  for(const alias of family.aliases){
-   if(key===alias)return family.ids;
-   if(key.startsWith(alias+' ')){
-    const n=key.slice(alias.length+1).match(/^(?:part |chapter )?([1-9])$/);
-    if(n&&family.ids[n[1]-1])return [family.ids[n[1]-1]]
-   }
-  }
-  const exact=family.ids.find(id=>words(films[id].name)===key);
-  if(exact)return [exact]
+  const exact=family.ids.find(id=>norm(films[id].name)===key);
+  if(exact)return {alias:films[exact].name,ids:[exact]}
  }
- return []
+ if(key.length>=6&&key.length<=40){
+  const close=familyKeys.filter(entry=>Math.abs(key.length-entry.key.length)<=1&&distance(key,entry.key)<=1);
+  if(close.length===1)return close[0]
+ }
 }
+function familyHits(term){return familyQuery(term)?.ids||[]}
 // Group other numbered films only when the loaded catalog has an unambiguous
 // original and distinct, chronologically consistent sequels.
 function numberedFilm(f){
@@ -203,10 +206,10 @@ function familyStrip(family,id){
  const cards=family.ids.map((v,index)=>{
   const f=films[v];
   const art='<img src="'+safe(artFor(v))+'" alt="" data-film="'+v+'">';
-  return button('chapter:'+v,art+'<b>'+(index+1)+'</b><span>'+(compact?'<strong>'+safe(f.name)+'</strong>':'')+safe(f.year)+'</span>',
+  return button('chapter:'+v,art+'<b>'+((family.offset||0)+index+1)+'</b><span>'+(compact?'<strong>'+safe(f.name)+'</strong>':'')+safe(f.year)+'</span>',
    'chapter'+(v===id?' current':''),f.name+' ('+f.year+')')
  }).join('');
- return '<section class="family'+(compact?' compact':'')+'"><h2>In this collection<small>Release order</small></h2><div class="chapterWindow"><div class="chapters">'+cards+'</div></div></section>'
+ return '<section class="family'+(compact?' compact':'')+'"><h2>'+(family.playlist?'More from this list':'In this collection')+'<small data-label="'+(family.playlist?'List order':'Release order')+'"></small></h2><div class="chapterWindow"><div class="chapters">'+cards+'</div></div></section>'
 }
 function positionChapter(){
  const cards=$$('.chapter');
@@ -217,7 +220,8 @@ function positionChapter(){
  const start=Math.max(0,Math.min(selected-3,cards.length-8));
  $('.saga').classList.toggle('choosing',active>=0);
  $('.chapters').style.transform='translateX('+(-start*9.25)+'vw)';
- $('.family small').textContent=active<0?'Release order':films[cards[active].dataset.act.split(':')[1]].name
+ const caption=$('.family small');
+ caption.textContent=active<0?caption.dataset.label:films[cards[active].dataset.act.split(':')[1]].name
 }
 function moveChapter(dx,dy){
  const buttons=$$('#overlay button:not(:disabled)'),first=buttons.findIndex(b=>b.classList.contains('chapter'));
