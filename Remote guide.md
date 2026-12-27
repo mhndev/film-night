@@ -16,9 +16,9 @@ The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session 
 2. Press **OK** to see just that season. Use **Up** and **Down** to choose an episode. When arrows appear beside a version, use **Left** and **Right** to switch between Original, Dubbed or Uncut.
 3. Press **OK** to play. **Back** returns to the episode, then the season, then the show details.
 
-When available, names appear next to the season and episode numbers. Highlight an episode to read the title under its picture. During playback, tap **OK** to pause and see the title. Tap again to continue. Film Night uses the site’s names first. **Titles via TVmaze** means it found additional names. Unnamed seasons and unmatched episodes keep their numbers.
+When available, names appear next to the season and episode numbers. Highlight an episode to read the title below the list. During playback, tap **OK** to pause and see the title. Tap again to continue. Film Night uses the site’s names first. **Titles via TVmaze** means it found additional names. Unnamed seasons and unmatched episodes keep their numbers.
 
-The TV remembers one playback position per show, including which version you played. If the site leaves a stream unnumbered, look under **Other streams** or **Available episodes**. Film Night selects a random episode in each season and silently loads a still. The picture stays the same as you move between seasons and episodes. Reopening the show can change it. The show poster stays visible if the TV cannot load the frame.
+The TV remembers one playback position per show, including which version you played. If the site leaves a stream unnumbered, look under **Other streams** or **Available episodes**. The series poster appears immediately. When available, a season cover replaces it and stays beside the episode list. The TV keeps recent pictures for faster browsing. You can use the remote while pictures load. Video starts only when you choose an episode.
 
 ## Use the remote
 

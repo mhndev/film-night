@@ -169,35 +169,37 @@ input:focus,.field.full input{opacity:1;background:#35353a}
 .panel .info .actions{gap:.65vw}
 .panel .info .btn{font-size:1.24vw;padding:.82vw 1.02vw;white-space:nowrap}
 .bill .favoriteBtn{padding:.9vw}
-/* Season rail and episode browser */
-.seriesView{position:absolute;inset:0;overflow:hidden;background:#101014}
-.seasonBg{position:absolute;right:-5vw;top:-18vw;width:88vw;height:99vw;object-fit:cover;filter:blur(2vw);opacity:.64}
-.seriesView:after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,#0d0d10 3%,#0d0d10b8 37%,transparent 100%),linear-gradient(0deg,#09090c 0%,transparent 78%)}
+/* Static poster rail. The fallback stays in place until the replacement decodes. */
+.seriesView{position:absolute;inset:0;overflow:hidden;background:linear-gradient(120deg,#0d0e12,#222331)}
+.seasonBg{position:absolute;inset:0;opacity:.72}
+.seriesView:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#090a0efa 0%,#090a0eb5 40%,#090a0e38),linear-gradient(0deg,#090a0e 0%,#090a0ed9 35%,transparent 100%)}
 .seriesContent,.seriesFooter{position:absolute;left:var(--left);right:var(--left);z-index:1}
-.seriesContent{top:4.15vw}
-.seriesContent h1{font-size:4.15vw;line-height:1.16;margin:.7vw 0 2.7vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seriesContent{top:3.2vw}
+.seriesContent h1{font-size:3.85vw;line-height:1.16;margin:.48vw 0 1.65vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seasonHeading,.seriesFooter{display:flex;align-items:center;justify-content:space-between}
-.seasonHeading h2{font-size:2.05vw;letter-spacing:-.05vw}
-.seasonHeading span{color:#dddde2;font-size:1.38vw;font-variant-numeric:tabular-nums}
-.seriesFooter{bottom:3.3vw;color:#dddddf;justify-content:flex-start;font-size:1.26vw;white-space:pre}
+.seasonHeading h2{font-size:1.9vw;letter-spacing:-.05vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seasonHeading span{color:#dddde2;font-size:1.36vw;font-variant-numeric:tabular-nums;flex:none;margin-left:1vw}
+.seriesFooter{bottom:2.35vw;color:#dddde0;justify-content:flex-start;font-size:1.22vw;white-space:pre}
 .seriesFooter b{color:#fff}
+.credits{margin-left:auto;color:#bcbcc2;font-size:1.01vw}
+.artSources:not(:empty):before{content:'Art via '}
+.sourceCredit:not([hidden])+.artSources:not(:empty){margin-left:1.4vw}
 [data-season]{overflow:hidden;display:block}
-[data-season] img,[data-season] canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-[data-season] img{object-position:center 17%}
-.seasonAside{width:37.5vw}
-.seasonAside h2{margin-top:1.6vw;font-size:2.55vw;letter-spacing:-.08vw}
-.seasonAside p{color:#d0d0d5;font-size:1.45vw;margin-top:.35vw}
-.seasonTrack{display:flex;gap:1.65vw;margin-top:2.45vw;transition:transform .23s ease-out;width:max-content}
-.seasonCard{width:29.1vw;height:23.4vw;display:block;flex:none;text-align:left;border-radius:.72vw;overflow:hidden;background:#1a1b20;transition:transform .19s ease-out,opacity .19s;opacity:.76}
-.seasonCard:focus{opacity:1;transform:scale(1.035);box-shadow:0 0 0 .16vw #111,0 0 0 .42vw white,0 1vw 3vw #0009}
-.seasonPoster{position:absolute;inset:0;width:100%;height:16.37vw}
-.seasonText{display:flex;position:absolute;inset:0;flex-direction:column;justify-content:flex-end;padding:1.25vw 1.5vw;background:linear-gradient(0deg,#151519 29%,transparent 42%);font-size:1.32vw;color:#d4d4da}
-.seasonText strong{font-size:1.96vw;margin-bottom:.34vw;letter-spacing:-.035vw;color:#fff}
-.seasonCard:focus .seasonText{border-bottom:.32vw solid var(--red);padding-bottom:.93vw}
+[data-season] img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+[data-season] .sharpArt{opacity:0;transition:opacity .2s}
+[data-season] .loaded{opacity:1}
+.seasonWindow{margin:.5vw -1vw -1.2vw;padding:1.2vw 1vw;overflow:hidden}
+.seasonTrack{display:flex;gap:1.65vw;transition:transform .23s ease-out;width:max-content}
+.seasonCard{width:16.8vw;height:30.3vw;display:block;flex:none;text-align:left;overflow:hidden;border-radius:.68vw;background:#1a1b20;transition:transform .19s ease-out,opacity .19s;opacity:.83}
+.seasonCard:focus{opacity:1;transform:scale(1.035);box-shadow:0 0 0 .16vw #111,0 0 0 .4vw white,0 1vw 3vw #0009}
+.seasonPoster{position:absolute;top:0;width:100%;height:24.6vw}
+.seasonText{display:flex;position:absolute;bottom:0;left:0;right:0;height:5.7vw;flex-direction:column;justify-content:center;padding:0 1vw;background:#19191e;font-size:1.12vw;color:#d4d4da}
+.seasonText strong{font-size:1.47vw;margin-bottom:.3vw;letter-spacing:-.03vw;color:#fff}
+.seasonCard:focus .seasonText{box-shadow:inset 0 -.3vw var(--red);background:#26262e}
 .resumeFlag{position:absolute;top:.85vw;left:.85vw;background:#c9102d;padding:.42vw .65vw;font-size:1.02vw;font-weight:bold;border-radius:.3vw}
-.seasonSplit{display:flex;gap:4.35vw;align-items:flex-start}
-.seasonCover{position:relative;width:100%;height:21.1vw;border-radius:.72vw;box-shadow:0 1vw 3vw #0008}
-.seasonPane{flex:1}
+.seasonSplit{display:flex;gap:3.6vw;align-items:flex-start;margin-top:2.45vw}
+.seasonCover{position:relative;width:24.2vw;height:36.3vw;border-radius:.72vw;box-shadow:0 1vw 3vw #0008}
+.seasonPane{flex:1;min-width:0}
 .seasonScroll{position:relative;margin:1.1vw -.45vw 0;overflow:hidden;height:29.5vw;padding:.32vw .45vw}
 .episodeRow{display:flex;width:100%;height:4.28vw;margin-bottom:.62vw;padding:0 1.65vw;justify-content:flex-start;gap:1.3vw;border-radius:.5vw;background:#ffffff13;font-size:1.55vw}
 .episodeRow:focus{background:#fff;color:#111;box-shadow:0 .2vw .65vw #0005}
@@ -207,12 +209,9 @@ input:focus,.field.full input{opacity:1;background:#35353a}
 .episodeRow .cut{margin-left:auto}
 .episodeRow .continue{font-variant-numeric:tabular-nums}
 /* Named seasons and episodes keep their numbers and focus positions. */
-.sourceCredit{margin-left:auto;color:#cbcad0;font-size:1.04vw}
-.seasonText strong,.seasonAside h2,.episodeLabel strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.seasonText strong{font-size:1.8vw}
-.seasonAside h2{font-size:2.08vw}
-#seasonFocus{font-size:1.55vw;color:#eee;margin-top:1.85vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-#episodeFocus{margin-top:1.1vw;color:#fbfbfc;font-weight:600;line-height:1.23;font-size:1.55vw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.seasonText strong,.episodeLabel strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#seasonFocus{font-size:1.55vw;color:#eee;margin-top:1.5vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#episodeFocus{margin-top:1.1vw;color:#fbfbfc;font-weight:600;line-height:1.23;font-size:1.35vw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .episodeRow{gap:1vw;padding:0 1.25vw;text-align:left}
 .episodeRow svg,.episodeRow .continue,.episodeRow .cut{flex-shrink:0;white-space:nowrap}
 .episodeLabel{display:flex;flex-direction:column;min-width:0;gap:.12vw}

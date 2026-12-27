@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.10.0 — Season artwork and local cache
+
+- Use portrait season covers and a shared backdrop in the carousel and episode list. The picker no longer opens video streams. See the [37-show comparison](docs/artwork.md).
+- Add 56 TMDB image references across 22 series and use live TVmaze and MetaHub matches. Cache up to 20 MiB of JPEGs for 30 days on the TV.
+- All 11 offline test files passed. Rapid navigation reached Season 10 in the desktop preview. An instrumented QN90F check confirmed that the Season 2 cover loaded alongside 24 titled rows and that Back restored the picker. Physical screen appearance awaits viewer confirmation. The release was installed and the TV reported Film Night running and visible.
+
 ## 2.9.0 — Season and episode titles
 
 - Display season names and episode titles in the carousel, episode list and player. Keep the site’s names and look up missing titles with TVmaze. Episode stills remain the source of season covers.

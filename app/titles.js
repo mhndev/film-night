@@ -50,24 +50,30 @@ async function titleRequest(path){
 async function matchedShow(view){
  if(view.imdb){
   const show=await titleRequest('lookup/shows?imdb='+view.imdb);
-  return show?.externals?.imdb===view.imdb?show.id:null
+  if(show?.externals?.imdb!==view.imdb)return null;
+  view.showPoster=show.image?.original;
+  return show.id
  }
  const film=films[view.id];
  if(!film?.name||!/^\d{4}$/.test(film.year)||!norm(film.name))return null;
  const matches=(await titleRequest('search/shows?q='+encodeURIComponent(film.name)))
   .map(row=>row.show).filter(show=>show?.premiered?.slice(0,4)===String(film.year)&&norm(show.name)===norm(film.name));
- return matches.length===1?matches[0].id:null
+ if(matches.length!==1)return null;
+ view.artImdb=matches[0].externals?.imdb;
+ view.showPoster=matches[0].image?.original;
+ return matches[0].id
 }
 async function loadSeasonNames(view){
  const show=await matchedShow(view);
  if(seriesView!==view||!Number.isInteger(show))return;
+ view.mazeId=show;
  const rows=await titleRequest('shows/'+show+'/seasons');
  if(seriesView!==view||!Array.isArray(rows))return;
  for(const s of view.seasons){
   if(!(s.number>0))continue;
   const item=rows.find(row=>row?.number===s.number);
   if(!item)continue;
-  s.sourceId=item.id;
+  s.sourceId=item.id;s.poster=item.image?.original;
   const title=usefulName(item.name);
   if(!s.title&&title){s.title=title;s.external=true}
  }
@@ -124,7 +130,7 @@ function refreshSeriesTitles(view){
   $$('.seasonText strong').forEach((el,i)=>{el.textContent=seasonLabel(view.seasons[i])});
   showLongSeasonName(view)
  }else if(modal==='episodes'){
-  $('.seasonAside h2').textContent=seasonLabel(s);
+  $('.seasonPane h2').textContent=seasonLabel(s);
   $$('.episodeRow').forEach((el,i)=>{el.innerHTML=episodeText(s.episodes[i],s)});
   $('#episodeFocus').textContent=episodeName(s,e)
  }else return;

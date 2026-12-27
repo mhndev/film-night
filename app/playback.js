@@ -105,13 +105,7 @@ function findViewers(s,id){
  for(const m of plain.matchAll(/\/stream\/(\d+)\/(\d+)\/?(?:\?[\w=&%.-]+)?/g)){
   if(m[2]!==id)continue;
   const url=new URL(m[0],site),h=Number(url.searchParams.get('h')||0),key=m[1];
-  const previous=options.get(key);
-  const option=!previous||h===1080?{path:m[0],key,h}:previous;
-  // Keep the normal playback link separate from the smallest offered preview.
-  option.previewPath=previous?.previewPath||option.path;
-  option.previewHeight=previous?.previewHeight||Infinity;
-  if(h>0&&h<option.previewHeight){option.previewPath=m[0];option.previewHeight=h}
-  options.set(key,option);
+  if(!options.has(key)||h===1080)options.set(key,{path:m[0],key,h});
  }
  if(!options.size&&id==='5744773')options.set('382860',{key:'382860',h:1080,path:'/stream/382860/5744773/?lang=original&h=1080'});
  return [...options.values()];

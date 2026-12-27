@@ -45,17 +45,13 @@ If the website changes domains, review ownership and authorization before any mi
 
 The app parses the JSON assigned to `STREAM` without executing the website script. It matches IDs to the current title’s player links, combines duplicate resolutions and sorts seasons and episodes numerically. Multiple cuts become Left and Right choices on a single row. A lone season numbered zero appears as Season 1. Unmatched links stay accessible in a separate group. Playback and resume still use the site stream ID.
 
-Season covers use the existing series poster while the TV samples an episode. Each season selects one episode uniformly from its numbered rows, regardless of how many versions it has. The normal player link is preserved. The preview prefers the smallest advertised resolution of that episode's first version.
-
-The focused season loads first, followed by neighboring cards. A single muted, detached video element seeks to an early frame and draws it onto an in-memory canvas. HLS uses the bundled player where supported. The preview never calls play or writes Film Night progress. Opening an episode page and fetching video segments can still use bandwidth and appear in the provider’s access logs. No separate artwork provider is queried.
-
-Preview work stops on playback, leaving the series, hiding the app or a ten-second timeout. The show poster remains available when metadata is missing, a stream fails or the TV cannot provide a frame. Stills stay in memory while navigating the show. No frame or signed video URL is saved to disk by the app.
+The TV shows the series poster immediately and keeps it under a sharper cover until the cover loads. The same image follows the selection into the episode list. Browsing uses static images and leaves the video decoder free until the viewer selects an episode. See [artwork selection and local caching](artwork.md) for providers, size limits and the per-show comparison.
 
 ## Season and episode names
 
 The site’s numbered stream records, data attributes and labeled playback buttons take priority. For missing names, the app checks [TVmaze](https://www.tvmaze.com/api) by IMDb ID. With no ID it looks for one matching catalog title and premiere year. It requests a show’s season list and gets episode names when you open a season. It matches regular episodes by the exact season and episode numbers. It skips unnumbered groups, specials and ambiguous matches. Different release orderings on the two sites can still yield different names for the same number.
 
-The title service receives public show identifiers or a catalog title, season identifiers and the network IP. Requests omit credentials and referrers. Website credentials, stream addresses and viewing positions stay out of these requests. TVmaze supplies names only. It never determines the video, thumbnail or selected version. Metadata loads asynchronously, so you can start watching immediately. Failure leaves numbered choices available.
+The title service receives public show identifiers or a catalog title, season identifiers and the network IP. Requests omit credentials and referrers. Website credentials, stream addresses and viewing positions stay out of these requests. TVmaze can also supply artwork. Only the movie site controls the available videos and versions. Metadata loads asynchronously, so you can start watching immediately. Failure leaves numbered choices available.
 
 [TVmaze](https://www.tvmaze.com/) provides fallback metadata under [CC BY-SA](https://www.tvmaze.com/api#licensing). Display labels may omit a repeated season prefix.
 

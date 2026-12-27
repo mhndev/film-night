@@ -35,7 +35,7 @@ This is an independent personal client. Use it only with content you are authori
 
 ## Screenshot gallery
 
-Select any picture to open it at full size. These captures use the actual app in a clean local browser session. The series views use sample streams, [TVmaze](https://www.tvmaze.com/) titles and frames captured from the bundled test clip. Live shows use stills from their own episodes. The last two show the bundled silent test clip, which has no subtitle tracks.
+Select any picture to open it at full size. These captures use the actual app in a clean local browser session. The series views use sample streams, [TVmaze](https://www.tvmaze.com/) titles and [TMDB](https://www.themoviedb.org/tv/1668-friends/seasons) season covers. The last two show the bundled silent test clip, which has no subtitle tracks.
 
 | Browse with the remote | Filter movies |
 | --- | --- |
@@ -43,7 +43,7 @@ Select any picture to open it at full size. These captures use the actual app in
 | **Search as you type** | **Open a movie** |
 | [![On-screen keyboard with matching titles and IMDb sort indicator](docs/search.png)](docs/search.png) | [![Movie detail with English and Persian title, Play, My List and Favorite](docs/detail.png)](docs/detail.png) |
 | **Choose a season** | **Choose an episode and version** |
-| [![Season carousel showing three widescreen stills from the test clip](docs/seasons.png)](docs/seasons.png) | [![Season 2 episodes with the dubbed version of episode 3 selected](docs/episodes.png)](docs/episodes.png) |
+| [![Friends seasons one to five with the red second season selected](docs/seasons.png)](docs/seasons.png) | [![Friends Season 2 with episode 3 selected beside its season cover](docs/episodes.png)](docs/episodes.png) |
 | **Pause or seek** | **Choose subtitles, quality or audio** |
 | [![Video timeline and 32× seek hint](docs/player.png)](docs/player.png) | [![Playback settings showing the subtitle tab](docs/tracks.png)](docs/tracks.png) |
 
@@ -51,7 +51,7 @@ Select any picture to open it at full size. These captures use the actual app in
 
 - **Search** combines bundled titles, cached results and website matches. English and Persian partial words and many typos work. Each new batch of matches sorts by highest IMDb score first. Unrated titles come last. Filters cover score, type, genre and year.
 - **Lists** includes the site's IMDb Top 250, shows, genres, franchises and other collections. **My List** is personal. It has Watchlist, Favorites and Refresh.
-- **Shows** opens a horizontal season picker. Use Left and Right on an episode to switch between available versions. Season and episode titles come from the movie site first. [TVmaze](https://www.tvmaze.com/api) fills in missing names when a match is available. Each season uses a still from one of its episodes, chosen at random when you open the series. The show poster fills in while a still loads or if the TV cannot capture one.
+- **Shows** opens a horizontal season picker. Use Left and Right on an episode to switch between available versions. Season and episode titles come from the movie site first. [TVmaze](https://www.tvmaze.com/api) fills in missing names when a match is available. The same cover follows you into the episode list. Film Night keeps up to 20 MiB of artwork on the TV. See the [cover comparison for all 37 bundled shows](docs/artwork.md).
 - **Continue watching** remembers the most recent stream and position per title on this TV. Use the same episode to resume.
 - **Seeking** doubles every two seconds to 2×, 4×, 8×, 16× and 32×. These numbers scale preview movement. Video resumes at normal speed.
 - **Playback** supports compatible HLS and direct video. Track choices depend on the stream. If a title fails, use the built-in test player and [diagnostic table](docs/support.md).
@@ -83,6 +83,6 @@ Use `$film-night-tv` in Codex on the development Mac. Other agents can read [the
 
 ## Versions and privacy
 
-The [v2.7.3 tag](https://github.com/mhndev/film-night/tree/v2.7.3) preserves the original reference TV snapshot. **2.9.0** shows season and episode titles in the menus and player. **2.8.1** uses episode frames for season covers. **2.8.0** adds season navigation and keeps 32× seeking. **2.7.5** reaches a maximum seek speed of 32× after ten seconds in either direction.
+The [v2.7.3 tag](https://github.com/mhndev/film-night/tree/v2.7.3) preserves the original reference TV snapshot. **2.10.0** replaces video previews with cached posters. **2.9.0** shows season and episode titles in the menus and player. **2.8.1** uses episode frames for season covers. **2.8.0** adds season navigation and keeps 32× seeking. **2.7.5** reaches a maximum seek speed of 32× after ten seconds in either direction.
 
 Keep this repository private. Device-specific widgets, passwords, private signing keys, sessions, diagnostics and personal network settings stay outside Git. Keep a separate secure backup of the Samsung author certificate and its password. A clone alone cannot sign an update as the original author.
