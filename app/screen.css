@@ -294,3 +294,28 @@ body.watching #overlay{background:#000}
 .family.compact .chapter strong{display:block;color:white;font-size:1.36vw;line-height:1.2;margin-bottom:.6vw}
 .family.compact .current{box-shadow:0 0 0 .2vw var(--red)}
 .family.compact .chapter:focus{box-shadow:0 0 0 .13vw #101014,0 0 0 .38vw white}
+
+/* Film discovery */
+.panel.filmPanel{width:82vw}
+.filmPanel .info{width:52vw}
+.panel.filmPanel .info .btn,.panel.saga .info .btn{font-size:1.24vw;padding:.83vw 1.03vw;gap:.45vw}
+.panel .info .note{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.suggestions{position:relative;width:80vw;padding:2vw 3vw;background:linear-gradient(120deg,#292a32,#15161a 55%,#111216);border-radius:1vw;box-shadow:0 1vw 6vw #000}
+.suggestions>.btn{position:absolute;right:3vw;top:2.65vw;font-size:1.25vw;padding:.7vw 1.4vw}
+.suggestHeading{display:flex;align-items:baseline;gap:1vw;margin:.4vw 8vw 1.6vw 0}
+.suggestHeading h2{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:2.45vw;letter-spacing:-.06vw}
+.suggestions .cap span,.suggestions p{font-size:1.25vw;color:#c2c2ca;white-space:nowrap}
+.suggestions p{padding:3vw 0}
+.suggestGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.25vw 1.5vw}
+.suggestion{flex-direction:column;align-items:stretch;gap:0;min-width:0;text-align:left;color:#dddde1}
+.suggestion img{width:100%;height:15.4vw;object-fit:cover;border-radius:.42vw;background:#262732}
+.suggestion strong{font-size:1.24vw;margin:.68vw 0 .1vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.suggestion span{display:flex;justify-content:space-between;font-size:1.11vw;color:#c3c4cc}
+.suggestion b{color:#ebc46d;font-weight:500}
+.suggestion:focus img{box-shadow:0 0 0 .15vw #141418,0 0 0 .41vw white}
+.suggestion:focus strong{color:white}
+
+.suggestions .cap span{font-size:1.08vw;letter-spacing:0;text-transform:none;font-weight:400;margin-left:.5vw}
+.suggestHeading h2{flex-shrink:2;color:#dbdbe1}
+.suggestHeading strong{font-size:1.68vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.suggestHeading strong:not(:empty):before{content:' / ';margin-right:.9vw;color:#aaaab1}

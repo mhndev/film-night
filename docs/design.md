@@ -126,6 +126,14 @@ An exact list name follows the playlist directly so a query like *James Bond* ca
 
 The QN90F returned entries for all 23 film and TV playlists. This checks the initial search batches, not every film or stream. The remote input check found all six Home Alone movies with a space, no space, extra space and an adjacent letter swap. The website returned unrelated results for the joined spelling. Film Night now sends the recognized name with normal spaces. A Shows-only filter produced an empty local search and resetting the filters restored the six movies without changing the query.
 
+## Alternate movie names and recommendations
+
+[Search](../app/catalog.js) normalizes spacing, punctuation, accents and Persian digits while retaining letters from other scripts. A site entry can supply Persian text, secondary labels and an alternate spelling in the URL. Each entry keeps up to six additional names through catalog merges. [Reviewed names](../app/discovery.js) use site IDs so regional releases, nicknames and transliterations can lead to the same watchlist item and playback position. A recognized alternate name also sends the primary title to site search. The built-in keyboard remains English and Persian. Coverage depends on available names.
+
+Opening **Similar movies** requests the site's suggestions archive for that movie ID using the TV session. It preserves site order and shows up to twelve films from the first page. It excludes the current film, recognized collection siblings, duplicate names and series, and keeps one title from each recognized group. The same bounded catalog cache serves repeat visits. No additional recommendation service receives watch history.
+
+After 5.5 seconds, an error or an empty result, Film Night looks for overlapping genres among available films. Genre overlap carries the most weight, followed by rating and release-year proximity. Without a match, the panel offers Back. A late response cannot replace the selection. The app remembers up to twelve recommendation grids in memory while browsing and clears the trail on exit.
+
 ## Movie collections
 
 The [collection index](../app/collections.js) uses site film IDs for Rocky, The Dark Knight, The Godfather, The Lord of the Rings, John Wick, The Matrix, Toy Story, Harry Potter, Terminator, Home Alone, Back to the Future, Die Hard, Indiana Jones, Shrek, Jurassic Park and Lethal Weapon. The Jurassic collection includes the four Jurassic World movies. The site lists Home Alone 4 under The Wonderful World of Disney, so the index keeps the full site path separately from its short title. The title alone was ambiguous. Searching Rocky on the site showed unrelated films with the same name and omitted *Rocky Balboa* from the first ten. The index supplies release order, initial scores, aliases and poster paths. The site can update scores and art. Film Night uses its usual movie-site connection and individual IDs for playback, favorites and progress.

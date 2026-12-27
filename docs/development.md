@@ -32,6 +32,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [app/screen.css](../app/screen.css) | TV layout, focus, poster grids, player and captions |
 | [app/library.js](../app/library.js) and [art](../app/art) | Seed metadata, shelves, posters and wide backgrounds. IDs link catalog items to files. |
 | [app/catalog.js](../app/catalog.js) | Site parsing, filters, charts, result merging, typo tolerance and score ordering |
+| [app/discovery.js](../app/discovery.js) | Alternate names by site ID, site recommendations, local genre scoring and grid navigation. Verify the title, release year, site ID and poster before adding a release. |
 | [app/collections.js](../app/collections.js) | Verified film IDs, aliases, release order, on-demand numbered sequel lookup and detail navigation. Check the site ID, slug, year and poster for each new entry. |
 | [app/people.js](../app/people.js) | Featured names, person keyboard, site profile lookup and role-specific credit matching |
 | [app/feeds.js](../app/feeds.js) | Live series and movie rows, paging, refresh, saved results and focus |
@@ -71,6 +72,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [Titles](../tests/titles.test.cjs) | Site priority, Persian labels, unique matches, missing names, delayed responses, focus, player and offline behavior |
 | [Search](../tests/rank.test.cjs) | 250 synthetic chart positions, score filter, Persian normalization and English spelling errors |
 | [Playlist search](../tests/playlist-search.test.cjs) | All 23 film and TV playlist names, collection spacing, typo correction, filter recovery, dynamic directory links, paging and Back |
+| [Alternate names and related films](../tests/discovery.test.cjs) | Original scripts, localized names, catalog updates, recommendations, nested Back, offline matching, stale replies and empty states. |
 | [Movie collections](../tests/collections.test.cjs) | Literal and approximate matches, collection ordering, filters, year, editions, remote focus, late sequel responses, offline behavior and return to results |
 | [Ordering](../tests/sort.test.cjs) | Per-key sort, missing scores, deduplication, delayed pages, focus and fallback suggestions |
 | [Preview frames](../tests/keyframes.test.cjs) | Decode ownership, segment offsets, cancellation, stale work and fixed fallback |

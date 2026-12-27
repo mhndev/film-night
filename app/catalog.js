@@ -40,7 +40,7 @@ const chartPath=i=>charts[i][1].startsWith('/')?charts[i][1]:'/archive/playlist/
 const digits=s=>String(s??'').replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)&15)).replace(/٫/g,'.');
 const compact=s=>String(s||'').replace(/\s+/g,' ').trim();
 const genres=[['All genres','all',''],['Action',1,'اکشن'],['Adventure',2,'ماجراجویی'],['Animation',3,'انیمیشن'],['Comedy',5,'کمدی'],['Crime',6,'جنایی'],['Documentary',7,'مستند'],['Drama',8,'درام'],['Family',9,'خانوادگی'],['Fantasy',10,'فانتزی'],['History',11,'تاریخی'],['Horror',12,'ترسناک'],['Mystery',15,'معمایی'],['Romance',16,'عاشقانه'],['Sci-Fi',17,'علمی تخیلی'],['Thriller',19,'هیجان انگیز'],['War',20,'جنگی'],['Western',21,'وسترن']];
-function words(s){return digits(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'').replace(/ي|ى/g,'ی').replace(/ك/g,'ک').replace(/[^a-z0-9\u0621-\u06ff]+/g,' ').trim()}
+function words(s){return digits(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'').replace(/ي|ى/g,'ی').replace(/ك/g,'ک').replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
 function norm(s){return words(s).replace(/ /g,'')}
 // The site's Top Films directory and both TV charts. Index the site slugs
 // as well as the shorter labels used by the remote.
@@ -162,6 +162,10 @@ function parseCatalog(markup,source='',role=null){
    let title=label.split(/\s*\([\d۰-۹]{4}/)[0].trim();
    if(!title||title.includes('…')||title.includes('...')||title.length>140)title=decodeURIComponent(slug).replace(/-/g,' ').replace(/\b[a-z]/g,c=>c.toUpperCase()).slice(0,120);
    const item=items.get(id)||{id,kind,name:title,path:addr.pathname,year:yr?.[1]||'',category:'Site results',remote:true};
+   const names=[...row.querySelectorAll('a[href*="/post/"]')].filter(el=>el.getAttribute('href').includes('/post/'+kind+'/'+id+'/')).map(el=>compact(el.textContent)).filter(label=>label===labels[0]||/\([\d۰-۹]{4}/.test(label)).map(label=>label.split(/\s*\([0-9۰-۹]{4}/)[0]);
+   // Some listings use an original title in the URL or in a second label.
+   let original='';try{original=decodeURIComponent(slug).replace(/-/g,' ')}catch(_){}
+   rememberNames(item,[original,...names.flatMap(n=>n.split(/\s+(?:a\.?k\.?a\.?|\/|\|)\s+/i))]);
    if(img){
     const ref=img.getAttribute('data-src')||img.getAttribute('data-original')||img.getAttribute('src');
     if(ref){const u=new URL(ref,site);if(u.protocol==='https:'&&!u.username&&!u.password&&!/placeholder|loading|blank\./.test(u.pathname))item.image=u.href}
@@ -190,8 +194,12 @@ const catalogEntries=html=>parseCatalog(html).items;
 function adopt(items){
  for(let f of items){
   let old=films[f.id];
-  if(!old||old.remote)films[f.id]={...old,...f};
+  if(!old||old.remote){
+   films[f.id]={...old,...f};
+   if(old?.genres?.length&&!f.genres?.length)films[f.id].genres=old.genres
+  }
   else{if(f.votes)old.votes=f.votes;if(f.rating)old.rating=f.rating;if(f.genres?.length)old.genres=f.genres;if(f.fa&&!old.fa)old.fa=f.fa}
+  if(old)rememberNames(films[f.id],[...(old.aliases||[]),old.name,old.fa,...(f.aliases||[]),f.name,f.fa])
  }
  return items.map(f=>f.id)
 }
@@ -245,7 +253,9 @@ function matchScore(term,f,literalOnly=false){
  const qTitle=year&&raw.length>4?raw.slice(0,-5):raw;
  if(year&&year[1]===f.year&&raw.length===4)return 1100;
  let score=Math.max(titleScore(qTitle,f.name,literalOnly),titleScore(qTitle,f.fa,literalOnly));
- for(const name of titleAliases[f.id]||[])score=Math.max(score,titleScore(qTitle,name,literalOnly));
+ for(const names of [titleAliases[f.id],f.aliases]){
+  if(names)for(const name of names)score=Math.max(score,titleScore(qTitle,name,literalOnly))
+ }
  if(score&&year&&year[1]===f.year)score+=160;
  return score
 }
@@ -282,7 +292,7 @@ function rankedIDs(){
  const family=new Set(familyHits(term));
  const scores=pool.map(id=>{
   const f=films[id],match=family.has(id)?1300:matchScore(term,f);
-  const tier=family.has(id)?3:match&&matchScore(term,f,true)?(year&&year===f.year?3:2):1;
+  const tier=family.has(id)?4:match>=1160&&isAlias(term,f)?3:match&&matchScore(term,f,true)?(year&&year===f.year?3:2):1;
   return {id,match,tier,rating:Number(f.rating)||0,rank:f.rank||Number.MAX_SAFE_INTEGER}
  });
  const matches=scores.filter(item=>item.match>0);
@@ -328,7 +338,7 @@ async function runLookup(seq,term,more=''){
   const args={...searchFilters};
   const query=t=>'/search/?s='+encodeURIComponent(t.toLowerCase());
   const text=term.replace(/\s+(?:19|20)\d{2}$/,'').trim();
-  const family=familyQuery(text),primary=family?.alias||compact(text);
+  const family=familyQuery(text),primary=family?.alias||aliasQuery(text)||compact(text);
   const yearOnly=/^(?:19|20)\d{2}$/.test(digits(term));
   if(yearOnly)args.year=Number(digits(term));
   const url=more||(term&&!yearOnly?query(primary):archiveQuery(args));

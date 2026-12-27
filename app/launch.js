@@ -120,7 +120,7 @@ function render(){
 }
 function position(){
  if(modal==='person')return;
- if(modal){focus($$('#overlay button:not(:disabled)')[mx]);if(modal==='detail')positionChapter();return}
+ if(modal){focus($$('#overlay button:not(:disabled)')[mx]);if(modal==='detail')positionChapter();if(modal==='similar')positionSimilar();return}
  feedLabels();
  const browsing=page===1&&zone==='rail';
  stage.classList.toggle('browse',browsing);
@@ -176,8 +176,9 @@ function box(kind,heading,body,buttons){
  popup(kind,'<div class="minipanel"><h2>'+safe(heading)+'</h2><p>'+safe(body)+'</p><div class="actions">'+buttons+'</div></div>');
 }
 function closePanel(){
+ similarTrail.length=0;
  // A page may arrive behind a dialog. Keep the selected title in view on Back.
- if((page===2||page===3)&&zone==='grid'){
+ if((page===0||page===2||page===3)&&zone==='grid'){
   const target=selectResults().indexOf(result[x]);
   if(target>=0)x=target
  }else if(page===1&&zone==='rail'&&liveFeeds[rows[y]?.name]){
@@ -195,14 +196,16 @@ function details(id,i=0,checked=false){
  const family=collectionFor(id)||playlistStrip(id);
  const label=family?.playlist?family.name:family?family.name+' collection   /   '+(family.ids.indexOf(id)+1)+' of '+family.ids.length:practice?rows[y].name:f.category;
  const info=practice?{...f,genre:practice.topic}:f;
+ const tags=f.kind==='film'?genres.filter(g=>similarGenres(f).includes(g[1])).slice(0,2).map(g=>g[0]).join(' · '):'';
  const actions=button('play:'+id,ico('play')+(f.kind==='series'?'Seasons':p&&p.at>=10?'Resume':'Play'),'btn strong')+
-  listButton(id)+favoriteButton(id)+button('close','Back');
- const cover='<img class="cover" alt="" '+posterAttribute(id)+(family?'data-film="'+id+'" ':'')+'src="'+safe(artFor(id))+'">';
- const body=cover+'<div class="info"><div class="cap"><i></i>'+safe(label)+'</div>'+title(f)+meta(info,!!family)+
-  (f.fa?'<p class="note" dir="auto">'+safe(f.fa)+'</p>':'')+
+  listButton(id)+favoriteButton(id)+(f.kind==='film'?button('similar','Similar movies'):'')+button('back','Back');
+ const cover='<img class="cover" alt="" '+posterAttribute(id)+(f.kind==='film'?'data-film="'+id+'" ':'')+'src="'+safe(artFor(id))+'">';
+ const alias=page===0&&isAlias(q,f)?[...(titleAliases[id]||[]),...(f.aliases||[])].find(a=>norm(a)===norm(q)):null;
+ const body=cover+'<div class="info"><div class="cap"><i></i>'+safe(!family&&tags?tags:label)+'</div>'+title(f)+meta(info,!!family||f.kind==='film')+
+  (alias||f.fa?'<p class="note" dir="auto">'+safe(alias?'Also known as '+alias:f.fa)+'</p>':'')+
   (practice||f.desc?'<p class="synopsis">'+safe(practice?.hint||f.desc)+'</p>':'')+
   '<div class="actions">'+actions+'</div></div>';
- popup('detail',family?'<div class="panel saga"><div class="feature">'+body+'</div>'+familyStrip(family,id)+'</div>':'<div class="panel">'+body+'</div>',i);
+ popup('detail',family?'<div class="panel saga"><div class="feature">'+body+'</div>'+familyStrip(family,id)+'</div>':'<div class="panel'+(f.kind==='film'?' filmPanel':'')+'">'+body+'</div>',i);
  if(!checked&&!family?.playlist)findSequels(id,overlay.firstElementChild,family);
 }
 function changePage(i,collection=0){
@@ -213,6 +216,8 @@ function changePage(i,collection=0){
 function go(z,i=0,j=0){zone=z;x=i;y=j;position()}
 function back(){
  if(modal){
+  if(modal==='similar')return details(detailId,3);
+  if(modal==='detail'&&similarTrail.length)return drawSimilar(similarTrail.pop());
   if(modal==='person')return cancelPerson();
   if(modal==='episodes')return showSeasons();
   if(modal==='seasons'){seriesView=null;return details(detailId)}
@@ -273,6 +278,8 @@ function action(a){
   else if(q.length<50)q+=v==='space'?' ':v;
   rescan();grid();position();return
  }
+ if(cmd==='similar')return openSimilar(detailId);
+ if(cmd==='recommend')return chooseSimilar(v);
  if(cmd==='info'||cmd==='chapter')return details(v);
  if(cmd==='save'||cmd==='favorite')return changeMembership(v,cmd==='save'?'watch':'favorite');
  if(cmd==='refreshLists')return syncLists(true);
@@ -287,6 +294,7 @@ function action(a){
 function move(k){
  let dx=k===39?1:k===37?-1:0,dy=k===40?1:k===38?-1:0;
  if(modal){
+  if(modal==='similar')return moveSimilar(dx,dy);
   if(modal==='detail'&&$('.chapter'))return moveChapter(dx,dy);
   if(modal==='person')return movePerson(dx,dy);
   if(modal==='login')return moveLogin(k);
@@ -374,13 +382,13 @@ document.addEventListener('keydown',e=>{
   return
  }
  if(modal==='player'){e.preventDefault();if(!e.repeat||(!menuOpen&&seekCodes.includes(k)))playerKey(k);return}
- if(!modal&&page===0&&e.key&&e.key.length===1&&/[a-z0-9\u0600-\u06ff ]/i.test(e.key)){e.preventDefault();q=(q+e.key).slice(0,50);rescan();grid();return go('keys',0)}
+ if(!modal&&page===0&&e.key&&e.key.length===1&&/[\p{L}\p{N} ]/u.test(e.key)){e.preventDefault();q=(q+e.key).slice(0,50);rescan();grid();return go('keys',0)}
  if([10009,27,8].includes(k)){e.preventDefault();if(!e.repeat)back();return}
  if(k>=37&&k<=40){e.preventDefault();move(k);return}
  if(k===13||k===32){e.preventDefault();if(!e.repeat)action(document.activeElement.dataset.act);return}
  if((k===415||k===10252)&&!e.repeat){
   e.preventDefault();let b=document.activeElement.dataset.act||'';
-  if(modal==='episodes'||modal==='seasons')action(b);else if(modal==='detail')action('play:'+(b.startsWith('chapter:')?b.split(':')[1]:detailId));else if(!modal&&b.startsWith('card:'))action('play:'+b.split(':')[2]);else if(!modal&&zone==='hero')action('play:'+pick().id)
+  if(modal==='similar'&&b.startsWith('recommend:'))chooseSimilar(b.split(':')[1],true);else if(modal==='episodes'||modal==='seasons')action(b);else if(modal==='detail')action('play:'+(b.startsWith('chapter:')?b.split(':')[1]:detailId));else if(!modal&&b.startsWith('card:'))action('play:'+b.split(':')[2]);else if(!modal&&zone==='hero')action('play:'+pick().id)
  }
 });
 try{['MediaPlay','MediaPause','MediaPlayPause','MediaStop','MediaRewind','MediaFastForward'].forEach(n=>{try{tizen.tvinputdevice.registerKey(n)}catch(_){}})}catch(_){}

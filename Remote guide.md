@@ -10,6 +10,18 @@ Open **Film Night** from Apps. It runs on the TV. The Mac is only needed to inst
 
 The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session expires, the app tries your encrypted login on this TV. It asks for new details if that sign-in fails. After a successful replacement login, it saves the new details. Anyone using this TV can watch with your account. To remove the saved login, choose the blue face in the top menu and select **Sign out**.
 
+## Find a movie by another name
+
+Try **Live Die Repeat** for *Edge of Tomorrow*, **Seven** for *Se7en*, **Zootropolis** or **Zoomania** for *Zootopia*, or **La vita e bella** for *Life Is Beautiful*. Accents are optional. The result uses the site's title. An exact alias can appear on the movie page under **Also known as**. The app recognizes names it has learned from the catalog and a selection of common alternatives.
+
+## Find a similar movie
+
+1. Open a movie with **OK**. From **Play** or **Resume**, press **Right** three times and select **Similar movies**.
+2. Use the arrows to browse. The heading shows the selected movie's longer title. **OK** opens its details. The remote's **Play** key starts the selection directly.
+3. Press **Back** from a recommendation to return to its poster. Press **Back** again for the original movie.
+
+**From the movie site** shows the site's picks. **Matching genres** shows alternatives from the TV's catalog when the site has no usable suggestions. If both are empty, use **Back**. For sequels, look for **In this collection** on the movie page.
+
 ## Watch a film collection
 
 1. Search for **Rocky** or **Batman**. Open a movie with **OK**. A red border marks the current movie in **In this collection**.

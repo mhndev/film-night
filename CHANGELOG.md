@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.26.0 — Alternate movie titles and Similar movies
+
+- Match international names and nicknames, preserve alternate labels as listings change and show the matched alias in details.
+- Browse site recommendations separately from sequels. Use local genre matches when the site cannot provide suggestions.
+- All 25 automated test files passed. On the QN90F, simulated remote input found the expected first result for Seven, Live Die Repeat, Zootropolis, T2 and Home Alone. All 36 displayed recommendation posters loaded. Opening details and returning restored the selected poster in each case. The checks did not start playback.
+
 ## 2.25.0 — Search collections and recover filtered results
 
 - Normalize spacing and minor spelling errors for known film collections. Reset filters without retyping the title, or choose Clear all for a fresh search.
