@@ -258,3 +258,39 @@ body.watching #overlay{background:#000}
 .personChoice:focus{color:#09090b;background:#fff}
 .personChoice:focus small{color:#a3001d}
 .peoplePanel p{font-size:1.12vw;margin:.65vw 0 0;color:#b8b8c2}
+
+/* Film details with a release-order strip */
+.panel.saga{display:block;width:79vw;padding:2.5vw 3vw 1.8vw;background:linear-gradient(115deg,#282930 0%,#15161b 57%,#111216)}
+.saga .feature{display:flex;align-items:center;gap:2.7vw;height:23vw}
+.saga .cover{height:23vw;width:15.33vw;flex:none}
+.saga .info{width:54vw}
+.saga .cap{color:#d8d8dc;letter-spacing:.18vw;white-space:pre;overflow:hidden}
+.saga .meta{gap:.9vw}
+.saga .note{margin-top:.65vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saga .synopsis{max-width:51vw;font-size:1.35vw;color:#dddde2;line-height:1.42;max-height:5.76vw}
+.saga h1{font-size:3.85vw;margin:.65vw 0 .85vw;line-height:1.06}
+.saga h1.medium,.saga h1.long{max-width:53vw;font-size:2.8vw;letter-spacing:-.08vw}
+.saga h1.long{font-size:2.4vw}
+.saga .actions{margin-top:1.5vw}
+.saga .info .btn{font-size:1.32vw;padding:.78vw 1.32vw}
+.family{margin-top:1.85vw;border-top:1px solid #ffffff26;padding-top:1.25vw}
+.family h2{display:flex;align-items:baseline;justify-content:space-between;font-size:1.65vw;letter-spacing:-.035vw}
+.family small{max-width:54vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:1.23vw;color:#c1c1c8;font-weight:400;letter-spacing:0}
+.chapterWindow{overflow:hidden;padding:.6vw .5vw .4vw;margin:.35vw -.5vw 0}
+.chapters{display:flex;gap:1vw;transition:transform .15s ease-out}
+.chapter{display:block;width:8.25vw;flex:none;border-radius:.34vw}
+.chapter img{display:block;width:100%;height:12.38vw;object-fit:cover;border-radius:inherit;background:#26272d}
+.chapter b{position:absolute;top:.42vw;left:.42vw;border-radius:.23vw;background:#090a0edb;padding:.14vw .38vw;min-width:1.65vw;font-size:1.07vw}
+.chapter span{display:block;margin-top:.51vw;font-size:1.12vw;font-weight:bold;color:#b5b5bf}
+.chapter.current img{box-shadow:0 0 0 .2vw var(--red)}
+.chapter.current b{background:#d30d2b}
+.chapter:focus img{box-shadow:0 0 0 .13vw #101014,0 0 0 .38vw white}
+.chapter:focus span,.chapter.current span{color:white}
+.family:focus-within small{color:white;font-weight:bold}
+.saga.choosing .btn.strong{background:rgba(95,95,101,.64);color:white}
+.family.compact .chapter{width:23.66vw;display:flex;align-items:center;text-align:left;background:#ffffff0b;gap:1vw;justify-content:flex-start;overflow:hidden}
+.family.compact .chapter img{width:8.25vw;box-shadow:none;border-radius:0}
+.family.compact .chapter span{font-size:1.17vw;text-align:left;margin:0;padding-right:.8vw}
+.family.compact .chapter strong{display:block;color:white;font-size:1.36vw;line-height:1.2;margin-bottom:.6vw}
+.family.compact .current{box-shadow:0 0 0 .2vw var(--red)}
+.family.compact .chapter:focus{box-shadow:0 0 0 .13vw #101014,0 0 0 .38vw white}

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / 'app'
 WIDGET = ROOT / 'dist' / 'FilmNight.wgt'
 FILES = ('config.xml index.html icon.png screen.css library.js hls.min.js '
-         'HLS-LICENSE.txt mediabunny.min.js MEDIABUNNY-LICENSE.txt vault.js playback.js options.js catalog.js sync.js titles.js artwork.js series.js feeds.js people.js launch.js test.mp4').split()
+         'HLS-LICENSE.txt mediabunny.min.js MEDIABUNNY-LICENSE.txt vault.js playback.js options.js catalog.js sync.js titles.js artwork.js series.js feeds.js people.js collections.js launch.js test.mp4').split()
 
 
 def tool(name):

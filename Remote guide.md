@@ -10,6 +10,14 @@ Open **Film Night** from Apps. It runs on the TV. The Mac is only needed to inst
 
 The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session expires, the app tries your encrypted login on this TV. It asks for new details if that sign-in fails. After a successful replacement login, it saves the new details. Anyone using this TV can watch with your account. To remove the saved login, choose the blue face in the top menu and select **Sign out**.
 
+## Watch a film collection
+
+1. Search for **Rocky** or **Batman**. Open a movie with **OK**. A red border marks the current movie in **In this collection**.
+2. Press **Down** to highlight the next movie in release order. On the final film, Down highlights the previous one. Move **Left** or **Right** to browse the white outline.
+3. Press **OK** for that movie’s details. **Play** or **Resume** is selected. Press **Up** from the poster row to get back to the current movie’s controls. **Back** from details returns to your original poster.
+
+Try **Rocky 4** for *Rocky IV*. A collection can include films beyond the current search filters. Each movie keeps its own playback progress and saved status.
+
 ## Find new releases and dramas
 
 Select **New releases** or **Drama** on Home or in **Movies**. New releases starts with the newest year and refreshes every six hours. Drama starts with the highest IMDb scores and refreshes daily. Scroll toward the end to load more when the count has a **+**.
@@ -90,7 +98,7 @@ The first update merges your existing TV list into the website Watchlist once. T
 
 From the featured movie on Home, press **Up**, **Left**, then **OK** to open Search. Enter just a few letters. Choose **فارسی** for the Persian keyboard. Choose **Results** or move past the right edge of the keyboard to reach the posters. Press **OK** for details.
 
-As you type, matches appear in order of **highest IMDb rating first**. Titles without a rating appear last. When ratings tie, the app uses the IMDb Top 250 position if available. New results join the sorted list as they load.
+A recognized collection comes first. Titles matching the typed text appear ahead of spelling suggestions. Each group uses **highest IMDb rating first**, with the IMDb Top 250 position breaking ties when available. Adding a year gives priority to matching releases.
 
 From the top row of letters, press **Up**. Select **IMDb**, type, genre or year and press **OK**. Choose a value with **Up** or **Down** and confirm with **OK**. When choosing a year, **Left** and **Right** jump by ten years. **Reset filters** removes the filters. **Clear** erases the title.
 

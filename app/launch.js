@@ -26,7 +26,7 @@ const focus=el=>{if(el)el.focus({preventScroll:true})};
 const button=(act,txt,cls='btn',label='')=>'<button type="button" class="'+cls+'" data-act="'+safe(act)+'" '+(label?'aria-label="'+safe(label)+'"':'')+'>'+txt+'</button>';
 const pick=()=>films[shelves.Spotlight[slide]];
 const types=f=>f.kind==='film'?'Movie':'Series';
-function meta(f){return '<div class="meta">'+[f.year,f.rating?'★ '+f.rating+' IMDb':'',types(f),f.genre||(f.category!=='Recent picks'?f.category:''),f.mins&&f.mins+' min'].filter(Boolean).map(s=>'<span>'+safe(s)+'</span>').join('')+'</div>'}
+function meta(f,hideCategory=false){return '<div class="meta">'+[f.year,f.rating?'★ '+f.rating+' IMDb':'',types(f),f.genre||(!hideCategory&&f.category!=='Recent picks'?f.category:''),f.mins&&f.mins+' min'].filter(Boolean).map(s=>'<span>'+safe(s)+'</span>').join('')+'</div>'}
 function title(f){let n=f.name;return '<h1 dir="auto" class="'+(f.id==='5738478'?'epic':n.length>32?'long':n.length>19?'medium':'')+'">'+safe(n)+'</h1>'}
 function listButton(id){let yes=saved.includes(id);return button('save:'+id,ico(yes?'check':'plus')+(yes?'In My List':'My List'))}
 function poster(id,slot){
@@ -112,7 +112,7 @@ function render(){
 }
 function position(){
  if(modal==='person')return;
- if(modal){focus($$('#overlay button:not(:disabled)')[mx]);return}
+ if(modal){focus($$('#overlay button:not(:disabled)')[mx]);if(modal==='detail')positionChapter();return}
  feedLabels();
  const browsing=page===1&&zone==='rail';
  stage.classList.toggle('browse',browsing);
@@ -184,7 +184,17 @@ function closePanel(){
 function details(id,i=0){
  detailId=id;const f=films[id],p=progress[id];
  const practice=page===1&&zone==='rail'&&practiceRows[rows[y]?.name]?practiceTips[id]:null;
- popup('detail','<div class="panel"><img class="cover" alt="" '+posterAttribute(id)+'src="'+safe(artFor(id))+'" ><div class="info"><div class="cap"><i></i>'+safe(practice?rows[y].name:f.category)+'</div>'+title(f)+meta(practice?{...f,genre:practice.topic}:f)+(f.fa?'<p class="note" dir="auto">'+safe(f.fa)+'</p>':'')+(practice||f.desc?'<p class="synopsis">'+safe(practice?.hint||f.desc)+'</p>':'')+'<div class="actions">'+button('play:'+id,ico('play')+(f.kind==='series'?'Seasons':p&&p.at>=10?'Resume':'Play'),'btn strong')+listButton(id)+favoriteButton(id)+button('close','Back')+'</div></div></div>',i);
+ const family=collectionFor(id);
+ const label=family?family.name+' collection   /   '+(family.ids.indexOf(id)+1)+' of '+family.ids.length:practice?rows[y].name:f.category;
+ const info=practice?{...f,genre:practice.topic}:f;
+ const actions=button('play:'+id,ico('play')+(f.kind==='series'?'Seasons':p&&p.at>=10?'Resume':'Play'),'btn strong')+
+  listButton(id)+favoriteButton(id)+button('close','Back');
+ const cover='<img class="cover" alt="" '+posterAttribute(id)+(family?'data-film="'+id+'" ':'')+'src="'+safe(artFor(id))+'">';
+ const body=cover+'<div class="info"><div class="cap"><i></i>'+safe(label)+'</div>'+title(f)+meta(info,!!family)+
+  (f.fa?'<p class="note" dir="auto">'+safe(f.fa)+'</p>':'')+
+  (practice||f.desc?'<p class="synopsis">'+safe(practice?.hint||f.desc)+'</p>':'')+
+  '<div class="actions">'+actions+'</div></div>';
+ popup('detail',family?'<div class="panel saga"><div class="feature">'+body+'</div>'+familyStrip(family,id)+'</div>':'<div class="panel">'+body+'</div>',i);
 }
 function changePage(i,collection=0){
  backState=null;
@@ -248,7 +258,7 @@ function action(a){
   else if(q.length<50)q+=v==='space'?' ':v;
   rescan();grid();position();return
  }
- if(cmd==='info')return details(v);
+ if(cmd==='info'||cmd==='chapter')return details(v);
  if(cmd==='save'||cmd==='favorite')return changeMembership(v,cmd==='save'?'watch':'favorite');
  if(cmd==='refreshLists')return syncLists(true);
  if(cmd==='listTab'){listTab=+v;x=listTab;zone='filter';render();if(result.length)go('grid');return}
@@ -262,6 +272,7 @@ function action(a){
 function move(k){
  let dx=k===39?1:k===37?-1:0,dy=k===40?1:k===38?-1:0;
  if(modal){
+  if(modal==='detail'&&$('.chapter'))return moveChapter(dx,dy);
   if(modal==='person')return movePerson(dx,dy);
   if(modal==='login')return moveLogin(k);
   if(modal==='seasons'||modal==='episodes')return moveSeries(dx,dy);
@@ -354,7 +365,7 @@ document.addEventListener('keydown',e=>{
  if(k===13||k===32){e.preventDefault();if(!e.repeat)action(document.activeElement.dataset.act);return}
  if((k===415||k===10252)&&!e.repeat){
   e.preventDefault();let b=document.activeElement.dataset.act||'';
-  if(modal==='episodes'||modal==='seasons')action(b);else if(modal==='detail')action('play:'+detailId);else if(!modal&&b.startsWith('card:'))action('play:'+b.split(':')[2]);else if(!modal&&zone==='hero')action('play:'+pick().id)
+  if(modal==='episodes'||modal==='seasons')action(b);else if(modal==='detail')action('play:'+(b.startsWith('chapter:')?b.split(':')[1]:detailId));else if(!modal&&b.startsWith('card:'))action('play:'+b.split(':')[2]);else if(!modal&&zone==='hero')action('play:'+pick().id)
  }
 });
 try{['MediaPlay','MediaPause','MediaPlayPause','MediaStop','MediaRewind','MediaFastForward'].forEach(n=>{try{tizen.tvinputdevice.registerKey(n)}catch(_){}})}catch(_){}

@@ -125,7 +125,7 @@ function distance(a,b){
  }
  return prev[b.length]
 }
-function titleScore(raw,name){
+function titleScore(raw,name,literalOnly=false){
  if(!name)return 0;
  const t=words(name),v=t.replace(/^(the|an|a) /,''),n=norm(v),key=norm(raw),k=norm(raw.replace(/^(the|an|a) /,''));
  if(t===raw||norm(t)===key)return 1200;
@@ -135,7 +135,7 @@ function titleScore(raw,name){
  let w=v.split(' '),wanted=raw.split(' ').filter(z=>z&&!['the','an','a','of','and'].includes(z));
  if(wanted.length&&wanted.every(part=>w.some(z=>z.startsWith(part))))return 875-Math.min(95,n.length);
  if(n.includes(k))return 760-Math.min(80,n.length);
- if(k.length<4||k.length>60)return 0;
+ if(literalOnly||k.length<4||k.length>60)return 0;
  const budget=k.length>=8?2:1;
  if(Math.abs(n.length-k.length)<=budget&&distance(n,k)<=budget)return 930-Math.abs(n.length-k.length);
  if(wanted.length&&wanted.every(part=>w.some(z=>{
@@ -146,12 +146,12 @@ function titleScore(raw,name){
  })))return 690-Math.min(80,n.length);
  return 0
 }
-function matchScore(term,f){
+function matchScore(term,f,literalOnly=false){
  const raw=words(term),year=raw.match(/(?:^| )((?:19|20)\d{2})$/);
  const qTitle=year&&raw.length>4?raw.slice(0,-5):raw;
  if(year&&year[1]===f.year&&raw.length===4)return 1100;
- let score=Math.max(titleScore(qTitle,f.name),titleScore(qTitle,f.fa));
- for(const name of titleAliases[f.id]||[])score=Math.max(score,titleScore(qTitle,name));
+ let score=Math.max(titleScore(qTitle,f.name,literalOnly),titleScore(qTitle,f.fa,literalOnly));
+ for(const name of titleAliases[f.id]||[])score=Math.max(score,titleScore(qTitle,name,literalOnly));
  if(score&&year&&year[1]===f.year)score+=160;
  return score
 }
@@ -178,15 +178,17 @@ function rankedIDs(){
  const pool=[...new Set([...ids,...topIDs,...all,...Object.keys(films)])].filter(id=>satisfies(films[id]));
  if(!term)return pool;
  const remote=new Set(ids);
- // Match first, then order all loaded pages by the IMDb score on the poster.
- // The Top 250 position breaks rating ties when available.
+ // Keep spelling suggestions behind literal matches, even for higher-rated films.
+ const year=words(term).match(/ ((?:19|20)\d{2})$/)?.[1];
+ const family=new Set(familyHits(term));
  const scores=pool.map(id=>{
-  const f=films[id];
-  return {id,match:matchScore(term,f),rating:Number(f.rating)||0,rank:f.rank||Number.MAX_SAFE_INTEGER}
+  const f=films[id],match=family.has(id)?1300:matchScore(term,f);
+  const tier=family.has(id)?3:match&&matchScore(term,f,true)?(year&&year===f.year?3:2):1;
+  return {id,match,tier,rating:Number(f.rating)||0,rank:f.rank||Number.MAX_SAFE_INTEGER}
  });
  const matches=scores.filter(item=>item.match>0);
  const visible=matches.length?matches:scores.filter(item=>remote.has(item.id));
- visible.sort((a,b)=>b.rating-a.rating||a.rank-b.rank||b.match-a.match||Number(remote.has(b.id))-Number(remote.has(a.id)));
+ visible.sort((a,b)=>b.tier-a.tier||b.rating-a.rating||a.rank-b.rank||b.match-a.match||Number(remote.has(b.id))-Number(remote.has(a.id)));
  return (matches.length?visible:visible.slice(0,8)).map(item=>item.id)
 }
 async function fetchCatalog(url){
@@ -320,7 +322,7 @@ function browseTitle(){
  const n=result.length;
  if(page===5)return charts[selectedChart][0]+(n?'   ·   '+n+(chartMore?'+':''):'')+(chartError?'   ·   '+chartError:'');
  if(hasCredits())return n+' '+(n===1?'match':'matches')+(n?'   ·   Highest IMDb first':'')+(searchStatus?'   ·   '+searchStatus:'');
- return !q&&!activeFilters()?'Browse titles':(n?n+(n===1?' match':' matches'):'Search')+(q.trim()&&n?'   ·   Highest IMDb first':'')+(searchStatus?'   ·   '+searchStatus:'')
+ return !q&&!activeFilters()?'Browse titles':(n?n+(n===1?' match':' matches'):'Search')+(q.trim()&&n?'   ·   Relevance + IMDb':'')+(searchStatus?'   ·   '+searchStatus:'')
 }
 function loadPosters(){
  const cols=page===0?4:page===5?5:7;
@@ -352,6 +354,7 @@ document.addEventListener('error',e=>{
  let el=e.target;
  if(el.tagName!=='IMG'||el.dataset.retry||el.classList.contains('sharpArt'))return;
  el.dataset.retry=1;
+ if(el.dataset.film){el.src=fallbackTitle(el.dataset.film);return}
  if(el.dataset.show){el.src=fallbackTitle(el.dataset.show);return}
  el.src='icon.png';el.classList.add('missing')
 },true);

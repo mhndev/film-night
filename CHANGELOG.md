@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.23.0 — Movie collections and title relevance
+
+- Keep recognized collections and literal title matches ahead of spelling suggestions. Rank each group by IMDb rating. Search for Rocky, Rocky 4 or Batman.
+- Browse installments in release order under the movie’s details. Eight collections have reviewed IDs. Other numbered sequels can be grouped from the loaded catalog.
+- All 23 automated test files passed. On the QN90F, Rocky and Batman kept the intended films first after live search. The checks verified nine posters, moving between films and returning to the original poster.
+
 ## 2.22.0 — Live Drama and New releases
 
 - Bring the site’s drama chart, drama archive and new films into Home, Movies and Search. Save separate sort preferences, with IMDb rating for Drama and newest year for New releases by default.

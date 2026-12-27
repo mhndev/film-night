@@ -113,10 +113,18 @@ The QN90F check found *Interstellar* in the shared Christopher Nolan and Emma Th
 1. The input changes immediately. Local search examines the 84-title bundled catalog, loaded chart data and other known titles. It normalizes case, whitespace, Persian and Arabic characters and digits. It checks prefixes, fragments, optional years and limited spelling errors including adjacent transpositions.
 2. After 500 ms without another edit, queries of at least two characters also reach the site. A distinctive word can provide a second chance for an incomplete multiword title. A sequence number prevents an older response from replacing a newer query.
 3. Results merge by site ID. Active IMDb threshold, type, genre and year filters still apply. The score for matching the typed title determines which items qualify. When local matching fails, the app may offer up to eight website suggestions.
-4. Typed results sort by IMDb rating descending, then available Top 250 position, title match and website membership. Missing scores sort last. Later pages enter the same order. The focused poster is retained when possible.
+4. A recognized collection query or matching year takes priority. Literal matches come before spelling suggestions. Within each group, results sort by IMDb rating descending, then Top 250 position, title match and website membership. Missing ratings come last within each group. Later pages keep the same rules and preserve the focused poster when possible.
 5. A blank search keeps the normal browsing order. The Top 250 screen preserves the site's chart ranking. A partially loaded catalog cannot guarantee a complete list of all matches on the service.
 
 The reference TV loaded all 250 entries over 32 pages. A clean install starts with bundled shelves and fetches chart pages while browsing Lists. A completed local chart is a snapshot and can become stale. It is not a permanent feed of live IMDb changes.
+
+## Movie collections
+
+The [collection index](../app/collections.js) uses site film IDs for Rocky, The Dark Knight, The Godfather, The Lord of the Rings, John Wick, The Matrix, Toy Story and Harry Potter. The title alone was ambiguous. Searching Rocky on the site showed unrelated films with the same name and omitted *Rocky Balboa* from the first ten. The index supplies release order, initial scores, aliases and poster paths. The site can update scores and art. Film Night uses its usual movie-site connection and individual IDs for playback, favorites and progress.
+
+Other films can form a local collection when the loaded catalog has an original, a numbered second movie and consistent release years. Duplicate part numbers or ambiguous originals suppress that row. This heuristic can miss differently named sequels or associate similar names. It does not search the entire website. The collection row shows the known installments independently of filters on the results screen.
+
+The QN90F received 30 site entries per query during testing. The six Rocky films and three Nolan Batman films led their respective searches before and after the site responses. All nine posters loaded. On-device navigation checks opened another installment and returned to the original search result. They did not play the movies.
 
 ## What lives where
 

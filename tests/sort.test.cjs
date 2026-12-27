@@ -1,7 +1,7 @@
 const fs=require('fs'),{JSDOM}=require('jsdom'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync('app/'+f,'utf8');
 const env=new JSDOM(read('index.html'),{url:'https://example.test',runScripts:'outside-only'});
-let w=env.window,d=w.document;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.cancelAnimationFrame=()=>{};const js=['library.js','vault.js','playback.js','options.js','catalog.js','sync.js','titles.js','artwork.js','series.js','feeds.js','people.js','launch.js'].map(read).join('\n');
+let w=env.window,d=w.document;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.cancelAnimationFrame=()=>{};const js=['library.js','vault.js','playback.js','options.js','catalog.js','sync.js','titles.js','artwork.js','series.js','feeds.js','people.js','collections.js','launch.js'].map(read).join('\n');
 w.HTMLElement.prototype.scrollIntoView=()=>{};
 const make=(id,name,rating,fa='')=>({id:String(id),name,rating,kind:'film',fa,remote:true,path:'/post/film/'+id+'/series/'});
 const entries=[make(901401,'The Orbit Story',8.9,'مدار آبی'),make(901402,'Orbit Two',8.9,'مدار دوم'),make(901403,'Orbit',6.2,'مدار'),make(901404,'Orbit Five',undefined,'مدار پنج')];
@@ -16,7 +16,7 @@ window.test={changePage,action,go,searchFilters,run:async (items,next='')=>{
 let a=w.test;
 const verify=()=>{
  const rates=Array.from(a.rates);assert.deepEqual(rates,[...rates].sort((a,b)=>b-a));
- assert.match(d.querySelector('.gridTitle').textContent,/Highest IMDb first/);
+ assert.match(d.querySelector('.gridTitle').textContent,/Relevance \+ IMDb/);
 };
 (async()=>{
  a.changePage(0);
@@ -27,7 +27,7 @@ const verify=()=>{
  a.go('grid',1);const focused=a.focus;
  await a.run([make(901407,'An orbit in space',9.9),entries[1]]);verify();
  assert.equal(a.focus,focused);assert(d.activeElement.dataset.act.endsWith(':'+focused));assert.equal(a.ids[0],'901407');
- a.action('key:delete');verify();a.action('key:clear');assert(!d.querySelector('.gridTitle').textContent.includes('Highest IMDb first'));
+ a.action('key:delete');verify();a.action('key:clear');assert(!d.querySelector('.gridTitle').textContent.includes('Relevance + IMDb'));
  a.searchFilters.rating=8;for(const key of 'مدار'){d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{key,bubbles:true,keyCode:0}));verify()}
  assert.deepEqual(Array.from(a.ids),['901401','901402']);
  a.searchFilters.rating=0;
