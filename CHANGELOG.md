@@ -1,5 +1,12 @@
 # Film Night change history
 
+## 2.8.0 — Series navigation
+
+- Select a season poster, then an episode. Use Left and Right on a row to select an available version. Back restores focus. Returning to a series highlights the saved episode.
+- Added matching [TVmaze](https://www.tvmaze.com/) posters with show artwork as a fallback. Kept playback inside Film Night.
+- Verified grouping on four series pages and tested navigation in a desktop preview. Physical TV verification is pending.
+- Added the [Film Night TV skill](skills/film-night-tv/SKILL.md) for future development and installation.
+
 ## 2.7.5 — Faster seeking
 
 - Hold Left or Right for 2× at 2 seconds, 4× at 4, 8× at 6, 16× at 8 and 32× at 10. The same timing applies to rewind and fast-forward keys.

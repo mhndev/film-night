@@ -29,19 +29,21 @@ This is an independent personal client. Use it only with content you are authori
 
 1. **Already installed?** Open Film Night. If it opens on My List or Lists, press **Back** for Home. For a fresh TV, follow [installation and signing](docs/samsung.md).
 2. Press **Up**, **Left**, **OK** from the featured movie to search. Try a short name such as `interstel`. Choose **فارسی** for Persian input.
-3. Choose a poster, then **Play**. Sign in on the TV if prompted. For a series, choose the stream when several are available.
+3. Choose a poster, then **Play**. Sign in on the TV if prompted. For a series, open **Seasons**, pick a poster, then choose an episode.
 4. Press **Down** for subtitles, quality or audio. Tap **Left/Right** to skip 10 seconds. Hold to move the preview faster. Release to jump.
 5. Select **+ My List** for the site's Watchlist or the **heart** for Favorites. An item can belong to both. See [what syncs](docs/design.md#what-lives-where).
 
 ## Screenshot gallery
 
-Select any picture to open it at full size. These captures use the actual app in a clean local browser session. The last two show the bundled silent test clip, which has no subtitle tracks.
+Select any picture to open it at full size. These captures use the actual app in a clean local browser session. The series views use sample episode data and [TVmaze](https://www.tvmaze.com/) posters. The last two show the bundled silent test clip, which has no subtitle tracks.
 
 | Browse with the remote | Filter movies |
 | --- | --- |
 | [![Home rows with a series in focus](docs/browse.png)](docs/browse.png) | [![Movies filtered to new releases](docs/movies.png)](docs/movies.png) |
 | **Search as you type** | **Open a movie** |
 | [![On-screen keyboard with matching titles and IMDb sort indicator](docs/search.png)](docs/search.png) | [![Movie detail with English and Persian title, Play, My List and Favorite](docs/detail.png)](docs/detail.png) |
+| **Choose a season** | **Choose an episode and version** |
+| [![Season carousel with five different posters](docs/seasons.png)](docs/seasons.png) | [![Season 2 episodes with the dubbed version of episode 3 selected](docs/episodes.png)](docs/episodes.png) |
 | **Pause or seek** | **Choose subtitles, quality or audio** |
 | [![Video timeline and 32× seek hint](docs/player.png)](docs/player.png) | [![Playback settings showing the subtitle tab](docs/tracks.png)](docs/tracks.png) |
 
@@ -49,6 +51,7 @@ Select any picture to open it at full size. These captures use the actual app in
 
 - **Search** combines bundled titles, cached results and website matches. English and Persian partial words and many typos work. Each new batch of matches sorts by highest IMDb score first. Unrated titles come last. Filters cover score, type, genre and year.
 - **Lists** includes the site's IMDb Top 250, shows, genres, franchises and other collections. **My List** is personal. It has Watchlist, Favorites and Refresh.
+- **Shows** opens a horizontal season picker. Use Left and Right on an episode to switch between available versions. Season posters come from [TVmaze](https://www.tvmaze.com/api) when the site supplies a matching IMDb ID. The show poster fills in if artwork is missing.
 - **Continue watching** remembers the most recent stream and position per title on this TV. Use the same episode to resume.
 - **Seeking** doubles every two seconds to 2×, 4×, 8×, 16× and 32×. These numbers scale preview movement. Video resumes at normal speed.
 - **Playback** supports compatible HLS and direct video. Track choices depend on the stream. If a title fails, use the built-in test player and [diagnostic table](docs/support.md).
@@ -74,8 +77,12 @@ Open [the local preview](http://127.0.0.1:8080/) and use arrows, Enter and Escap
 | Building for other platforms | [Android TV, Google TV, webOS, tvOS and Roku](docs/ports.md) |
 | Testing and releases | [Development handbook](docs/development.md) and [change history](CHANGELOG.md) |
 
+## Work with another agent
+
+Use `$film-night-tv` in Codex on the development Mac. Other agents can read [the same skill](skills/film-night-tv/SKILL.md) from this private checkout. For example, ask “Use $film-night-tv to check the Samsung TV connection, test my changes and install the update.” The agent must have access to the project, a computer on the TV network and the correct local signing profile. The skill contains no credentials.
+
 ## Versions and privacy
 
-The [v2.7.3 tag](https://github.com/mhndev/film-night/tree/v2.7.3) preserves the original reference TV snapshot. **2.7.5** reaches a maximum seek speed of 32× after ten seconds in either direction.
+The [v2.7.3 tag](https://github.com/mhndev/film-night/tree/v2.7.3) preserves the original reference TV snapshot. **2.8.0** adds season navigation and keeps 32× seeking. **2.7.5** reaches a maximum seek speed of 32× after ten seconds in either direction.
 
 Keep this repository private. Device-specific widgets, passwords, private signing keys, sessions, diagnostics and personal network settings stay outside Git. Keep a separate secure backup of the Samsung author certificate and its password. A clone alone cannot sign an update as the original author.

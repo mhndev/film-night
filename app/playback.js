@@ -95,7 +95,8 @@ function playbackAction(cmd,v){
  if(cmd==='edit'){mx=+v;focus($$('.login input')[mx]);return}
  if(cmd==='submit')return submitLogin();
  if(cmd==='test')return startVideo('test.mp4','Film Night  •  Playback test','');
- if(cmd==='episode')return openViewer(choices[+v]);
+ if(cmd==='season')return showEpisodes(+v);
+ if(cmd==='episode')return playEpisode(+v);
 }
 function clean(s){return s.replace(/\\\//g,'/').replace(/&amp;/g,'&').replace(/\\u0026/gi,'&').replace(/&#0?39;|&quot;/g,'"')}
 function findViewers(s,id){
@@ -119,19 +120,20 @@ function mediaSource(s,base){
  return ''
 }
 async function connectFilm(id){
+ seriesView=null;
  const t=++ticket;busy(films[id].name);
  try{
   let s=await memberPage(films[id].path);if(t!==ticket)return;
   if(needsLogin(s))return login(read('manual',false)?'The saved sign-in no longer works. Enter your current details.':'');
   choices=findViewers(s,id);
   if(!choices.length)return problem('This title did not provide a player link. '+(/پخش آنلاین|playTheStream/.test(s)?'The site builds its controls dynamically.':'Check that online playback is available for this title.')+'  •  C1');
-  if(films[id].kind==='series'&&choices.length>1){
-   popup('episodes','<div class="minipanel"><h2>'+safe(films[id].name)+'</h2><p>Choose a stream in site order</p><div class="episodeList">'+choices.map((o,i)=>button('episode:'+i,'Stream '+(i+1)+(o.h?'  ·  '+o.h+'p':''))).join('')+button('back','Back')+'</div></div>');return
+  if(films[id].kind==='series'){
+   seriesView=seriesModel(s,id,choices);showSeasons();seasonArt(seriesView);return
   }
   openViewer(choices.find(o=>o.h===1080&&o.path.includes('original'))||choices.find(o=>o.h===1080)||choices[0]);
  }catch(e){if(t===ticket)problem(e.message)}
 }
-async function openViewer(o){
+async function openViewer(o,suffix=''){
  let t=++ticket;busy(films[detailId].name);
  try{
   let s=await memberPage(o.path);if(t!==ticket)return;
@@ -141,7 +143,7 @@ async function openViewer(o){
    let flags=[/\.m3u8/i,/\.mp4/i,/<video/i,/player/i,/\.mpd/i,/iframe/i,/hls/i].map((r,i)=>r.test(s)?'HMVPDIT'[i]:'').join('');
    return problem('The site opened its player page without a compatible video link.  •  P2 '+flags);
   }
-  startVideo(src,films[detailId].name,detailId,o.key,captionsFromPage(s,site+o.path))
+  startVideo(src,films[detailId].name+(suffix?'  ·  '+suffix:''),detailId,o.key,captionsFromPage(s,site+o.path))
  }catch(e){if(t===ticket)problem(e.message)}
 }
 function stamp(n){

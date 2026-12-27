@@ -10,6 +10,14 @@ Open **Film Night** from Apps. It runs on the TV. The Mac is only needed to inst
 
 The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session expires, the app tries your encrypted login on this TV. It asks for new details if that sign-in fails. After a successful replacement login, it saves the new details. Anyone using this TV can watch with your account. To remove the saved login, choose the blue face in the top menu and select **Sign out**.
 
+## Watch a series
+
+1. Open a show and select **Seasons**. Use **Left** and **Right** to browse the posters. The app highlights the season with your saved position.
+2. Press **OK** to see just that season. Use **Up** and **Down** to choose an episode. When arrows appear beside a version, use **Left** and **Right** to switch between Original, Dubbed or Uncut.
+3. Press **OK** to play. **Back** returns to the episode, then the season, then the show details.
+
+The TV remembers one playback position per show, including which version you played. If the site leaves a stream unnumbered, look under **Other streams** or **Available episodes**. A missing season poster falls back to the show artwork.
+
 ## Use the remote
 
 | Button | Action |

@@ -33,6 +33,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [app/library.js](../app/library.js) and [art](../app/art) | Seed metadata, shelves, posters and wide backgrounds. IDs link catalog items to files. |
 | [app/catalog.js](../app/catalog.js) | Site parsing, filters, charts, result merging, typo tolerance and score ordering |
 | [app/playback.js](../app/playback.js) | Session renewal, requesting player pages, playback, audio, progress and seek timing |
+| [app/series.js](../app/series.js) | Grouping by season and episode, version selection, TVmaze artwork and remote focus |
 | [app/options.js](../app/options.js) | Track menus, quality selection, subtitle parsing and timed rendering |
 | [app/sync.js](../app/sync.js) | Watchlist and Favorites, one-time migration, account readback and cache |
 | [app/vault.js](../app/vault.js) | Encrypted persistent login in IndexedDB |
@@ -51,6 +52,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | Suite | Main assertions |
 | --- | --- |
 | [Navigation](../tests/navigation.test.cjs) | D-pad transitions, login focus, player references and parsing |
+| [Series](../tests/series.test.cjs) | Season and episode order, alternate cuts, artwork fallback, resume, playback and Back |
 | [Search](../tests/rank.test.cjs) | 250 synthetic chart positions, score filter, Persian normalization and English spelling errors |
 | [Ordering](../tests/sort.test.cjs) | Per-key sort, missing scores, deduplication, delayed pages, focus and fallback suggestions |
 | [Player](../tests/hold.test.cjs) | Four seek keys, exact time boundaries, 32× cap, pause, reversal and losing focus |
@@ -64,7 +66,7 @@ Tests simulate browser state and playback. They do not prove a live title is pla
 ## Release checklist
 
 1. Preserve the widget ID, package ID and original author for in-place updates. Increment the version in config.xml, package.json and the root lockfile entries.
-2. Run the eight test files and build from a clean checkout. Confirm no extra scripts, private addresses or signing material are present in tracked files.
+2. Run all test files and build from a clean checkout. Confirm no extra scripts, private addresses or signing material are present in tracked files.
 3. Review the [user guide](../Remote%20guide.md) and update UI hints, tests and screenshots together. Record version-specific limitations in the [change history](../CHANGELOG.md).
 4. Follow [installation](samsung.md) on the intended TV. Record whether a release has merely been built, actually installed, or tested by a viewer.
 5. Inspect `git status --short` and `git diff --cached --stat`. Push only to the private remote after review. Tag the exact tested commit. Keep keys, device-bound widgets, diagnostic builds, local deployment settings, website captures and setup logs outside Git.

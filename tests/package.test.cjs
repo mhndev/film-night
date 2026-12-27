@@ -5,7 +5,7 @@ const { JSDOM } = require('jsdom');
 const read = file => fs.readFileSync('app/' + file, 'utf8');
 const page = new JSDOM(read('index.html'), {runScripts:'outside-only'});
 const scripts = Array.from(page.window.document.scripts, tag => tag.getAttribute('src'));
-assert.deepEqual(scripts,['library.js','hls.min.js','vault.js','playback.js','options.js','catalog.js','sync.js','launch.js']);
+assert.deepEqual(scripts,['library.js','hls.min.js','vault.js','playback.js','options.js','catalog.js','sync.js','series.js','launch.js']);
 for (const name of scripts) new vm.Script(read(name), {filename:name});
 assert(fs.readFileSync('app/hls.min.js').equals(fs.readFileSync('node_modules/hls.js/dist/hls.min.js')));
 const config = new JSDOM(read('config.xml'), {contentType:'text/xml'});

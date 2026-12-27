@@ -1,0 +1,4 @@
+interface:
+  display_name: "Film Night TV"
+  short_description: "Develop and update Film Night on a Samsung TV"
+  default_prompt: "Use $film-night-tv to check the Samsung TV connection, test my Film Night changes and install the update."

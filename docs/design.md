@@ -35,11 +35,17 @@ The packaged web runtime is still a web engine. The viewer stays inside Film Nig
 | Account | `/user/login/` and home | The site can return a login form alongside a fresh cookie. Verify the next authenticated page. HTTP 200 alone proves little. |
 | Search | `/search/`, `/archive/advancedSearch/` | Results, title links, score text in Persian digits, genre text and the next-page link. Exclude sidebars. |
 | Collections | `/archive/playlist/show/` and archive pages | Slugs in `charts`, pagination and order. The Top 250 is the site's snapshot. |
-| Film or series | `/post/film/` or `/post/series/` | Player choices for the selected title. A series may offer numbered streams without useful episode names. |
+| Film or series | `/post/film/` or `/post/series/` | Player choices for the selected title. The STREAM object maps versions, seasons and episode numbers to stream IDs. |
 | Playback | The selected stream page | Supported HTTPS video references, tracks and quality levels. Dynamically assembled or protected players may fail. |
 | Lists | `/user/watchlist/` and title-page controls | Check Watchlist and Favorites separately. Read current membership before toggling. Confirm the result by rereading the account list. |
 
 If the website changes domains, review ownership and authorization before any migration. The origin appears in network checks, sign-in copy, tests and the encrypted login context. Changing it blindly could send account information to the wrong service. Require a fresh login for a different origin.
+
+## From the series page to the remote
+
+The app parses the JSON assigned to `STREAM` without executing the website script. It matches IDs to the current title’s player links, combines duplicate resolutions and sorts seasons and episodes numerically. Multiple cuts become Left and Right choices on a single row. A lone season numbered zero appears as Season 1. Unmatched links stay accessible in a separate group. Playback and resume still use the site stream ID.
+
+The first paint uses the series poster. The TV can look up the public IMDb title ID through [TVmaze](https://www.tvmaze.com/api) and request matching season posters from its image host. TVmaze receives the public title identifier and network IP. The app sends no site credentials, episode history or playback links with the lookup. The lookup is optional for playback and times out after seven seconds. The movie site determines episode availability and numbering. The art lookup supplies images only.
 
 ## One search, from keypress to results
 
