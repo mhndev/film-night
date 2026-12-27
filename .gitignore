@@ -1,0 +1,29 @@
+# Personal deployment settings and generated packages
+/Install on TV.command
+/dist/
+/build.*/
+*.wgt
+.buildResult/
+.build/
+.sign/
+.package/
+.settings/
+.tproject
+.project
+*.p12
+*.pfx
+*.pem
+*.crt
+*.cer
+*.key
+profiles.xml
+.env*
+*.local
+*.log
+*.har
+*.cookie*
+*token*.js
+node_modules/
+.DS_Store
+.vscode/
+.idea/

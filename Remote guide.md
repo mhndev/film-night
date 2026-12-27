@@ -1,0 +1,61 @@
+# Film Night on your Samsung TV
+
+Open **Film Night** from Apps. It runs on the TV. The Mac is only needed to install or update the app.
+
+## Watch a movie
+
+1. From the featured title, press **Down** to browse the rows. Press **Left** or **Right** to select a poster.
+2. Press **OK** to open its details. Select **Play**.
+3. If prompted, sign in with your movie-site account. Highlight a field, press **OK**, type with the TV keyboard and choose **Done**. Repeat for the password, then choose **Sign in**.
+
+The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session expires, the app tries your encrypted login on this TV. It asks for new details if that sign-in fails. After a successful replacement login, it saves the new details. Anyone using this TV can watch with your account. To remove the saved login, choose the blue face in the top menu and select **Sign out**.
+
+## Use the remote
+
+| Button | Action |
+| --- | --- |
+| Up from the featured movie | Open the top menu |
+| Left from Home, then OK | Search by title or year. Choose فارسی to switch keyboards. |
+| My List on a title | Add or remove it from your website Watchlist |
+| Heart on a title | Add or remove it from website Favorites |
+| OK during playback | Pause or resume |
+| Up during playback | Switch audio tracks when available |
+| Down during playback | Open Subtitles, Quality, and Audio |
+| Tap Left or Right during playback | Skip 10 seconds |
+| Hold Left or Right | Preview backward or forward. The preview speed doubles every 2 seconds. It reaches 2× at 2 seconds, 4× at 4 seconds, 8× at 6 seconds and stays at 16× from 8 seconds onward. Release to jump to the displayed time. |
+| Back | Close the player, return to browsing, or bring up the exit prompt |
+
+## Watchlist and Favorites
+
+Open **My List** in the top menu. Use **Left** and **Right** to switch between **Watchlist** and **Favorites**. Press **Down** to browse the posters. A check mark means the title is on your Watchlist. A red heart means it is in Favorites. A title can be in both.
+
+Film Night checks your account when it starts, resumes or opens My List, and about once a minute while you are browsing My List. Choose **Refresh** to see a change you just made on your phone or laptop. Reload an open website page to see TV changes.
+
+The first update merges your existing TV list into the website Watchlist once. The app keeps the last synced lists available if the site is unreachable. If a change is unconfirmed, use **Refresh** to check before trying again. Viewing progress stays on this TV. The website’s Watched list is separate and stays unchanged.
+
+## Search and Lists
+
+From the featured movie on Home, press **Up**, **Left**, then **OK** to open Search. Enter just a few letters. Choose **فارسی** for the Persian keyboard. Choose **Results** or move past the right edge of the keyboard to reach the posters. Press **OK** for details.
+
+As you type, matches appear in order of **highest IMDb rating first**. Titles without a rating appear last. When ratings tie, the app uses the IMDb Top 250 position if available. New results join the sorted list as they load.
+
+From the top row of letters, press **Up**. Select **IMDb**, type, genre or year and press **OK**. Choose a value with **Up** or **Down** and confirm with **OK**. When choosing a year, **Left** and **Right** jump by ten years. **Reset filters** removes the filters. **Clear** erases the title.
+
+You can leave the title empty and search by rating alone. Title matching combines the site’s results with titles already known to the TV. Short or mistyped names work best for those titles. Ratings and posters depend on the catalog information supplied by the site.
+
+In the top menu, open **Lists** for the site’s IMDb Top 250, top shows, genres, franchises and other collections. Press **Up** or **Down** to choose a list, **Right** to browse the posters and **Back** to return to the list names. The IMDb Top 250 is stored on the TV as a snapshot. Other lists load more titles as you scroll.
+
+## Subtitles, quality and sound
+
+While watching, press **Down**. The video pauses while the menu is open.
+
+- Use **Left** and **Right** to move between Subtitles, Quality, and Audio.
+- Use **Up** and **Down** to highlight an option, then press **OK**. **Back** cancels the change.
+- Select **Off** to hide subtitles. Subtitle files and audio languages vary by title. The app remembers your selections for the title on this TV.
+- **Auto** adapts quality to the connection. A fixed resolution is remembered across titles when available. The switch can take a few seconds.
+
+## Test the player
+
+From the top menu, select the blue face at the right and choose **Test player**. A silent 30-second clip plays from the app. It tests local video and the remote. Online movies also require the site to make a compatible video available to the app.
+
+If a movie does not start, note the title and the error code. Never share passwords or session cookies.
