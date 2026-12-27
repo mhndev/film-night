@@ -1,0 +1,22 @@
+name: Apple TV remote check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'app/core.js'
+      - 'platforms/apple/**'
+      - 'scripts/test-tvos.sh'
+      - 'scripts/catalog.cjs'
+      - '.github/workflows/tvos.yml'
+permissions:
+  contents: read
+jobs:
+  remote:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash scripts/test-tvos.sh
