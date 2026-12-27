@@ -133,6 +133,11 @@ input:focus,.field.full input{opacity:1;background:#35353a}
 #hud:not([hidden])~#caption{bottom:27%}
 
 .timeline{position:relative}
+.playInfo{display:flex;align-items:baseline;gap:1vw}
+.playInfo #sound{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bufferTime{margin-left:auto;white-space:nowrap;font-size:1.26vw;color:#eee;font-variant-numeric:tabular-nums}
+#readyRange{position:absolute;height:100%;background:#ffffffa8}
+#hud.scrubbing #readyRange,#hud.scrubbing #bufferTime{visibility:hidden}
 #hud.scrubbing h2,#hud.scrubbing #sound,#hud.scrubbing~#caption{visibility:hidden}
 #hud.scrubbing #buffer{position:relative}
 #hud.scrubbing #buffer:after{content:"";position:absolute;right:0;top:50%;transform:translate(50%,-50%);width:1.04vw;height:1.04vw;border-radius:50%;background:var(--red);box-shadow:0 0 0 .16vw white}

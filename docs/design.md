@@ -163,6 +163,14 @@ For supported HLS on a compatible runtime, the bundled hls.js player handles ada
 
 A tap skips 10 seconds. A hold previews a position, pauses the video as needed and commits one seek on release. The multiplier applies to a base preview rate of 20 media seconds per real second. At 2, 4, 6, 8 and 10 seconds the multiplier becomes 2×, 4×, 8×, 16× and 32×. It stays at 32× until release. The preview clamps at the start and end. Paused playback stays paused. This avoids starting a new network seek on every repeat event.
 
+### Buffering on slow links
+
+The [player](../app/playback.js) gives hls.js a rolling target of 60, 300 or 600 seconds. The default is 300. Only the preference is persisted. Keep the main HLS loader active on Pause. Do not copy segments into application storage or increase the separate seek preview budget.
+
+With a known bitrate, hls.js 1.7.5 estimates the forward window as the smaller of the selected target and the larger of 30 seconds or 96 million bytes converted to seconds. It considers the measured and declared bitrates. For example, 4 Mbps gives roughly 192 seconds, while 1 Mbps can reach ten minutes. Segment boundaries, separate audio, bitrate variations and device quotas change the result. This is a soft budget. Retain about 30 seconds behind the playhead. Let hls.js back off if the decoder runs short of space.
+
+Use the [media element's buffered ranges](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/buffered) to show only contiguous playable time at the current position. Never count gaps left by seeking. Auto quality uses conservative bandwidth estimates. On a transient fragment failure after the built-in retries, keep the current player and retry at the current position with delays of 2, 5, 10 and 20 seconds. Continue at 20-second intervals while playable data remains. Cancel pending retries on exit or title change. Native HTML video controls its own downloads. The Apple preview requests a [five-minute forward buffer](https://developer.apple.com/documentation/avfoundation/avplayeritem/preferredforwardbufferduration) for network video and uses the system stall policy.
+
 ### Seek thumbnails
 
 After a half-second hold, a 16:9 picture and overlaid time label follow the playhead. The app hides the catalog throughout playback. A second moving hardware video layer could drift outside the frame or reveal the screen behind it on the QN90F. Copying that layer directly to a canvas returned black pixels. Instead, Film Night uses [Mediabunny](https://mediabunny.dev/guide/reading-media-files) to read compressed keyframes and WebCodecs to decode them with a preference for software. A 320 × 180 canvas inside the border displays the result. The visible card measured 278 × 158 CSS pixels including the border on the TV.

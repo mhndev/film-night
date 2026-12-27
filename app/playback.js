@@ -1,6 +1,6 @@
 'use strict';
 const site='https://lisa.andrei-tarkovsky.net',signPath='/user/login/';
-let ticket=0,movie=null,stream=null,hideTimer,waitTimer,activeRequest,choices=[],currentEpisode='',currentFilm='',initializing=null;
+let ticket=0,movie=null,stream=null,hideTimer,waitTimer,retryLoadTimer,activeRequest,choices=[],currentEpisode='',currentFilm='',initializing=null;
 function request(path,body,independent=false,signal){
  return new Promise((ok,fail)=>{
   let url=new URL(path,site);
@@ -173,12 +173,45 @@ function cancelPlayback(){
  finishSeek(false);
  clearCaptions();captionFiles=[];menuOpen=false;manualHeight=-1;
  ticket++;if(activeRequest){activeRequest.abort();activeRequest=null}
- clearTimeout(waitTimer);clearTimeout(hideTimer);
+ clearTimeout(waitTimer);clearTimeout(hideTimer);clearTimeout(retryLoadTimer);
  if(movie){remember(movie.ended);let v=movie;movie=null;if(stream)stream.destroy();stream=null;v.pause();v.removeAttribute('src');v.load()}
  currentFilm='';
 }
+// Let hls.js manage the rolling window, including quota backoff. A duration
+// alone is unsafe at high bitrates. The byte target is an estimate, not a quota.
+const bufferChoices=[60,300,600];
+function bufferTarget(){
+ const value=read('bufferSeconds',300);
+ return bufferChoices.includes(value)?value:300
+}
+function bufferPolicy(seconds){
+ return {maxBufferLength:30,maxMaxBufferLength:seconds,maxBufferSize:96000000,
+  backBufferLength:30,abrMaxWithRealBitrate:true,abrBandWidthFactor:.85,abrBandWidthUpFactor:.65}
+}
+function bufferedSeconds(v){
+ // Seeking can leave islands of media much later in the film. Count only
+ // the continuous range containing the current frame.
+ const at=v.currentTime,ranges=v.buffered;
+ if(!Number.isFinite(at)||!ranges)return 0;
+ for(let i=0;i<ranges.length;i++){
+  if(ranges.start(i)>at+.05)break;
+  const end=ranges.end(i);
+  if(end>at)return Math.max(0,Math.min(end,Number.isFinite(v.duration)?v.duration:end)-at)
+ }
+ return 0
+}
+function showBuffer(){
+ const label=$('#bufferTime'),bar=$('#readyRange');
+ if(!movie||!label||!bar||seeking)return;
+ const at=movie.currentTime,d=movie.duration,ahead=bufferedSeconds(movie);
+ const scale=Number.isFinite(d)&&d>0?100/d:0;
+ bar.style.left=(at*scale)+'%';
+ bar.style.width=(ahead*scale)+'%';
+ label.textContent=scale&&ahead>0&&at+ahead>=d-.15?'Buffered to end':stamp(ahead)+' buffered'
+}
 function clockDisplay(){
  if(!movie)return;
+ showBuffer();
  $('#elapsed').textContent=stamp(previewTime());$('#duration').textContent=stamp(movie.duration);
  $('#buffer').style.width=(movie.duration?100*previewTime()/movie.duration:0)+'%';
  $('#toggle').innerHTML=ico(movie.paused?'play':'pause');
@@ -190,13 +223,20 @@ function hud(){
 }
 function startVideo(src,name,id,ep='',files=[]){
  cancelPlayback();captionFiles=files;currentFilm=id;currentEpisode=ep;
- popup('player','<div class="player"><video playsinline></video><div id="wait">Loading video…</div><div id="hud"><h2>'+safe(name)+'</h2><div id="sound" dir="auto"></div><div class="seek"><span id="toggle"></span><span id="elapsed"></span><div class="timeline"><div id="buffer"></div><div id="seekCard" hidden><div id="seekImage"></div><div id="seekBadge" hidden></div></div></div><span id="duration"></span></div><div class="hints">←  10s &nbsp;&nbsp;&nbsp; OK &nbsp; Play / Pause &nbsp;&nbsp;&nbsp; 10s  → &nbsp;&nbsp;&nbsp; Hold up to 32× &nbsp;&nbsp;&nbsp; Back &nbsp; Close</div></div><div id="caption" hidden><span dir="auto"></span></div><div id="viewMenu" hidden></div></div>');
+ popup('player','<div class="player"><video playsinline></video><div id="wait">Loading video…</div><div id="hud"><h2>'+safe(name)+'</h2><div class="playInfo"><div id="sound" dir="auto"></div><span id="bufferTime"></span></div><div class="seek"><span id="toggle"></span><span id="elapsed"></span><div class="timeline"><div id="readyRange"></div><div id="buffer"></div><div id="seekCard" hidden><div id="seekImage"></div><div id="seekBadge" hidden></div></div></div><span id="duration"></span></div><div class="hints">←  10s &nbsp;&nbsp;&nbsp; OK &nbsp; Play / Pause &nbsp;&nbsp;&nbsp; 10s  → &nbsp;&nbsp;&nbsp; Hold up to 32× &nbsp;&nbsp;&nbsp; Back &nbsp; Close</div></div><div id="caption" hidden><span dir="auto"></span></div><div id="viewMenu" hidden></div></div>');
  document.body.classList.add('watching');
  let v=movie=$('video'),checkpoint=0;
  v.previewSource=src;
  function fail(s){if(v===movie){cancelPlayback();problem(s)}}
- function waiting(){if(movie!==v)return;$('#wait').hidden=false;clearTimeout(waitTimer);waitTimer=setTimeout(()=>fail('Video did not start.  •  V1'),24000)}
+ function waiting(){
+  if(movie!==v)return;
+  const stalled=v.currentTime>0;
+  $('#wait').textContent=stalled?'Buffering…   Press OK to pause':'Loading video…';
+  $('#wait').hidden=false;clearTimeout(waitTimer);
+  waitTimer=setTimeout(()=>fail(stalled?'Playback stalled. Try Auto or a lower quality.  •  V1':'Video did not start.  •  V1'),stalled?75000:30000)
+ }
  function play(){v.play().catch(e=>{if(movie===v&&e.name==='NotAllowedError'){clearTimeout(waitTimer);$('#wait').textContent='Press OK to play';$('#wait').hidden=false}else if(movie===v&&e.name!=='AbortError')fail('The TV could not play this format.  •  V2')})}
+ v.onprogress=()=>{if(movie===v)showBuffer()};
  v.onloadedmetadata=()=>{
   if(movie!==v)return;let p=progress[id];
   if(p&&p.episode===ep&&p.at>=10&&p.at<v.duration-8)v.currentTime=p.at;
@@ -213,8 +253,27 @@ function startVideo(src,name,id,ep='',files=[]){
  v.onerror=()=>fail('The TV could not load this video.  •  V'+(v.error?v.error.code:0));
  waiting();hud();
  if(/\.m3u8(?:[?#]|$)/i.test(src)&&window.Hls&&Hls.isSupported()){
-  stream=new Hls({enableWorker:false,maxBufferLength:20,xhrSetup(xhr,url){if(new URL(url,site).origin===site)xhr.withCredentials=true}});
-  stream.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)fail('The TV could not open this stream.  •  '+data.details)});
+  stream=new Hls({enableWorker:false,...bufferPolicy(bufferTarget()),xhrSetup(xhr,url){if(new URL(url,site).origin===site)xhr.withCredentials=true}});
+  // A transient network failure can exhaust the loader's retries while the
+  // viewer still has minutes of playable video. Keep the existing MediaSource.
+  let retries=0;
+  stream.on(Hls.Events.FRAG_BUFFERED,(_,data)=>{
+   if(movie!==v)return;
+   if(data.frag.type==='main')retries=0;
+   showBuffer()
+  });
+  stream.on(Hls.Events.ERROR,(_,data)=>{
+   if(movie!==v||!data.fatal)return;
+   const code=data.response?.code||0;
+   if(data.type==='networkError'&&v.readyState>=1&&(!code||code===408||code>=500)&&
+      (retries<4||bufferedSeconds(v)>1)){
+    clearTimeout(retryLoadTimer);
+    const delay=[2000,5000,10000,20000][Math.min(retries++,3)];
+    retryLoadTimer=setTimeout(()=>{if(movie===v)stream.startLoad(v.currentTime,true)},delay);
+    return
+   }
+   fail('The TV could not open this stream.  •  '+data.details)
+  });
   let restored=false;
   function refreshTracks(){
    if(v!==movie||!stream)return;
@@ -240,8 +299,8 @@ function showTracks(){
  const el=$('#sound');if(!el)return;
  const tracks=stream?.audioTracks||[],i=stream?.audioTrack??-1;
  const level=stream?.levels[stream.currentLevel];
- const quality=manualHeight<0?'Auto'+(level?' ('+qualityLabel(level)+')':''):qualityLabel(stream?.levels[manualHeight]);
- el.textContent=['↓  Subtitles & Quality',currentCaption()!=='Off'?currentCaption():'',stream?quality:'',tracks.length>1?'↑  '+trackLabel(tracks[i],Math.max(i,0)):''].filter(Boolean).join('     ·     ');
+ const quality=manualHeight<0?'Auto'+(level&&(level.height||level.bitrate||level.realBitrate)?' ('+qualityLabel(level)+')':''):qualityLabel(stream?.levels[manualHeight]);
+ el.textContent=['↓  Playback settings',currentCaption()!=='Off'?currentCaption():'',stream?quality:'',tracks.length>1?'↑  '+trackLabel(tracks[i],Math.max(i,0)):''].filter(Boolean).join('     ·     ');
 }
 function nextAudio(){
  if(!stream?.audioTracks.length){notify('No additional audio tracks');return}

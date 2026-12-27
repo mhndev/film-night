@@ -87,7 +87,7 @@ The TV remembers one playback position per show, including which version you pla
 | Heart on a title | Add or remove it from website Favorites |
 | OK during playback | Pause or resume |
 | Up during playback | Switch audio tracks when available |
-| Down during playback | Open Subtitles, Quality, and Audio |
+| Down during playback | Open Subtitles, Quality, Audio and Buffer |
 | Tap Left or Right during playback | Skip 10 seconds |
 | Hold Left or Right | Preview backward or forward. The preview speed doubles every 2 seconds. It reaches 2× at 2 seconds, 4× at 4 seconds, 8× at 6 seconds, 16× at 8 seconds and stays at 32× from 10 seconds onward. Release to jump to the displayed time. |
 | Back | Close the player, return to browsing, or bring up the exit prompt |
@@ -134,10 +134,26 @@ In the top menu, open **Lists** for the site’s IMDb Top 250, top shows, genres
 
 While watching, press **Down**. The video pauses while the menu is open.
 
-- Use **Left** and **Right** to move between Subtitles, Quality, and Audio.
+- Use **Left** and **Right** to move between Subtitles, Quality, Audio and Buffer.
 - Use **Up** and **Down** to highlight an option, then press **OK**. **Back** cancels the change.
 - Select **Off** to hide subtitles. Subtitle files and audio languages vary by title. The app remembers your selections for the title on this TV.
 - **Auto** adapts quality to the connection. A fixed resolution is remembered across titles when available. The switch can take a few seconds.
+
+## When the connection slows down
+
+**Press OK to pause and leave the movie open.** Watch the time above the right side of the progress bar. When it reads **02:00 buffered**, about two minutes are ready to play. Press **OK** to resume. The pale section ahead of the red playhead shows the same amount on the timeline.
+
+Press **Down → Left** to open **Buffer** from Subtitles. Use **Up/Down** and **OK** to choose a target. The setting is saved on this TV. Opening the menu while paused keeps the movie paused.
+
+| Target | When to use it |
+| --- | --- |
+| 1 minute | Limit extra downloads, especially when sampling titles. |
+| 5 minutes | Default. Use this for brief speed dips. |
+| 10 minutes | For longer interruptions, pause until you have enough time ready. |
+
+Film Night continues loading supported HLS movies while playing or paused. Actual time depends on bitrate, available memory and how much of the film remains. A lower setting slows future downloads without discarding the current buffer. Direct video and native playback may say **Managed by this TV**. The app saves the setting, never an offline movie.
+
+If the number keeps falling during playback, use **Down → Right → Quality → Auto**. If Auto still stalls, try **720p** or **480p** when offered. Lower quality needs fewer bytes per second. Seeking past the light bar, switching tracks or closing the film can discard buffered video. If every title struggles, try Ethernet or stronger Wi-Fi. The Mac can stay asleep.
 
 ## Test the player
 

@@ -20,7 +20,13 @@ struct Playback: Identifiable {
 }
 struct Cinema: View {
     @State private var player: AVPlayer
-    init(_ url: URL) { _player = State(initialValue:AVPlayer(url:url)) }
+    init(_ url: URL) {
+        let item = AVPlayerItem(url:url)
+        if !url.isFileURL { item.preferredForwardBufferDuration = 300 }
+        let player = AVPlayer(playerItem:item)
+        player.automaticallyWaitsToMinimizeStalling = true
+        _player = State(initialValue:player)
+    }
     var body: some View {
         VideoPlayer(player:player).ignoresSafeArea()
             .onAppear { player.play() }.onDisappear { player.pause() }

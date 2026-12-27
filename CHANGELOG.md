@@ -1,5 +1,12 @@
 # Film Night change history
 
+## 2.28.0 — Buffer video while paused
+
+- Choose a one, five or ten minute rolling target in the web player. The default is five minutes. The progress bar shows how much is actually ready. On Apple TV the native player requests five minutes from the system.
+- Keep playable video while retrying temporary HLS failures. Use conservative Auto quality changes, a short back buffer and an estimated forward byte budget.
+- All 32 automated checks passed. In a desktop browser the low-bitrate test stream buffered 5:10 and 10:10 while paused. Playback and a short skip worked with new requests blocked. In a separate run the player recovered from seven consecutive HTTP 503 responses.
+- Installed and launched on the Samsung QN90F. The TV reported the app running. The online buffer duration on that TV has yet to be measured.
+
 ## 2.27.0 — Build for multiple TV operating systems
 
 - Select targets with [one build command](docs/ports.md). Keep Samsung signing, add Android TV and Fire OS debug APKs, an LG webOS IPK with a local service, and hosted Titan OS and web builds.

@@ -89,7 +89,7 @@ function qualityLabel(l){
  if(!l)return 'Auto';
  // Scope films may be letterbox-cropped. The site labels its tiers by nominal resolution.
  const tier=({854:480,1280:720,1920:1080,2560:1440,3840:2160})[l.width];
- return tier?tier+'p':l.height?l.height+'p':Math.round(l.bitrate/1000)+' kbps'
+ return tier?tier+'p':l.height?l.height+'p':(l.bitrate||l.realBitrate)?Math.round((l.bitrate||l.realBitrate)/1000)+' kbps':'Original'
 }
 function menuOptions(tab){
  const h=stream;
@@ -97,6 +97,12 @@ function menuOptions(tab){
   let items=[{name:'Off',value:-1},...captionFiles.map((f,i)=>({name:f.name,value:i})),...(h?.subtitleTracks||[]).map((a,i)=>({name:trackLabel(a,i),value:captionFiles.length+i}))];
   items.forEach(item=>item.selected=item.name===currentCaption());
   return items
+ }
+ if(tab===3){
+  if(!h)return [{name:'Managed by this TV',selected:true}];
+  const target=bufferTarget();
+  return bufferChoices.map((value,i)=>({value,selected:value===target,
+   name:['1 minute  ·  Save data','5 minutes  ·  Recommended','10 minutes  ·  Extra'][i]}))
  }
  if(tab===1){
   let levels=(h?.levels||[]).map((l,i)=>({value:i,name:qualityLabel(l),selected:i===manualHeight,width:l.width||l.height}));
@@ -111,8 +117,8 @@ function drawMenu(reset=false){
  const list=menuOptions(menuTab);
  if(reset)menuRow=Math.max(0,list.findIndex(i=>i.selected));
  menuRow=Math.min(menuRow,list.length-1);
- const hint=list.length===1&&menuTab===0?'No subtitle tracks are available for this title.':list.length===1&&menuTab===1?'This stream has one quality level.':'← →   Change tab     ·     ↑ ↓   Choose     ·     OK   Apply';
- panel.innerHTML='<div class="settingsPanel"><div class="cap"><i></i>Playback</div><div class="settingTabs">'+['Subtitles','Quality','Audio'].map((name,i)=>'<b class="'+(menuTab===i?'active':'')+'">'+name+'</b>').join('')+'</div><div class="settingItems">'+list.map((opt,i)=>'<div class="settingItem '+(i===menuRow?'focused':'')+'"><span>'+(opt.selected?ico('check'):'')+'</span><span dir="auto">'+safe(opt.name)+'</span></div>').join('')+'</div><div class="settingTip">'+hint+'</div></div>';
+ const hint=menuTab===3?(stream?'Pause with OK to let the buffer fill. Higher quality and TV memory can limit the time available.':'This video uses the TV player. You can pause and check how much is buffered.'):list.length===1&&menuTab===0?'No subtitle tracks are available for this title.':list.length===1&&menuTab===1?'This stream has one quality level.':'← →   Change tab     ·     ↑ ↓   Choose     ·     OK   Apply';
+ panel.innerHTML='<div class="settingsPanel"><div class="cap"><i></i>Playback</div><div class="settingTabs">'+['Subtitles','Quality','Audio','Buffer'].map((name,i)=>'<b class="'+(menuTab===i?'active':'')+'">'+name+'</b>').join('')+'</div><div class="settingItems">'+list.map((opt,i)=>'<div class="settingItem '+(i===menuRow?'focused':'')+'"><span>'+(opt.selected?ico('check'):'')+'</span><span dir="auto">'+safe(opt.name)+'</span></div>').join('')+'</div><div class="settingTip">'+hint+'</div></div>';
  panel.hidden=false;
  const row=$('.settingItem.focused');row.scrollIntoView({block:'nearest'});
 }
@@ -129,7 +135,7 @@ function closeOptions(){
 }
 function menuKey(k){
  if([8,27,10009,413].includes(k))return closeOptions();
- if(k===39||k===37){menuTab=(menuTab+(k===39?1:2))%3;drawMenu(true);return}
+ if(k===39||k===37){menuTab=(menuTab+(k===39?1:3))%4;drawMenu(true);return}
  let items=menuOptions(menuTab);
  if(k===38||k===40){menuRow=(menuRow+(k===40?1:items.length-1))%items.length;drawMenu();return}
  if(k!==13&&k!==32)return;
@@ -138,6 +144,11 @@ function menuKey(k){
  if(menuTab===1&&stream){
   manualHeight=item.value;stream.nextLevel=item.value;
   save('qualityTier',item.name);notify('Quality  ·  '+item.name);
+ }
+ if(menuTab===3&&stream&&item.value!==bufferTarget()){
+  save('bufferSeconds',item.value);
+  stream.config.maxMaxBufferLength=item.value;
+  notify('Buffer target  ·  '+item.name.split('  ')[0])
  }
  if(menuTab===2&&stream&&item.value>=0){
   stream.audioTrack=item.value;save('audio'+currentFilm,item.name);notify('Audio  ·  '+item.name);

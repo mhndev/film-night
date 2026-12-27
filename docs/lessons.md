@@ -4,7 +4,7 @@
 
 The acceptance test was simple. Turn off the development computer, sit on the sofa, find a movie with the remote and play it with sound. Then press Back and land on the poster you chose. Several prototypes passed one part of that test and failed another.
 
-These notes cover the decisions through version 2.27.0. The physical reference was a Samsung QN90F reporting Tizen 10.0. The earliest experiments predate the first Git snapshot. For later changes the links below point to code, repeatable checks and release notes. Measurements describe individual runs.
+These notes cover the decisions through version 2.28.0. The physical reference was a Samsung QN90F reporting Tizen 10.0. The earliest experiments predate the first Git snapshot. For later changes the links below point to code, repeatable checks and release notes. Measurements describe individual runs.
 
 | What went wrong | Start here |
 | --- | --- |
@@ -44,7 +44,7 @@ The browser prototype could display the site. Its small controls, tab changes an
 
 The shipping widget owns focus, uses its own authorized session and sends supported sources to its own video element. It can start a second title with the Mac asleep. A listing may still lack an accessible stream. The app cannot supply missing provider access, unsupported codecs or DRM licenses.
 
-**Diagnosis shortcut.** The [player](../app/playback.js) distinguishes a missing player choice (C1), a player page without a usable source (P2) and trouble starting or buffering video (V1 after 24 seconds). Record the code and a public title. Never attach a raw provider page or signed media URL. See [the error table](support.md).
+**Diagnosis shortcut.** The [player](../app/playback.js) distinguishes a missing player choice (C1), a player page without a usable source (P2) and trouble starting or buffering video (V1 after 30 seconds at startup or 75 seconds during playback). Record the code and a public title. Never attach a raw provider page or signed media URL. See [the error table](support.md).
 
 ## When HTTP 200 meant sign in
 
@@ -216,3 +216,9 @@ A second issue surfaced when pressing Pause as a frame loaded. The engine could 
 ## Why the same catalog has several packages
 
 The shared part is easiest to test with a bundled title list, local posters and a silent clip. Account access depends on where a platform stores cookies. Android can share its WebView jar with a native page client. LG needs an on-TV service with its own jar. A hosted Titan page still needs permission from the provider to read responses from another origin. Apple TV uses native views and an exported catalog. This is why the [verification checklist](ports.md#verify-a-model) records local playback, real sign-in and movie playback separately.
+
+## A download can fail while video is still ready
+
+An HLS segment request can exhaust its retries even when the viewer has several minutes left to play. Closing the player on every fatal network error threw that reserve away. [The player](../app/playback.js) now keeps the media source for temporary network failures after startup, waits and resumes loading at the current position. It reports the playable range under the playhead, ignoring later segments across a gap.
+
+To reproduce the test, loop the silent clip into a local HLS VOD playlist longer than ten minutes. Serve the fixture on loopback. Pause near the start, confirm the counter advances and switch from five to ten minutes. Block new requests and verify that playback and a ten-second skip work inside the buffered range. In a separate run, limit one segment to 32,000 bytes per second and return HTTP 503 seven times on the next one before restoring it. The desktop test continued playing from the earlier segments and filled the buffer again without changing the paused position. Real footage may use the TV's available memory much sooner than the low-bitrate test video.

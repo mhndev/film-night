@@ -85,6 +85,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [Track menu](../tests/menu.test.cjs) | Persian cues, selecting quality or audio, Off and restoring playback |
 | [Account](../tests/auth.test.cjs) | Encrypted storage, renewal coalescing, invalid login, replacement and clearing |
 | [Lists](../tests/list.test.cjs) | One-time merge, independent buttons, unknown responses and offline cache |
+| [Buffer controls](../tests/buffer.test.cjs) | Paused switches, remote navigation, preference validation, gaps, quota backoff, native fallback and end of video |
 | [Package](../tests/package.test.cjs) | Script order and syntax, matching player binary, consistent versions and artwork |
 
 Tests simulate browser state and playback. They do not prove a live title is playable. Run the [physical device checklist](compatibility.md) before declaring another TV supported.

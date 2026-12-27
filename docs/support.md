@@ -14,7 +14,8 @@ Open the blue face in the top menu and choose **Test player**. If the site is un
 | Asked to sign in again | Sign in inside Film Night. The TV browser session is separate. | Check whether the app confirms that login was saved. Rejected credentials, verification challenges or unavailable storage can prevent automatic renewal. |
 | C1 | Open a different title. | No supported player link was found for this title. Check availability and the provider's current title page. |
 | P2 followed by letters | Verify that your account can play this title on the service. | The player page loaded but yielded no compatible source. Letters describe page features, not a password or a code to enter. A site change may require an adapter update. |
-| V1 | Retry after checking connectivity. | The start or buffering timer expired after 24 seconds. Try Auto or a lower tier if playback starts. |
+| Frequent short stalls | Pause with OK. Check the buffered time. Try Auto or 720p. | [Adjust the buffer](../Remote%20guide.md#when-the-connection-slows-down) for brief outages. A longer buffer cannot sustain a stream that continuously exceeds the connection speed. |
+| V1 | Retry after checking connectivity. | The player allows 30 seconds for startup and 75 seconds for a midstream stall. Try Auto or a lower tier if playback starts. |
 | V2 or another V code | Try the local clip, then a different movie. | The video element rejected playback or raised a media error. The same number can have multiple causes. Check device codec support and stream availability. |
 | Video plays without sound | Use **Up** to cycle audio or **Down → Audio** to choose a track. | Check TV output and sound on another online title. The local sample carries no audio. |
 | No subtitles or quality choices | Press **Down** and move left or right between tabs. | Some streams expose a single quality, no alternate audio or no supported caption file. A fixed tier cannot add resolution. |

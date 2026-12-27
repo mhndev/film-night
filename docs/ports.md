@@ -82,7 +82,7 @@ On the TV follow [LG Developer Mode](https://webostv.developer.lge.com/develop/g
 ```sh
 ares-setup-device
 ares-novacom --device livingroom --getkey
-ares-install -d livingroom dist/webos/io.github.mhndev.filmnight_2.27.0_all.ipk
+ares-install -d livingroom dist/webos/io.github.mhndev.filmnight_2.28.0_all.ipk
 ares-launch -d livingroom io.github.mhndev.filmnight
 ```
 
@@ -114,7 +114,7 @@ open platforms/apple/FilmNight.xcodeproj
 
 The command exports the shared catalog, artwork and silent clip to `dist/apple-res/`. Keep that directory when running Xcode. Device and simulator bundles are `dist/appletv/FilmNight.app` and `dist/appletv-sim/FilmNight.app`. Both command-line builds have signing disabled. For hardware choose your team and a unique bundle ID in Signing & Capabilities, pair your Apple TV in Xcode and run the target. For a simulator install the matching runtime and choose a tvOS simulator. Distribution also needs production art, signing and review.
 
-The [native preview](../platforms/apple/FilmNight.swift) supports poster rows, local search and aliases, related collection entries, on-device My List, episode groups, a silent test and an experimental [site client](../platforms/apple/Provider.swift) for direct HTTPS MP4 or HLS sources. The app keeps its session in memory. Use **Clear session** to remove it. No password is bundled. Live catalog refresh, website list sync, the Samsung season carousel and custom seek previews are absent. First-visit JavaScript and media requiring special headers or cookies may prevent streaming.
+Online playback requests a five-minute buffer from AVPlayer. The web player’s Buffer tab is unavailable on tvOS. The [native preview](../platforms/apple/FilmNight.swift) supports poster rows, local search and aliases, related collection entries, on-device My List, episode groups, a silent test and an experimental [site client](../platforms/apple/Provider.swift) for direct HTTPS MP4 or HLS sources. The app keeps its session in memory. Use **Clear session** to remove it. No password is bundled. Live catalog refresh, website list sync, the Samsung season carousel and custom seek previews are absent. First-visit JavaScript and media requiring special headers or cookies may prevent streaming.
 
 ## Verify a model
 
