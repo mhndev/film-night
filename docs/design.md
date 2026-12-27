@@ -41,6 +41,17 @@ The packaged web runtime is still a web engine. The viewer stays inside Film Nig
 
 If the website changes domains, review ownership and authorization before any migration. The origin appears in network checks, sign-in copy, tests and the encrypted login context. Changing it blindly could send account information to the wrong service. Require a fresh login for a different origin.
 
+## Live series rows
+
+The first builds copied only one eight-title page per category. [The feed loader](../app/feeds.js) uses the website's [Popular TV Shows playlist](https://lisa.andrei-tarkovsky.net/archive/playlist/show/most-popular-tv-shows/) and [New TV Show category](https://lisa.andrei-tarkovsky.net/archive/category/new-tv-show/). The site determines membership and order. Film Night has no independent viewer count or release-date ranking.
+
+1. Restore the last saved rows or show the packaged starters. The desktop preview defaults to the starters. Home and Shows share the same rows. All combines the bundled shows and downloaded series by website ID. A show can qualify for both rows.
+2. On TV startup, return to the app, or opening Home or Shows, check for missing data or rows older than six hours. While browsing these screens the app also checks every 15 minutes. A fresh copy avoids another initial request. The app uses the TV's existing site session independently of playback.
+3. Read up to five pages per category initially. Within 16 titles of the end, request up to two more pages. Follow only the expected next numbered path within that category. Keep series in website order, omit movies and collapse duplicate IDs. Append new cards while keeping focus on the same ID when possible. A plus means the site supplied a next page.
+4. Save completed batches up to 20 pages per row in TV local storage. A failed batch leaves the last complete selection available. The next retry is allowed after 30 seconds. Browsing can continue beyond the saved pages. Catalog data is separate from the artwork cache, watch progress and website favorites.
+
+The reference TV retrieved 40 shows per category on the first fetch, then 56 in each after paging. At that point All contained 116 unique shows including the bundled titles. These numbers can change with the website.
+
 ## From the series page to the remote
 
 The app parses the JSON assigned to `STREAM` without executing the website script. It matches IDs to the current title’s player links, combines duplicate resolutions and sorts seasons and episodes numerically. Multiple cuts become Left and Right choices on a single row. A lone season numbered zero appears as Season 1. Unmatched links stay accessible in a separate group. Playback and resume still use the site stream ID.

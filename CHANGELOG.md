@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.12.0 — Live Popular and New series
+
+- Replace the two fixed selections with paginated website categories. Place them together on Home and use the same collections in Shows. Update the counts, preserve remote focus and include new titles in search.
+- Keep a local copy and refresh stale categories after six hours. Fall back to the last complete selection on a failed request.
+- All 13 test files passed. An instrumented QN90F check verified 56 cached shows per category and retained grid focus. The release excludes diagnostic code.
+
 ## 2.11.0 — Series posters and alternatives
 
 - Reviewed all 37 bundled shows. Load selected artwork for 36 and retain the clearer packaged edition of *Hatef*. See the [poster sources](docs/artwork.md).

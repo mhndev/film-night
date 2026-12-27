@@ -12,6 +12,8 @@ The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session 
 
 ## Watch a series
 
+On Home, **New series** sits just below **Popular series**. Hold **Right** to browse the row or use **Shows → Popular series** or **Shows → New series** and press **Down** to browse the grid. A label such as **56+ shows** means the TV has loaded 56 shows and can fetch more as you approach the end. **Saved selection** means the last refresh failed. Titles remain available to browse. Streaming still needs a working internet connection.
+
 1. Open a show and select **Seasons**. Use **Left** and **Right** to browse the season covers. The app highlights the season with your saved position.
 2. Press **OK** to see just that season. Use **Up** and **Down** to choose an episode. When arrows appear beside a version, use **Left** and **Right** to switch between Original, Dubbed or Uncut.
 3. Press **OK** to play. **Back** returns to the episode, then the season, then the show details.

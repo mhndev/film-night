@@ -129,7 +129,7 @@ function satisfies(f){
 }
 function rankedIDs(){
  const term=q.trim();
- if(!term&&!activeFilters())return [...new Set([...all,...topIDs])];
+ if(!term&&!activeFilters())return [...new Set([...all,...topIDs,...feedNames.flatMap(name=>shelves[name])])];
  const ids=matchTerm===term?matchIDs:[];
  const pool=[...new Set([...ids,...topIDs,...all,...Object.keys(films)])].filter(id=>satisfies(films[id]));
  if(!term)return pool;

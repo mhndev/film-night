@@ -218,3 +218,8 @@ input:focus,.field.full input{opacity:1;background:#35353a}
 .episodeLabel small{font-size:1.02vw;opacity:.8}
 .episodeLabel strong{font-size:1.35vw;text-align:start}
 #hud h2{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+/* A plus means the website still has another page. */
+.feedCount,#showCount{font-size:1.13vw;letter-spacing:0;font-weight:400;color:#bbbcc3;white-space:nowrap}
+.feedCount{margin-left:auto;margin-right:var(--left)}
+.rail h2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#showCount{margin-left:1.35vw}

@@ -75,7 +75,7 @@ async function submitLogin(){
   try{await vault.put(pair);save('manual',false);notify('Sign-in saved on this TV')}
   catch(_){save('manual',true);notify('Signed in, but this TV could not save your login')}
   if(t!==ticket)return;
-  syncLists();if(detailId)connectFilm(detailId);else account()
+  syncLists();afterFeedLogin();if(detailId)connectFilm(detailId);else account()
  }catch(e){if(t===ticket)problem(e.message)}
 }
 async function account(){

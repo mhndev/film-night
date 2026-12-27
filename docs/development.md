@@ -32,6 +32,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [app/screen.css](../app/screen.css) | TV layout, focus, poster grids, player and captions |
 | [app/library.js](../app/library.js) and [art](../app/art) | Seed metadata, shelves, posters and wide backgrounds. IDs link catalog items to files. |
 | [app/catalog.js](../app/catalog.js) | Site parsing, filters, charts, result merging, typo tolerance and score ordering |
+| [app/feeds.js](../app/feeds.js) | Live series rows, paging, refresh, saved results and focus |
 | [app/playback.js](../app/playback.js) | Session renewal, requesting player pages, playback, audio, progress and seek timing |
 | [app/series.js](../app/series.js) | Grouping by season and episode, version selection and remote focus |
 | [app/artwork.js](../app/artwork.js) | Reviewed editions, provider ranking, image validation and bounded IndexedDB storage |
@@ -53,6 +54,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 
 | Suite | Main assertions |
 | --- | --- |
+| [Series feeds](../tests/feeds.test.cjs) | Both category sources, deduplication, navigation, cache restoration, expiry and failed page handling |
 | [Navigation](../tests/navigation.test.cjs) | D-pad transitions, login focus, player references and parsing |
 | [Series](../tests/series.test.cjs) | Season and episode order, alternate cuts, artwork fallback without video, resume, playback and Back |
 | [Show posters](../tests/posters.test.cjs) | Catalog coverage, provider fallback, cache reads, focus, late responses and escaped title cards |
