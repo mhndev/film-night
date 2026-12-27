@@ -30,7 +30,7 @@ Look under **Settings → System → About** or **Support → TV information**. 
 | Amazon Fire OS, Android-based | [fireos](docs/ports.md#android-tv-and-fire-os) | Separate debug APK tested on Android TV. Actual Fire OS testing is pending. Excludes Vega OS. |
 | LG webOS TV | [webos](docs/ports.md#lg-webos-tv) | IPK inspected. Browser interface tested. LG service and TV testing pending. |
 | Titan OS | [titan](docs/ports.md#titan-os-and-web) | Hosted HTML5 app. Desktop-tested. Requires hosting and a supported launcher. |
-| Apple TV box with tvOS 17+ | [appletv or appletv-sim](docs/ports.md#apple-tv) | Native SwiftUI preview with fewer features. Both builds compiled. Device signing required. |
+| Apple TV box with tvOS 17+ | [appletv or appletv-sim](docs/ports.md#apple-tv) | Native SwiftUI preview with fewer features. [Simulator playback and remote test passed](https://github.com/mhndev/film-night/actions/runs/52137187422). Device signing required. |
 | Other modern TV browser | [web](docs/ports.md#titan-os-and-web) | Hosted browser preview. No guarantee of installation, sign-in or streaming. |
 | Roku TV, TiVo OS, My Home Screen, Vega OS or older proprietary systems | No native target | Check for a usable browser if a preview is enough. Otherwise there is no supported build yet. |
 

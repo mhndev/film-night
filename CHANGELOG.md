@@ -8,7 +8,7 @@
 - Add caption size, contrast, delay, rewind replay and adaptive quality up to 720p for eligible streams.
 - Limit rendered posters, prioritize visible feed pages and suspend catalog work for playback. Fill short recommendation rows with labelled genre matches.
 - Restrict page scripts and frames, disable Android third-party cookies and add shared pull request checks.
-- Passed 43 automated checks and eight build checks. Verified remote interaction on the web interfaces in Chromium and a local HLS fixture. Installed and launched on the Samsung QN90F. Online playback and sign-in on this release still need verification on hardware.
+- Passed 43 automated checks, eight build checks and the [Apple TV simulator remote test](https://github.com/mhndev/film-night/actions/runs/52137187422). Verified remote interaction on the web interfaces in Chromium and a local HLS fixture. Installed and launched on the Samsung QN90F. Online playback and sign-in on this release still need verification on hardware.
 
 ## 2.31.0 — One-click resume and Similar shows
 

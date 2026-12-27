@@ -35,6 +35,12 @@ The web app loads [platform.js](../app/platform.js) and a single local adapter b
 
 [Shared CI](../.github/workflows/tests.yml) runs the common tests and checks both hosted builds on pushes and pull requests.
 
+## What we tested in 2.32.0
+
+- The [shared checks](https://github.com/mhndev/film-night/actions/runs/52137187410) passed. Local builds and package checks covered all eight targets. Samsung confirmed the installed app was running and visible on the QN90F.
+- Chromium exercised remote navigation, local playback, pause and return focus for the web interfaces of Android TV, Fire OS, webOS, Titan and generic web. Separate local HLS fixtures exercised resume, the intro shortcut, episode transition and the adaptive quality cap.
+- The [Apple TV simulator test](https://github.com/mhndev/film-night/actions/runs/52137187422) passed. The playback clock advanced beyond one second. Menu dismissed the player and focus returned to Test player. This uses a bundled clip. Live provider playback on Apple hardware remains unverified.
+
 ## What we tested in 2.29.0
 
 | Environment | Result | Still needs verification |
