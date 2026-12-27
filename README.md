@@ -2,11 +2,29 @@
 
 A remote-controlled movie app for Samsung TVs. Open it from **Apps**, pick a title and press **Play**. The TV signs in, loads the catalog and plays supported streams itself. The Mac can be asleep.
 
-[Engineering lessons](docs/lessons.md) · [Screenshots](#screenshot-gallery) · [Install on Samsung](docs/samsung.md) · [Use the remote](Remote%20guide.md) · [Check a model](docs/compatibility.md) · [Troubleshoot](docs/support.md) · [Plan an Android TV port](docs/ports.md)
+[AI setup prompt](#install-with-an-ai-assistant) · [Engineering lessons](docs/lessons.md) · [Screenshots](#screenshot-gallery) · [Install on Samsung](docs/samsung.md) · [Use the remote](Remote%20guide.md) · [Check a model](docs/compatibility.md) · [Troubleshoot](docs/support.md) · [Plan an Android TV port](docs/ports.md)
 
 ![Film Night home screen with the Play button focused, a featured film and a row of posters](docs/home.png)
 
 *Home screen rendered from the packaged catalog in a clean desktop preview. Actual availability depends on the website and your account.*
+
+## Install with an AI assistant
+
+Connect your computer and TV to the same network. Copy this prompt into an AI assistant that can run commands on your computer. A chat-only assistant can walk you through the steps.
+
+```text
+Use https://github.com/mhndev/film-night and follow its README.
+Check my Samsung TV’s compatibility, then build, install and test Film Night.
+Guide me through any steps I need to do myself.
+```
+
+**What to expect**
+
+1. **Check the TV.** Have your model number ready. The assistant should check [compatibility](docs/compatibility.md) before installing tools. This build targets Samsung Tizen. Other platforms have a [porting guide](docs/ports.md).
+2. **Connect and sign.** The assistant can clone the project and follow the [Samsung setup guide](docs/samsung.md). Use the remote to enable Developer Mode and enter the computer’s address under **Host PC IP**. The installer uses the TV’s address. Sign in to Samsung locally to create a signing profile for your TV. For updates, reuse the original author certificate.
+3. **Install and verify.** The assistant should follow the [agent instructions](skills/film-night-tv/SKILL.md), verify the target TV, run the tests and use [the installer](scripts/tv.py) to build, sign and launch the app. Try **Test player** from the blue profile icon. The clip is silent. Follow [First movie](#first-movie) to check sound and remote controls with your computer asleep.
+
+Enter passwords only in the relevant app or sign-in window. Keep certificates and passwords out of chat. Watching requires your own [movie-site access](#what-you-need).
 
 ## Why this exists
 
@@ -129,7 +147,7 @@ Open [the local preview](http://127.0.0.1:8080/) and use arrows, Enter and Escap
 
 ## Work with another agent
 
-Use `$film-night-tv` in Codex on the development Mac. Other agents can read [the same skill](skills/film-night-tv/SKILL.md) from this repository. For example, ask “Use $film-night-tv to check the Samsung TV connection, test my changes and install the update.” The agent must have access to the project, a computer on the TV network and the correct local signing profile. The skill contains no credentials.
+For a first installation, copy the [AI setup prompt](#install-with-an-ai-assistant). For later changes, point the assistant to [the Film Night TV skill](skills/film-night-tv/SKILL.md). In Codex, you can invoke it as `$film-night-tv` if installed. Deploying an update requires access to the project, a computer on the TV network and the original local signing profile.
 
 ## Versions and privacy
 
