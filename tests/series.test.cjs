@@ -42,7 +42,7 @@ const model=s=>a.seriesModel(s,id,a.findViewers(s,id));
  keys(38,40,39);assert.match(d.activeElement.textContent,/Dubbed/);
  const ep=a.view.seasons[1].episodes[1];assert.equal(ep.versions.length,2);assert.equal(ep.versions[0].h,1080);
  keys(13);await new Promise(resolve=>setImmediate(resolve));
- assert.equal(a.current,'5');assert(d.querySelector('#hud h2').textContent.endsWith('S2 · E3'));
+ assert.equal(a.current,'5');assert(d.querySelector('#hud h2').textContent.endsWith('S2 E3'));
  keys(10009);assert.equal(act(),'episode:1');keys(10009);assert.equal(act(),'season:1');
  keys(13);assert.equal(act(),'episode:1');keys(10009,10009);assert.equal(act(),'play:'+id);assert.equal(a.view,null);
  assert.equal(requested.length,0);

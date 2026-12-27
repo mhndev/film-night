@@ -1,5 +1,12 @@
 # Film Night change history
 
+## 2.30.0 — Short rewinds and compact player titles
+
+- Request up to 90 seconds of HLS history within a bitrate-sensitive budget. Draw separate buffered ranges while seeking. Count only uninterrupted video ahead.
+- Keep the player title on one line. Show the series, season and episode numbers and episode title. Full season names remain in the browser.
+- All 35 automated checks passed. In a desktop browser, [five 10-second rewinds](docs/lessons.md#rewinding-can-reveal-a-gap) and playback worked with new media requests blocked. Checked the overlay at 720p and 1080p.
+- Installed and launched on the Samsung QN90F. Live rewind behavior on the TV remains unverified.
+
 ## 2.29.0 — Shared catalog and TV adapters
 
 - Select one adapter per web build from [the target registry](platforms/targets.json). Apple TV uses the same search, aliases, fuzzy matches and collection ranking through JavaScriptCore while keeping its native interface and player.

@@ -73,7 +73,7 @@ To change the order, select **Sort** at the right of the Shows filters. You can 
 2. Press **OK** to see just that season. Use **Up** and **Down** to choose an episode. When arrows appear beside a version, use **Left** and **Right** to switch between Original, Dubbed or Uncut.
 3. Press **OK** to play. **Back** returns to the episode, then the season, then the show details.
 
-When available, names appear next to the season and episode numbers. Highlight an episode to read the title below the list. During playback, tap **OK** to pause and see the title. Tap again to continue. Film Night uses the site’s names first. **Titles via TVmaze** means it found additional names. Unnamed seasons and unmatched episodes keep their numbers.
+When available, names appear next to the season and episode numbers. Highlight an episode to read the title below the list. During playback, tap **OK** to pause. One line shows the series, season and episode numbers, and episode title. Longer titles end with an ellipsis. Use the episode list for the full name. Tap again to continue. Film Night uses the site’s names first. **Titles via TVmaze** means it found additional names. Unnamed seasons and unmatched episodes keep their numbers.
 
 The TV remembers one playback position per show, including which version you played. If the site leaves a stream unnumbered, look under **Other streams** or **Available episodes**. The built-in poster appears first. Film Night loads a sharper version when available. It tries other verified images if a provider fails. A new search result with no usable image gets a title card. When available, a season cover replaces it and stays beside the episode list. The TV keeps recent pictures for faster browsing. You can use the remote while pictures load. Video starts only when you choose an episode.
 
@@ -141,7 +141,7 @@ While watching, press **Down**. The video pauses while the menu is open.
 
 ## When the connection slows down
 
-**Press OK to pause and leave the movie open.** Watch the time above the right side of the progress bar. When it reads **02:00 buffered**, about two minutes are ready to play. Press **OK** to resume. The pale section ahead of the red playhead shows the same amount on the timeline.
+**Press OK to pause and leave the movie open.** Watch the time above the right side of the progress bar. When it reads **02:00 buffered**, about two minutes are ready to play. Press **OK** to resume. The pale sections show video already loaded. A darker gap between them still needs to load. Rewind with **Left** to replay ten seconds at a time. Film Night asks supported HLS players to retain up to 90 seconds behind you. High bitrates and memory limits can shorten that window.
 
 Press **Down → Left** to open **Buffer** from Subtitles. Use **Up/Down** and **OK** to choose a target. The setting is saved on this TV. Opening the menu while paused keeps the movie paused.
 

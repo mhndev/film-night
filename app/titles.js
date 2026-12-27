@@ -110,8 +110,10 @@ function episodeName(s,e){
  return /^\s*[-–—|:]\s*./.test(rest)?rest.replace(/^\s*[-–—|:]\s*/,''):name
 }
 function episodeSuffix(s,e){
- return s.number===null?'Stream '+e.number:
-  'S'+s.number+' · E'+e.number+(s.title?'  ·  '+s.title:'')+(e.title?'  ·  '+episodeName(s,e):'')
+ // The season browser already shows the full season title.
+ if(s.number===null)return 'Stream '+e.number;
+ const name=episodeName(s,e);
+ return 'S'+s.number+' E'+e.number+(name&&name!==s.title?'  ·  '+name:'')
 }
 function showLongSeasonName(view){
  const label=$$('.seasonText strong')[view.index];

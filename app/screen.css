@@ -136,10 +136,11 @@ input:focus,.field.full input{opacity:1;background:#35353a}
 .playInfo{display:flex;align-items:baseline;gap:1vw}
 .playInfo #sound{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bufferTime{margin-left:auto;white-space:nowrap;font-size:1.26vw;color:#eee;font-variant-numeric:tabular-nums}
-#readyRange{position:absolute;height:100%;background:#ffffffa8}
-#hud.scrubbing #readyRange,#hud.scrubbing #bufferTime{visibility:hidden}
+#readyRange{position:absolute;inset:0;overflow:hidden}
+#readyRange span{position:absolute;height:100%;background:#ffffffa8}
+#buffer{position:relative}
+#hud.scrubbing #bufferTime{visibility:hidden}
 #hud.scrubbing h2,#hud.scrubbing #sound,#hud.scrubbing~#caption{visibility:hidden}
-#hud.scrubbing #buffer{position:relative}
 #hud.scrubbing #buffer:after{content:"";position:absolute;right:0;top:50%;transform:translate(50%,-50%);width:1.04vw;height:1.04vw;border-radius:50%;background:var(--red);box-shadow:0 0 0 .16vw white}
 #hud.scrubbing #elapsed,#hud.scrubbing #duration{min-width:5.7vw;text-align:center}
 body.watching #stage,body.watching #top{visibility:hidden}
@@ -236,7 +237,7 @@ body.watching #overlay{background:#000}
 .episodeLabel{display:flex;flex-direction:column;min-width:0;gap:.12vw}
 .episodeLabel small{font-size:1.02vw;opacity:.8}
 .episodeLabel strong{font-size:1.35vw;text-align:start}
-#hud h2{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#hud h2{max-width:72vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* A plus means the website still has another page. */
 .feedCount,#showCount{font-size:1.13vw;letter-spacing:0;font-weight:400;color:#bbbcc3;white-space:nowrap}
 .feedCount,.practiceHint{margin-left:auto;margin-right:var(--left)}

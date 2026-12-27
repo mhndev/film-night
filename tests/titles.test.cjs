@@ -5,7 +5,7 @@ const w=env.window,d=w.document;w.TextEncoder=TextEncoder;w.TextDecoder=TextDeco
 const js=[...d.scripts].map(s=>s.getAttribute('src')).filter(x=>x!=='hls.min.js').map(read).join('\n');
 w.eval(js+`
 request=async()=>''; // No cover network traffic.
-window.api={action,details,matchedShow,get view(){return seriesView},
+window.api={action,details,matchedShow,episodeSuffix,get view(){return seriesView},
  mock(html){memberPage=async path=>path.startsWith('/stream/')?'<video src="/episode.mp4"></video>':html}}
 `);
 Object.assign(w.HTMLMediaElement.prototype,{play:async()=>{},pause(){},load(){}});
@@ -44,7 +44,11 @@ const result=json=>({ok:true,json:async()=>json});
  assert.match(selected.textContent,/Episode 02Long Road/);assert(!seasons[1].episodes[2].title);
  assert(requests.every(([url,c,r])=>url.startsWith('https://api.tvmaze.com/')&&c==='omit'&&r==='no-referrer'));
  keys(13);await tick();
- assert.match(d.querySelector('#hud h2').textContent,/S2 · E2.*Book Two.*Long Road/);
+ assert.equal(d.querySelector('#hud h2').textContent,'Breaking Bad  ·  S2 E2  ·  Long Road');
+ const season={number:1,title:"Harry Potter and the Philosopher’s Stone"};
+ assert.equal(a.episodeSuffix(season,{number:1,title:season.title+' — The Boy Who Lived'}),'S1 E1  ·  The Boy Who Lived');
+ assert.equal(a.episodeSuffix(season,{number:1,title:season.title}),'S1 E1');
+ assert.equal(a.episodeSuffix(season,{number:2}),'S1 E2');
  keys(10009,10009,37,13);await tick();
  assert.equal(requests.length,3);assert.match(d.activeElement.textContent,/Pilot/);
  keys(10009,10009);

@@ -4,7 +4,7 @@
 
 The acceptance test was simple. Turn off the development computer, sit on the sofa, find a movie with the remote and play it with sound. Then press Back and land on the poster you chose. Several prototypes passed one part of that test and failed another.
 
-These notes cover the decisions through version 2.29.0. The physical reference was a Samsung QN90F reporting Tizen 10.0. The earliest experiments predate the first Git snapshot. For later changes the links below point to code, repeatable checks and release notes. Measurements describe individual runs.
+These notes cover the decisions through version 2.30.0. The physical reference was a Samsung QN90F reporting Tizen 10.0. The earliest experiments predate the first Git snapshot. For later changes the links below point to code, repeatable checks and release notes. Measurements describe individual runs.
 
 | What went wrong | Start here |
 | --- | --- |
@@ -222,6 +222,12 @@ The shared part is easiest to test with a bundled title list, local posters and 
 An HLS segment request can exhaust its retries even when the viewer has several minutes left to play. Closing the player on every fatal network error threw that reserve away. [The player](../app/playback.js) now keeps the media source for temporary network failures after startup, waits and resumes loading at the current position. It reports the playable range under the playhead, ignoring later segments across a gap.
 
 To reproduce the test, loop the silent clip into a local HLS VOD playlist longer than ten minutes. Serve the fixture on loopback. Pause near the start, confirm the counter advances and switch from five to ten minutes. Block new requests and verify that playback and a ten-second skip work inside the buffered range. In a separate run, limit one segment to 32,000 bytes per second and return HTTP 503 seven times on the next one before restoring it. The desktop test continued playing from the earlier segments and filled the buffer again without changing the paused position. Real footage may use the TV's available memory much sooner than the low-bitrate test video.
+
+## Rewinding can reveal a gap
+
+The old bar hid every section during a seek. Once the remote button was released, it showed only the range containing the new position. A jump just before the earliest retained segment made the entire bar go dark. Inspect every buffered interval to distinguish eviction from a gap.
+
+With a low-bitrate local HLS fixture, pause at 1:42 with five minutes ready. Block further media requests and press Left five times. Previously, playback stalled after crossing the 30-second rewind window. With the new window the browser resumed at 0:52 with 5:58 playable and zero new requests. A jump beyond available history can still require network access. The timeline keeps later intervals visible while the missing part loads.
 
 ## A television display profile can still run a phone operating system
 

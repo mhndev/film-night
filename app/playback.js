@@ -186,12 +186,16 @@ function bufferTarget(){
 }
 function bufferPolicy(seconds){
  return {maxBufferLength:30,maxMaxBufferLength:seconds,maxBufferSize:96000000,
-  backBufferLength:30,abrMaxWithRealBitrate:true,abrBandWidthFactor:.85,abrBandWidthUpFactor:.65}
+  backBufferLength:90,abrMaxWithRealBitrate:true,abrBandWidthFactor:.85,abrBandWidthUpFactor:.65}
 }
-function bufferedSeconds(v){
+// Keep the previous 30 seconds plus up to a minute more. Limit the
+// extra window to an estimated 24 MB at the highest observed bitrate.
+function rewindWindow(bitrate){
+ return bitrate>0?30+Math.min(60,Math.floor(24000000*8/bitrate)):90
+}
+function bufferedSeconds(v,at=v.currentTime,ranges=v.buffered){
  // Seeking can leave islands of media much later in the film. Count only
  // the continuous range containing the current frame.
- const at=v.currentTime,ranges=v.buffered;
  if(!Number.isFinite(at)||!ranges)return 0;
  for(let i=0;i<ranges.length;i++){
   if(ranges.start(i)>at+.05)break;
@@ -202,12 +206,21 @@ function bufferedSeconds(v){
 }
 function showBuffer(){
  const label=$('#bufferTime'),bar=$('#readyRange');
- if(!movie||!label||!bar||seeking)return;
- const at=movie.currentTime,d=movie.duration,ahead=bufferedSeconds(movie);
- const scale=Number.isFinite(d)&&d>0?100/d:0;
- bar.style.left=(at*scale)+'%';
- bar.style.width=(ahead*scale)+'%';
- label.textContent=scale&&ahead>0&&at+ahead>=d-.15?'Buffered to end':stamp(ahead)+' buffered'
+ if(!movie||!label||!bar)return;
+ const at=previewTime(),d=movie.duration,ranges=movie.buffered;
+ const ahead=bufferedSeconds(movie,at,ranges),scale=Number.isFinite(d)&&d>0?100/d:0;
+ // Paint all downloaded intervals under the red progress bar. Moving the
+ // cursor over a gap must not erase the still-playable intervals beyond it.
+ const count=scale&&ranges?ranges.length:0;
+ for(let i=0;i<count;i++){
+  const mark=bar.children[i]||bar.appendChild(document.createElement('span'));
+  const start=Math.max(0,ranges.start(i)),end=Math.min(d,ranges.end(i));
+  mark.style.left=(start*scale)+'%';
+  mark.style.width=(Math.max(0,end-start)*scale)+'%'
+ }
+ while(bar.children.length>count)bar.lastChild.remove();
+ label.textContent=scale&&ahead>0&&at+ahead>=d-.15?'Buffered to end':
+  !ahead&&count&&ranges.start(count-1)>at?'Gap · video buffered ahead':stamp(ahead)+' buffered'
 }
 function clockDisplay(){
  if(!movie)return;
@@ -223,7 +236,7 @@ function hud(){
 }
 function startVideo(src,name,id,ep='',files=[]){
  cancelPlayback();captionFiles=files;currentFilm=id;currentEpisode=ep;
- popup('player','<div class="player"><video playsinline></video><div id="wait">Loading video…</div><div id="hud"><h2>'+safe(name)+'</h2><div class="playInfo"><div id="sound" dir="auto"></div><span id="bufferTime"></span></div><div class="seek"><span id="toggle"></span><span id="elapsed"></span><div class="timeline"><div id="readyRange"></div><div id="buffer"></div><div id="seekCard" hidden><div id="seekImage"></div><div id="seekBadge" hidden></div></div></div><span id="duration"></span></div><div class="hints">←  10s &nbsp;&nbsp;&nbsp; OK &nbsp; Play / Pause &nbsp;&nbsp;&nbsp; 10s  → &nbsp;&nbsp;&nbsp; Hold up to 32× &nbsp;&nbsp;&nbsp; Back &nbsp; Close</div></div><div id="caption" hidden><span dir="auto"></span></div><div id="viewMenu" hidden></div></div>');
+ popup('player','<div class="player"><video playsinline></video><div id="wait">Loading video…</div><div id="hud"><h2>'+safe(name)+'</h2><div class="playInfo"><div id="sound" dir="auto"></div><span id="bufferTime"></span></div><div class="seek"><span id="toggle"></span><span id="elapsed"></span><div class="timeline"><div id="readyRange"></div><div id="buffer"></div><div id="seekCard" hidden><div id="seekImage"></div><div id="seekBadge" hidden></div></div></div><span id="duration"></span></div><div class="hints">← →  10s &nbsp;&nbsp;&nbsp; Hold up to 32× &nbsp;&nbsp;&nbsp; OK  Play / Pause &nbsp;&nbsp;&nbsp; Back  Close</div></div><div id="caption" hidden><span dir="auto"></span></div><div id="viewMenu" hidden></div></div>');
  document.body.classList.add('watching');
  let v=movie=$('video'),checkpoint=0;
  v.previewSource=src;
@@ -236,7 +249,7 @@ function startVideo(src,name,id,ep='',files=[]){
   waitTimer=setTimeout(()=>fail(stalled?'Playback stalled. Try Auto or a lower quality.  •  V1':'Video did not start.  •  V1'),stalled?75000:30000)
  }
  function play(){v.play().catch(e=>{if(movie===v&&e.name==='NotAllowedError'){clearTimeout(waitTimer);$('#wait').textContent='Press OK to play';$('#wait').hidden=false}else if(movie===v&&e.name!=='AbortError')fail('The TV could not play this format.  •  V2')})}
- v.onprogress=()=>{if(movie===v)showBuffer()};
+ v.onprogress=v.onseeked=()=>{if(movie===v)showBuffer()};
  v.onloadedmetadata=()=>{
   if(movie!==v)return;let p=progress[id];
   if(p&&p.episode===ep&&p.at>=10&&p.at<v.duration-8)v.currentTime=p.at;
@@ -259,11 +272,19 @@ function startVideo(src,name,id,ep='',files=[]){
   let retries=0;
   stream.on(Hls.Events.FRAG_BUFFERED,(_,data)=>{
    if(movie!==v)return;
-   if(data.frag.type==='main')retries=0;
+   if(data.frag.type==='main'){
+    retries=0;
+    const frag=data.frag,level=stream.levels[frag.level];
+    const measured=frag.duration>0?(frag.stats?.total||0)*8/frag.duration:0;
+    const windowSeconds=rewindWindow(Math.max(level?.maxBitrate||0,measured));
+    stream.config.backBufferLength=Math.min(stream.config.backBufferLength,windowSeconds)
+   }
    showBuffer()
   });
   stream.on(Hls.Events.ERROR,(_,data)=>{
-   if(movie!==v||!data.fatal)return;
+   if(movie!==v)return;
+   if(data.details===Hls.ErrorDetails.BUFFER_FULL_ERROR)stream.config.backBufferLength=30;
+   if(!data.fatal)return;
    const code=data.response?.code||0;
    if(data.type==='networkError'&&v.readyState>=1&&(!code||code===408||code>=500)&&
       (retries<4||bufferedSeconds(v)>1)){
@@ -300,7 +321,7 @@ function showTracks(){
  const tracks=stream?.audioTracks||[],i=stream?.audioTrack??-1;
  const level=stream?.levels[stream.currentLevel];
  const quality=manualHeight<0?'Auto'+(level&&(level.height||level.bitrate||level.realBitrate)?' ('+qualityLabel(level)+')':''):qualityLabel(stream?.levels[manualHeight]);
- el.textContent=['↓  Playback settings',currentCaption()!=='Off'?currentCaption():'',stream?quality:'',tracks.length>1?'↑  '+trackLabel(tracks[i],Math.max(i,0)):''].filter(Boolean).join('     ·     ');
+ el.textContent=['↓  Settings',currentCaption()!=='Off'?currentCaption():'',stream?quality:'',tracks.length>1?'↑  '+trackLabel(tracks[i],Math.max(i,0)):''].filter(Boolean).join('  ·  ');
 }
 function nextAudio(){
  if(!stream?.audioTracks.length){notify('No additional audio tracks');return}
