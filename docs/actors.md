@@ -10,9 +10,11 @@ Start typing a first name, surname or nickname. English and Persian spellings, a
 
 ## Where the results come from
 
-The packaged list contains 1,942 acting credits across 1,150 distinct movie-site IDs. Profiles use public [TMDB](https://www.themoviedb.org/) names, image paths and acting credits, with [Wikidata identifiers](https://www.wikidata.org/wiki/Property:P4985) to help identify people. Credits match saved [movie-site](https://lisa.andrei-tarkovsky.net/) listings by normalized title and release year. That method can miss alternate titles or confuse same-year namesakes. The counts below describe the snapshot. Access, playback and today's listings depend on the site and account.
+The packaged list contains 1,988 acting credits across 1,196 distinct movie-site IDs. Profiles use public [TMDB](https://www.themoviedb.org/) names, image paths and acting credits, with [Wikidata identifiers](https://www.wikidata.org/wiki/Property:P4985) to help identify people. Credits match saved [movie-site](https://lisa.andrei-tarkovsky.net/) listings by normalized title and release year. That method can miss alternate titles or confuse same-year namesakes. The counts below describe the snapshot. Access, playback and today's listings depend on the site and account.
 
-In connected web builds, a pause after three characters sends the typed name to the movie site for additional profiles. **Site profile** can include people with other jobs. Opening a profile checks the site's acting credits and excludes series. A profile may have no films. If a name is ambiguous or the request fails, the featured films stay available. Native Apple TV searches the packaged directory only.
+In connected web builds, a pause after three characters sends the typed name to the movie site for additional profiles. **Site profile** can include people with other jobs. Opening a profile checks the site's acting credits and excludes series. A profile may have no films. If two site profiles match a featured name, Film Night checks both first pages. Only a single profile with at least two known films can extend the grid. If the choice remains ambiguous or the request fails, the featured films stay available. Native Apple TV searches the packaged directory only.
+
+The web app uses verified poster references from MetaHub and Manzoom for missing or broken images. Website artwork may require a different size. All 1,196 unique starter movie posters decoded during the 2.40.0 desktop check. The site can supply additional titles with different artwork.
 
 The TV requests portraits and selected posters from TMDB's image service. It receives the requested image path and network address. Film Night sends no movie-site credentials to TMDB. Missing portraits fall back to initials in the web app. This product uses the TMDB API but is not endorsed or certified by TMDB.
 
@@ -30,13 +32,13 @@ Names link to the public profile used for identification. The table follows the 
 | --- | --- | ---: |
 | [Leonardo DiCaprio](https://www.themoviedb.org/person/6193) | Inception | 19 |
 | [Scarlett Johansson](https://www.themoviedb.org/person/1245) | The Avengers | 29 |
-| [Shah Rukh Khan](https://www.themoviedb.org/person/35742) | English Babu Desi Mem | 1 |
+| [Shah Rukh Khan](https://www.themoviedb.org/person/35742) | Swades | 46 |
 | [Denzel Washington](https://www.themoviedb.org/person/5292) | Training Day | 7 |
 | [Angelina Jolie](https://www.themoviedb.org/person/11701) | Kung Fu Panda | 7 |
 | [Jackie Chan](https://www.themoviedb.org/person/18897) | Rush Hour | 21 |
 | [Tom Hanks](https://www.themoviedb.org/person/31) | Forrest Gump | 22 |
 | [Penélope Cruz](https://www.themoviedb.org/person/955) | Open Your Eyes | 7 |
-| [Keanu Reeves](https://www.themoviedb.org/person/6384) | The Matrix | 18 |
+| [Keanu Reeves](https://www.themoviedb.org/person/6384) | The Matrix | 19 |
 | [Meryl Streep](https://www.themoviedb.org/person/5064) | The Devil Wears Prada | 9 |
 | [Morgan Freeman](https://www.themoviedb.org/person/192) | The Shawshank Redemption | 14 |
 | [Golshifteh Farahani](https://www.themoviedb.org/person/229932) | About Elly | 12 |

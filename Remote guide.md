@@ -152,6 +152,11 @@ The first update merges your existing TV list into the website Watchlist once. T
 
 ## Search and Lists
 
+Start with three letters, skipping punctuation and spaces if you like. Try **con** or **constan** for *Constantine* (2005). Common starts like **the** match hundreds of titles. Skip the article or use the Movies or Shows filter to narrow the results. For a title shorter than three letters, enter the whole title.
+
+**Check site** means Film Night knows the title and year. Press OK to look for a matching listing. Only a unique match of the right type and year can open. Sign-in may be necessary. The local index cannot guarantee availability or playback.
+
+
 From the featured movie on Home, press **Up**, **Left**, then **OK** to open Search. Enter just a few letters. Choose **فارسی** for the Persian keyboard. Choose **Results** or move past the right edge of the keyboard to reach the posters. Press **OK** for details.
 
 A recognized collection comes first. Titles matching the typed text appear ahead of spelling suggestions. Each group uses **highest IMDb rating first**, with the IMDb Top 250 position breaking ties when available. Adding a year gives priority to matching releases.

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / 'app'
 WIDGET = ROOT / 'dist' / 'FilmNight.wgt'
 FILES = ('config.xml index.html icon.png screen.css library.js hls.min.js '
-         'HLS-LICENSE.txt mediabunny.min.js MEDIABUNNY-LICENSE.txt vault.js platform.js adapter.js core.js playback.js options.js catalog.js sync.js titles.js artwork.js series.js feeds.js people.js stars.js actors.js franchises.js collection-index.js collections.js discovery.js viewers.js watching.js launch.js test.mp4').split()
+         'HLS-LICENSE.txt mediabunny.min.js MEDIABUNNY-LICENSE.txt vault.js platform.js adapter.js core.js playback.js options.js catalog.js sync.js titles.js artwork.js series.js feeds.js people.js stars.js actors.js franchises.js collection-index.js collections.js discovery.js search-index.js viewers.js watching.js launch.js test.mp4').split()
 
 
 def tool(name):
@@ -56,6 +56,14 @@ def check_tv(host, model):
     return serial
 
 
+def samsung_source(name):
+    # A private index may be used for a local TV, never for a hosted build.
+    local = ROOT / 'search-index.local.js'
+    if name == 'search-index.js' and local.is_file():
+        return local
+    return APP / name
+
+
 def build(profile):
     WIDGET.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=WIDGET.parent) as temp:
@@ -65,9 +73,9 @@ def build(profile):
         out.mkdir()
         files = FILES + ['art/' + p.name for p in (APP / 'art').glob('*.webp')]
         for name in files:
-            if (APP / name).is_symlink():
+            if samsung_source(name).is_symlink():
                 sys.exit(f'Unexpected symlink in {name}')
-            shutil.copyfile(APP / name, stage / name)
+            shutil.copyfile(samsung_source(name), stage / name)
         run('tizen', 'build-web', '--', stage)
         run('tizen', 'package', '-t', 'wgt', '-s', profile, '-o', out, '--', stage / '.buildResult')
         widgets = list(out.glob('*.wgt'))
@@ -77,7 +85,7 @@ def build(profile):
             if package.testzip() or not {'author-signature.xml','signature1.xml'} <= set(package.namelist()):
                 sys.exit('Missing signature files or damaged package.')
             for name in files:
-                if package.read(name) != (APP / name).read_bytes():
+                if package.read(name) != samsung_source(name).read_bytes():
                     sys.exit(f'Package differs from source in {name}')
         widgets[0].replace(WIDGET)
     print(f'Built {WIDGET}', flush=True)

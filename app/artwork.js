@@ -64,16 +64,16 @@ const editions={
  "tt0108778": {
   "tv": 1668,
   "covers": {
-   "1": "odCW88Cq5hAF0ZFVOkeJmeQv1nV",
-   "2": "kC9VHoMh1KkoAYfsY3QlHpZRxDy",
-   "3": "n9u4pslqb6tpiLc8soldL5IbAyG",
-   "4": "3WdH3FNMXgp3Qlx21T7kwKS8Mtc",
-   "5": "aEwLXWbo6gV1TNIv9veu4rRwsPZ",
-   "6": "7EU6bV6d8j1Xbc1F8QoNkOZrpsi",
-   "7": "yvUZVChjOnqCjB9rjdEqEmpDdnQ",
-   "8": "eh6PPkrzkXsEksRJDcdtx9lZsqX",
-   "9": "1IvIdN4I5jJ0bwC3BkmDCy4pQ9j",
-   "10": "67ETB6XIqYc5vZkyAjN8XINOX5i"
+   "1": "xaMw2qWtslpYgrkE3WlXwLeKPaq",
+   "2": "nKp8bTj2tY2T73oNxqmNNrkrBbg",
+   "3": "1dO2qV625Qkn25QDwpeawz3S9fo",
+   "4": "tfHSWCpST2lXzbD0UNyNKj9b3zX",
+   "5": "qeYSpjz8z1qDsHWUPkTYuTmQajs",
+   "6": "2koX1xLkpTQM4IZebYvKysFW1Nh",
+   "7": "dATWCql5d11npzEuUq6hRvBh6ze",
+   "8": "vVHnfzpVFtBWgSIp6RxEnemUsHN",
+   "9": "aDB0u6JNikSflHfoCGV1irIqlvh",
+   "10": "67vIPQbFfoE4l4dLgga6rCitRpL"
   }
  },
  "tt0903747": {
@@ -386,7 +386,8 @@ async function artSources(view){
  }catch(_){}
 }
 function artworkKey(view,index){
- return 'v3/'+view.id+'/'+(index<0?'background':view.seasons[index].number??'unknown')
+ const version=view.id==='25235'&&index>=0?'v4/':'v3/';
+ return version+view.id+'/'+(index<0?'background':view.seasons[index].number??'unknown')
 }
 function readVisibleArt(session){
  // A slow download for one missing cover should never block its cached neighbors.
@@ -463,7 +464,7 @@ function posterAttribute(id){
  return films[id].kind==='series'?'data-show="'+safe(id)+'" referrerpolicy="no-referrer" ':'data-film="'+safe(id)+'" '
 }
 function fallbackTitle(id){
- const name=films[id]?.name||'Film Night';
+ const name=films[id]?.name||(typeof searchHints!=='undefined'&&searchHints.get(id)?.name)||'Film Night';
  const label=safe(Array.from(name).slice(0,32).join(''));
  const size=Math.max(26,Math.min(68,Math.floor(740/(label.length||1))));
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="#542439"/><stop offset="1" stop-color="#131522"/></linearGradient></defs><rect width="600" height="900" fill="url(#a)"/><path fill="#ff2244" d="M266 311l84 47-84 47z"/><g text-anchor="middle" fill="white" font-family="sans-serif"><text x="300" y="489" font-size="'+size+'">'+label+'</text><text x="300" y="544" fill="#ecb7c3" font-size="24" letter-spacing="5">FILM NIGHT</text></g></svg>';

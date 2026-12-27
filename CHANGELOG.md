@@ -1,5 +1,12 @@
 # Film Night change history
 
+## 2.40.0 — Three-letter search and actor posters
+
+- Index actor titles before a profile opens. [Generate a personal Samsung index](docs/design.md#prefix-lookup) for 2,000 movies and 2,000 series by IMDb vote count. The reference build has 1,680 saved site links and 2,320 titles that require a live lookup.
+- Add *Constantine* (2005) and 45 Shah Rukh Khan credits. Check for shared titles when two profiles have the same name.
+- Repair missing actor artwork and replace all ten *Friends* season covers. Refresh the cached covers on next use.
+- All 49 tests passed. The Samsung QN90F reported 2.40.0 running and visible after installation. Prefix searches and remote navigation were checked in a browser preview. Online playback was not tested.
+
 ## 2.39.1 — The complete Ocean’s collection
 
 - Include the 1960 original alongside the trilogy and *Ocean’s Eight*. Add poster references for all five films and label the original, remake and spin-off.

@@ -55,6 +55,8 @@ function rememberNames(f,names){
  }
  if(aliases.length)f.aliases=aliases
 }
+titleAliases['24653']=['Constanine','کنستانتین'];
+titleAliases['23825']=['Chak De! India'];
 const releaseQueries=new Map();
 for(const [id,names] of Object.entries(titleAliases)){
  if(films[id]?.kind==='film')for(const name of names)releaseQueries.set(norm(name),id)

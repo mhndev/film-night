@@ -167,6 +167,8 @@ function parseCatalog(markup,source='',role=null){
     const ref=img.getAttribute('data-src')||img.getAttribute('data-original')||img.getAttribute('src');
     if(ref){const u=new URL(ref,site);if(u.protocol==='https:'&&!u.username&&!u.password&&!/placeholder|loading|blank\./.test(u.pathname))item.image=u.href}
    }
+   const imdb=row.querySelector('a[href*="imdb.com/title/tt"]')?.getAttribute('href')?.match(/\/title\/(tt\d{6,10})\b/)?.[1];
+   if(imdb)item.imdb=imdb;
    const text=compact(digits(row.textContent));
    const score=text.match(/(?:^|[^\d])([0-9](?:\.\d)?|10)\s*از\s*10/);
    if(score)item.rating=+score[1];
@@ -226,6 +228,126 @@ function satisfies(f){
  const {rating,kind,genre,year}=searchFilters;
  return (!rating||f.rating>=rating)&&(kind==='both'||f.kind===kind)&&(!genre||f.genres?.includes(genres[genre][1]))&&(!year||Number(f.year)===year)
 }
+// Keep unconfirmed titles out of the playable catalog, lists and watch history.
+// Prefix buckets avoid scoring thousands of extra titles for every remote key.
+const searchHints=new Map(),prefixBuckets=new Map(),posterIds=new Map();
+function indexSearchTitles(){
+ function index(f){
+  searchHints.set(f.id,f);
+  for(const name of [f.name,...(f.aliases||[]),...(titleAliases[f.id]||[])]){
+   const {flat,n}=titleParts(name);
+   for(const key of new Set([flat,n])){
+    if(!key)continue;
+    const prefix=key.slice(0,3);
+    if(!prefixBuckets.has(prefix))prefixBuckets.set(prefix,[]);
+    prefixBuckets.get(prefix).push([key,f])
+   }
+  }
+ }
+ for(const [kind,rows] of Object.entries(popularTitles)){
+  for(const [imdb,name,start,rating,genres,original,id,slug] of rows){
+   const known=films[id]||actorCatalog[id];
+   const path=known?.path||(slug?'/post/'+kind+'/'+id+'/'+slug+'/':'');
+   if(id)posterIds.set(id,imdb);
+   index({id:id||imdb,imdb,name,year:String(start),rating,genres,kind,path,
+    aliases:original?[original]:[],remote:true,category:kind==='film'?'Movie':'Series'})
+  }
+ }
+ for(const f of Object.values(actorCatalog))if(!searchHints.has(f.id))index(f)
+}
+function sameRelease(hint,f){
+ if(!f||hint.kind!==f.kind||hint.year!==f.year||!/^\d+$/.test(f.id)||
+    !f.path?.startsWith('/post/'+hint.kind+'/'+f.id+'/'))return false;
+ if(f.imdb&&hint.imdb)return f.imdb===hint.imdb;
+ const names=[hint.name,...(hint.aliases||[])].map(norm);
+ return [f.name,...(f.aliases||[])].some(n=>names.includes(norm(n)))
+}
+function mergePrefixes(term,ranked,family=[]){
+ const dated=words(term).match(/^(.+) ((?:19|20)\d{2})$/);
+ const key=norm(dated?.[1]||term),bucket=prefixBuckets.get(key.slice(0,3));
+ if(!bucket)return ranked;
+ const hits=new Map();
+ for(const [name,hint] of bucket){
+  if(!name.startsWith(key)||hits.has(hint.id)||(dated&&hint.year!==dated[2]))continue;
+  const known=films[hint.id]||actorCatalog[hint.id];
+  const f=known?{...hint,...known,rating:known.rating||hint.rating,genres:known.genres?.length?known.genres:hint.genres}:hint;
+  if(!satisfies(f))continue;
+  hits.set(hint.id,{f,exact:name===key})
+ }
+ if(!hits.size)return ranked;
+ // Replace a lookup card when the live response already includes that release.
+ const linked=new Map();
+ for(const id of ranked){
+  const f=films[id];
+  const flat=norm(f.name);
+  for(const name of [f.name,...(f.aliases||[])]){
+   const identity=[f.kind,f.year,norm(name)].join('/');
+   linked.set(identity,linked.has(identity)&&linked.get(identity)!==f?null:f)
+  }
+  if(!hits.has(id)&&flat.startsWith(key)&&(!dated||f.year===dated[2]))hits.set(id,{f,exact:flat===key})
+ }
+ for(const [id,hit] of hits){
+  if(!id.startsWith('tt'))continue;
+  const f=hit.f;
+  for(const name of [f.name,...f.aliases]){
+   const found=linked.get([f.kind,f.year,norm(name)].join('/'));
+   if(!sameRelease(f,found))continue;
+   hits.delete(id);
+   hits.set(found.id,{...hit,f:found});
+   posterIds.set(found.id,f.imdb);
+   break
+  }
+ }
+ const first=new Set(family);
+ // A dated live edition outranks duplicate hints from the actor directory.
+ if(dated)for(const id of ranked){
+  const f=films[id],parts=titleParts(f.name);
+  if(f.year===dated[2]&&(parts.n===key||parts.flat===key))first.add(id)
+ }
+ const front=ranked.filter(id=>first.has(id));
+ const starts=[...hits.values()].filter(h=>!first.has(h.f.id));
+ starts.sort((a,b)=>b.exact-a.exact||Number(!!b.f.path)-Number(!!a.f.path)||
+  Number(norm(b.f.name).startsWith(key))-Number(norm(a.f.name).startsWith(key))||
+  (b.f.rating||0)-(a.f.rating||0));
+ return front.concat(starts.map(h=>h.f.id),ranked.filter(id=>!first.has(id)&&!hits.has(id)))
+}
+function indexedPoster(id,slot){
+ const f=searchHints.get(id),label=f.kind==='series'?'Series':'Film';
+ const badge=label+' '+f.year;
+ const check=f.path?'':'<small>Check site</small>';
+ const art=moviePoster(actorCatalog[id]||f);
+ return button('findTitle:'+slot+':'+id,'<img alt="" data-film="'+id+'" data-art="'+safe(art)+'">'+
+  '<span class="score">'+badge+'</span><strong dir="auto" class="caption">'+check+safe(f.name)+'</strong>','poster',f.name+' '+badge+(check?' · Check site':''))
+}
+async function openSearchTitle(id,play=false,retry=false){
+ const hint=searchHints.get(id);
+ if(!hint)return;
+ function open(f){
+  if(!films[f.id])adopt([f]);
+  if(!hint.path)rememberNames(films[f.id],[hint.name,...hint.aliases]);
+  if(hint.imdb)posterIds.set(f.id,hint.imdb);
+  if(result[x]===id)result[x]=f.id;
+  if(play)return action('play:'+f.id);
+  details(f.id)
+ }
+ if(hint.path)return open(actorCatalog[id]||hint);
+ box('titleLookup',hint.name+' ('+hint.year+')','Checking the movie site…',button('back','Cancel'));
+ const panel=overlay.firstElementChild;
+ const current=()=>modal==='titleLookup'&&overlay.firstElementChild===panel;
+ let message='No unique listing found for this title, year and format.';
+ try{
+  for(const name of [hint.name,...hint.aliases]){
+   const path='/search/?s='+encodeURIComponent(name.toLowerCase());
+   if(retry)searchCache.delete(path);
+   const data=await fetchCatalog(path,true);
+   if(!current())return;
+   const matches=data.items.filter(f=>sameRelease(hint,f));
+   if(matches.length===1)return open(matches[0]);
+   if(matches.length>1)break
+  }
+ }catch(e){message=e.message.startsWith('Sign in')?'Sign in from your profile to check this title.':'Could not reach the movie site.'}
+ if(current())box('titleLookup',hint.name,message,button('retryTitle:'+id,'Try again')+button('back','Back'))
+}
 let searchCollection;
 function rankedIDs(){
  searchCollection=undefined;
@@ -235,13 +357,17 @@ function rankedIDs(){
  const chart=playlistFor(term);
  if(chart>=0){
   const loaded=playlistRows(chart).ids;
-  if(loaded.length)return loaded.filter(id=>satisfies(films[id])).sort((a,b)=>(films[b].rating||0)-(films[a].rating||0))
+  if(loaded.length){
+   const rows=loaded.filter(id=>satisfies(films[id])).sort((a,b)=>(films[b].rating||0)-(films[a].rating||0));
+   return norm(term).length<=3?mergePrefixes(term,rows,rows):rows
+  }
  }
  const ids=matchTerm===term?matchIDs:[];
  const pool=[...new Set([...ids,...topIDs,...all,...Object.keys(films)])].filter(id=>satisfies(films[id]));
  if(!term)return pool;
  searchCollection=familyQuery(term);
- return rankTitles(term,pool,films,titleAliases,searchCollection?.ids||[],ids)
+ const family=searchCollection?.ids||[];
+ return mergePrefixes(term,rankTitles(term,pool,films,titleAliases,family,ids),family)
 }
 async function fetchCatalog(url,independent=false){
  if(searchCache.has(url))return searchCache.get(url);
@@ -454,13 +580,21 @@ const collectionArt={
  42445:'na5tAslm1kGNcft083AIXMTOsYR.jpg',
  31242:'2o4vBAnORr9UnLMvWHhULGDHfzH.jpg',
 };
-function artFor(id){
- const f=films[id];
+function artFor(id){return moviePoster(films[id])}
+function moviePoster(f,allowFallback=true){
+ const id=f.id;
  if(!f.remote)return 'art/'+id+'.webp';
  const poster=collectionArt[id]||(typeof actorPosters!=='undefined'&&actorPosters[id]);
  if(poster)return 'https://image.tmdb.org/t/p/w500/'+poster;
- return f.image||fallbackTitle(id)
+ if((id==='1315945'||id==='5719439')&&f.image)return f.image.replace('/236-346/','/354-519/');
+ if(id==='1308743')return 'https://cdn.manzoom.ir/media/movie_images/go91-8-33.jpg';
+ const replacement=typeof creditArtwork!=='undefined'&&creditArtwork[id];
+ if(replacement)return imdbPoster(replacement);
+ const imdb=posterIds.get(id)||f.imdb;
+ if(!f.image&&imdb)return imdbPoster(imdb);
+ return f.image||(allowFallback?fallbackTitle(id):'')
 }
+function imdbPoster(imdb){return 'https://images.metahub.space/poster/medium/'+imdb+'/img'}
 function rememberTitles(){
  const extra={};
  for(let id of [...saved,...favorites]){
@@ -478,14 +612,22 @@ document.addEventListener('error',e=>{
  let el=e.target;
  if(el.tagName!=='IMG'||el.dataset.retry||el.classList.contains('sharpArt'))return;
  const id=el.dataset.film||el.dataset.show;
- if((collectionArt[id]||(typeof actorPosters!=='undefined'&&actorPosters[id]))&&el.src.startsWith('https://image.tmdb.org/')&&films[id]?.image?.startsWith(site+'/img/')){
-  el.src=films[id].image;return
+ const film=films[id]||searchHints.get(id);
+ if(el.dataset.film&&film){
+  if(el.src.startsWith('https://images.metahub.space/'))el.dataset.triedImdb=1;
+  if(!el.src.startsWith(site+'/img/')&&film.image?.startsWith(site+'/img/')&&!el.dataset.triedSite){
+   el.dataset.triedSite=1;el.src=film.image;return
+  }
  }
  if(el.hasAttribute('data-portrait')){el.hidden=true;return}
  // Some sizes return HTML even for a valid poster. Retry only known site variants.
  if(el.dataset.film&&el.src.startsWith(site+'/img/')&&/\/[a-f0-9]{32}\.jpg\.webp$/.test(el.src)){
-  const next=el.src.replace('/354-519/','/118-173/').replace('/236-346/','/354-519/');
+  const next=el.src.replace('/354-519/','/118-173/').replace('/236-346/','/354-519/').replace('/762-1142/','/236-346/');
   if(next!==el.src){el.src=next;return}
+ }
+ const imdb=posterIds.get(id)||film?.imdb;
+ if(el.dataset.film&&imdb&&!el.dataset.triedImdb){
+  el.dataset.triedImdb=1;el.dataset.triedSite=1;el.src=imdbPoster(imdb);return
  }
  el.dataset.retry=1;
  if(el.dataset.film){el.src=fallbackTitle(el.dataset.film);return}

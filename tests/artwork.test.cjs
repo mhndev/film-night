@@ -16,7 +16,7 @@ const api=vm.runInContext(fs.readFileSync('app/artwork.js','utf8')+
 const {posterCache:cache,artworkCandidates:choices}=api;
 const poster='https://static.tvmaze.com/uploads/images/original_untouched/200/98.jpg';
 const friends={imdb:'tt0108778',id:'25235',seasons:[{number:1,poster}]};
-assert.equal(api.artworkKey(friends,0),'v3/25235/1');
+assert.equal(api.artworkKey(friends,0),'v4/25235/1');
 assert.notEqual(api.artworkKey(friends,-1),api.artworkKey(friends,0));
 const covers=new Set();
 for(let number=1;number<=10;number++){

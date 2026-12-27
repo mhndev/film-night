@@ -46,6 +46,8 @@ function titleScore(raw,name,literalOnly=false){
  const {key,k,wanted}=queryParts;
  if(t===raw||flat===key)return 1200;
  if(k&&k===n)return 1160;
+ // An initial article can itself be the three letters typed on the remote.
+ if(key.length>=3&&flat.startsWith(key))return 1000-Math.min(90,flat.length-key.length);
  if(!k)return 0;
  if(n.startsWith(k))return 1000-Math.min(90,n.length-k.length);
 

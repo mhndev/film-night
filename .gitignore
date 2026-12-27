@@ -43,3 +43,8 @@ node_modules/
 xcuserdata/
 DerivedData/
 __pycache__/
+
+# Personal, non-commercial search data for local Samsung builds
+/search-index.local.js
+/search-links.local.json
+/title.*.tsv.gz

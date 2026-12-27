@@ -181,18 +181,33 @@ async function actorCredits(){
  }
  refresh();
  try{
+  let firstPage;
   if(!p.path){
    const rows=await findPeople(p.name);
    if(!current())return;
    const names=[p.name,...p.aliases].map(personKey);
    const exact=rows.filter(([name])=>names.includes(personKey(name)));
-   if(exact.length!==1){p.note=p.ids.length?'Saved credits':'No unique profile found';return}
-   p.path=p.next=exact[0][1]
+   let path=exact.length===1?exact[0][1]:'';
+   // Namesakes can have identical display names. Require two saved movie IDs
+   // on just one profile before using that profile for additional acting credits.
+   if(exact.length===2&&p.ids.length>=2){
+    const candidates=[];
+    for(const [,url] of exact){
+     const html=await memberPage(url,true);if(!current())return;
+     if(needsLogin(html))throw Error('Sign in');
+     const overlap=parseCatalog(html,url).items.filter(f=>f.kind==='film'&&p.ids.includes(f.id));
+     if(overlap.length>=2)candidates.push({url,html})
+    }
+    if(candidates.length===1){path=candidates[0].url;firstPage=candidates[0].html}
+   }
+   if(!path){p.note=p.ids.length?'Saved credits':'No unique profile found';return}
+   p.path=p.next=path
   }
   const ids=new Set(p.ids);
   for(let n=0;n<3&&p.next;n++){
    const url=p.next;
-   const html=await memberPage(url,true);if(!current())return;
+   const html=firstPage||await memberPage(url,true);firstPage=null;
+   if(!current())return;
    if(needsLogin(html))throw Error('Sign in');
    const data=parseCatalog(html,url,2);
    if(data.next&&data.next!==p.path+(p.pages+2)+'/')throw Error('Unexpected page');

@@ -15,6 +15,7 @@ const safe=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 let timer;
 function notify(msg){clearTimeout(timer);$('#toast').textContent=msg;$('#toast').hidden=false;timer=setTimeout(()=>$('#toast').hidden=true,2800)}
 const pages=['Search','Home','Shows','Movies','My List','Lists','Actors'],all=[...new Set(Object.values(shelves).flat())];
+if(typeof popularTitles!=='undefined')indexSearchTitles();
 reloadTitles();attachChart();restoreFeeds();restoreOrder();
 let saved=read('saved',[]).filter(id=>films[id]),progress={},last=[];
 restoreWatching();
@@ -29,6 +30,7 @@ function meta(f,hideCategory=false){return '<div class="meta">'+[f.year,f.rating
 function title(f){let n=f.name;return '<h1 dir="auto" class="'+(f.id==='5738478'?'epic':n.length>32?'long':n.length>19?'medium':'')+'">'+safe(n)+'</h1>'}
 function listButton(id){let yes=saved.includes(id);return button('save:'+id,ico(yes?'check':'plus')+(yes?'In My List':'My List'))}
 function poster(id,slot){
+ if(page===0&&!films[id]&&searchHints.has(id))return indexedPoster(id,slot);
  const f=films[id],p=progress[id],pct=p&&p.duration?Math.min(100,p.at/p.duration*100):0;
  const rowName=page===1?rows[String(slot).split('-')[0]]?.name:filters[filter];
  if((page===2||page===3)&&rowName==='Collections'){
@@ -318,6 +320,8 @@ function action(a){
   if(cmd==='lookupCard'){zone='grid';x=+v}
   return openLookupCollection(lookupCollections.find(g=>g.key===(id||v)),false,cmd==='retryCollection')
  }
+ if(cmd==='findTitle'){zone='grid';x=+v;return openSearchTitle(id)}
+ if(cmd==='retryTitle')return openSearchTitle(v,false,true);
  if(cmd==='card'){
   if(page===1){const [r,c]=v.split('-');zone='rail';x=+c;y=+r}else{zone='grid';x=+v}
   if(onContinueRow())return action('resume:'+id);
@@ -489,6 +493,7 @@ document.addEventListener('keydown',e=>{
  if(k===13||k===32){e.preventDefault();if(!e.repeat)action(document.activeElement.dataset.act);return}
  if((k===415||k===10252)&&!e.repeat){
   e.preventDefault();let b=document.activeElement.dataset.act||'';
+  if(!modal&&b.startsWith('findTitle:'))return openSearchTitle(b.split(':')[2],true);
   if(!modal&&b.startsWith('lookupCard:'))return openLookupCollection(lookupCollections.find(g=>g.key===b.split(':')[2]),true);
   if(modal==='similar'&&b.startsWith('recommend:'))chooseSimilar(b.split(':')[1],true);else if(modal==='episodes'||modal==='seasons')action(b);else if(modal==='detail')action('play:'+(b.startsWith('chapter:')?b.split(':')[1]:detailId));else if(!modal&&b.startsWith('card:'))action(onContinueRow()?b:'play:'+b.split(':')[2]);else if(!modal&&zone==='hero')action('play:'+pick().id)
  }

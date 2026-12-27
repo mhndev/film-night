@@ -108,6 +108,23 @@ The title service receives public show identifiers or a catalog title, season id
 
 [TVmaze](https://www.tvmaze.com/) provides fallback metadata under [CC BY-SA](https://www.tvmaze.com/api#licensing). Display labels may omit a repeated season prefix.
 
+## Prefix lookup
+
+Public builds search the bundled catalog, actor directory, starter examples and site results. For a personal Samsung build, download title.basics.tsv.gz and title.ratings.tsv.gz from the [IMDb non-commercial datasets](https://data.imdb.com/non-commercial-datasets/) and run the following from the repository root.
+
+```sh
+python3 scripts/search-index.py /path/to/title.basics.tsv.gz /path/to/title.ratings.tsv.gz
+npm test
+python3 scripts/tv.py build --profile FilmNightTV
+python3 scripts/check-builds.py samsung
+```
+
+The Samsung packager automatically substitutes the ignored `search-index.local.js` for the starter file. The optional ignored `search-links.local.json` maps reviewed IMDb IDs to arrays of site ID and optional slug. Without it the generator checks the bundled catalog. Keep both files out of Git. Hosted and shared web builds always use the starter file.
+
+The 2.40.0 reference build indexed the 2,000 most voted movies and 2,000 most voted series including miniseries in the 26 December 2026 [IMDb non-commercial datasets](https://data.imdb.com/non-commercial-datasets/). This snapshot is for personal use. Keep the data and the signed widget private. Join title.basics and title.ratings by tconst, exclude adult and undated entries and order each group by descending numVotes. Match only unique site listings by type, normalized name or original title, and year. Keep unconfirmed rows without a site ID or slug.
+
+Search also indexes actor credits at startup. The prefix index includes forms with and without leading articles. Search merges these matches with regular ranking and live responses. A **Check site** card has an IMDb ID only. Selection queries the provider by full title and, when available, original name. Confirm the type, year, site path and either matching IMDb identifier or exact name before opening details. Lists and playback only use numeric provider IDs. Network failures, duplicates and unavailable titles keep a Back or retry action.
+
 ## Browse by actor
 
 [Actors](actors.md) uses a separate search state so typing a name leaves title filters alone. The shared web UI mounts at most two rows of portraits, twelve while browsing and eight beside the keyboard. It filters names immediately, waits 420 ms after three characters before looking for site profiles and appends additional matches below local results. A sequence check ignores old responses.

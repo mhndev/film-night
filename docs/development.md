@@ -41,6 +41,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [app/launch.js](../app/launch.js) | Views, focus zones, key handling, dialogs and navigation state |
 | [app/screen.css](../app/screen.css) | TV layout, focus, poster grids, player and captions |
 | [app/library.js](../app/library.js) and [art](../app/art) | Seed metadata, shelves, posters and wide backgrounds. IDs link catalog items to files. |
+| [app/search-index.js](../app/search-index.js) | Public starter titles. See [prefix lookup](design.md#prefix-lookup) for personal Samsung builds. |
 | [app/catalog.js](../app/catalog.js) | Site parsing, filters, charts, result merging, typo tolerance and score ordering |
 | [app/discovery.js](../app/discovery.js) | Alternate names by site ID, site recommendations, local genre scoring and grid navigation. Verify the title, release year, site ID and poster before adding a release. |
 | [app/franchises.js](../app/franchises.js) | Reviewed film metadata for the expanded index. Check each provider ID, slug, year, release order, title and aliases. Update the [browse list](collections.md) and run the collection and playlist tests before shipping. |

@@ -187,6 +187,8 @@ In **Search → Director**, press **Left** and enter **MI**. Press **Play/Pause*
 
 ## Everyday behavior
 
+- **Three-letter search** includes actor movies before you open a portrait. Try **constan** for *Constantine* (2005). [Build the optional 4,000-title Samsung index locally](docs/design.md#prefix-lookup). A **Check site** result still needs a unique match.
+
 - **Search** combines bundled titles, cached results and website matches. English and Persian partial words and many typos work. A recognized collection comes first, then titles matching the typed text, then spelling suggestions. Each group sorts by IMDb score. Filters cover score, type, genre, year, director and producer. Each people menu includes 100 featured names. Press Left to type another name. Combine both roles to see shared credits. See [credit search](docs/design.md#director-and-producer-search).
 - **Lists** includes the site's IMDb Top 250, shows, genres, franchises and other collections. **My List** is personal. It has Watchlist, Favorites and Refresh.
 - **Actors** comes after **My List → Lists**. Choose a portrait or press Up from the first row and select **Search actors**. Try *Tom*, *DiCap*, *SRK* or *شهاب*. Open an actor to browse their films by IMDb rating. See [the full directory and how it works](docs/actors.md).

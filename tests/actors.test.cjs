@@ -51,6 +51,12 @@ const movie=(id,credit,kind='film')=>'<div class="postMeta"><h3><a href="/post/'
  a.changePage(6);dispatch('T',84);dispatch('O',79);dispatch('M',77);dispatch('Backspace',8);
  assert.equal(a.state.text,'TO');a.back();
  w.tizen={};
+ const twins=profile('Shah Rukh Khan',31)+profile('Shahrukh Khan',32);
+ const saved=movie(44789,'Actor')+movie(13262,'Actor');
+ a.mock(async path=>path.startsWith('/search/')?twins:path.includes('/31/')?movie(70020,'Actor'):saved+movie(70021,'Actor'));
+ await a.openActor(2);assert(a.ids.includes('70021')&&!a.ids.includes('70020'));a.back();
+ a.mock(async path=>path.startsWith('/search/')?twins:saved+movie(70022,'Actor'));
+ await a.openActor(2);assert(!a.ids.includes('70022'));assert.equal(a.state.profile.note,'Saved credits');a.back();
  const leo=profile('Leonardo DiCaprio',10);
  a.mock(async path=>path.startsWith('/search/')?leo:
   movie(70001,'as Jack')+movie(70002,'تهیه‌کننده')+movie(70003,'بازیگر')+movie(70004,'Actor','series')+movie(70005,'as Self')+movie(70006,'Director')+movie(70007,'Voice actor')+movie(70001,'as Jack'));

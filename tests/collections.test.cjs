@@ -173,6 +173,7 @@ const rocky=['16067','27997','27996','27999','27995','27998'];
  const cover=d.querySelector('.cover');
  cover.dispatchEvent(new w.Event('error'));assert.match(cover.src,/354-519/);
  cover.dispatchEvent(new w.Event('error'));assert.match(cover.src,/118-173/);
+ cover.dispatchEvent(new w.Event('error'));assert.match(cover.src,/metahub.*tt1211837/);
  cover.dispatchEvent(new w.Event('error'));assert.match(cover.src,/^data:image/);
  delete w.tizen;a.back();
  console.log('Verified franchise results, literal vs fuzzy ranking, year and score filtering, collection navigation and ambiguous titles');

@@ -2,7 +2,7 @@ const fs=require('fs'),{JSDOM}=require('jsdom'),assert=require('node:assert/stri
 const read=f=>fs.readFileSync('app/'+f,'utf8');
 const env=new JSDOM(read('index.html'),{url:'https://example.test',runScripts:'outside-only'});
 let w=env.window,d=w.document;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.cancelAnimationFrame=()=>{};w.requestAnimationFrame=()=>1;w.HTMLElement.prototype.scrollIntoView=()=>{};
-const js=['library.js','vault.js','platform.js','adapter.js','core.js','playback.js','options.js','catalog.js','sync.js','titles.js','artwork.js','series.js','feeds.js','people.js','stars.js','actors.js','franchises.js','collection-index.js','collections.js','discovery.js','viewers.js','watching.js','launch.js'].map(read).join('\n');
+const js=['library.js','vault.js','platform.js','adapter.js','core.js','playback.js','options.js','catalog.js','sync.js','titles.js','artwork.js','series.js','feeds.js','people.js','stars.js','actors.js','franchises.js','collection-index.js','collections.js','discovery.js','search-index.js','viewers.js','watching.js','launch.js'].map(read).join('\n');
 w.eval(js+`
 popup('player','<div id="viewMenu"></div><div id="caption"><span></span></div><div id="hud"><span id="elapsed"></span><span id="duration"></span><span id="toggle"></span><div id="buffer"></div><div id="sound"></div></div>');
 movie={currentTime:42,duration:3200,paused:false,pause(){this.paused=true},play(){this.paused=false;return Promise.resolve()}};
