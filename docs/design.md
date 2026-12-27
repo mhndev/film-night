@@ -43,13 +43,15 @@ If the website changes domains, review ownership and authorization before any mi
 
 ## Live catalog rows
 
-[The feed loader](../app/feeds.js) restores each saved collection on startup. If no copy exists, eight bundled posters appear per row while the TV fetches the catalog. Home, Shows, Movies and Search share the results. Each All filter combines live and bundled titles of the same type by site ID. Sorting uses copies so the website order and page cursor stay intact. The app preserves the focused ID when possible.
+[The feed loader](../app/feeds.js) restores each saved collection on startup. If no copy exists, bundled posters appear while the TV fetches the catalog. Home, Shows, Movies and Search share the results. Each All filter combines live and bundled titles of the same type by site ID. Sorting uses copies so the website order and page cursor stay intact. The app preserves the focused ID when possible.
 
 | Row | Data source | Refresh policy |
 | --- | --- | --- |
 | Popular series | [Most Popular TV Shows](https://lisa.andrei-tarkovsky.net/archive/playlist/show/most-popular-tv-shows/) | Six hours. Load up to 20 pages automatically, then continue on demand. |
 | New series | [New TV Show](https://lisa.andrei-tarkovsky.net/archive/category/new-tv-show/) | Six hours. Load five pages first, then two at a time near the end. |
 | Iranian series | [Persian-language series by votes](https://lisa.andrei-tarkovsky.net/archive/advancedSearch/?genre=all&genre2=all&country=all&language=1&type=series&imdb=all&subtitle=both&dubbed=both&quality=all&order=votes&from=1894&to=2026) plus [Iran by country](https://lisa.andrei-tarkovsky.net/archive/series/country/iran/) | Seven days. Read both archives automatically, with a safety limit of 64 pages per source. |
+| Movie classics | [Top 100 Classic Movies](https://lisa.andrei-tarkovsky.net/archive/playlist/show/top-100-classic-movies/) | Daily. Combine the complete chart with eight bundled picks. |
+| Animation | [Top 100 Animation Movies](https://lisa.andrei-tarkovsky.net/archive/playlist/show/top-100-animation-movies/) and the animation film archive sorted by votes | Daily. Combine the chart and eleven bundled picks with the first 20 archive pages. Load five more pages within 16 titles of the end. |
 | Iranian movies | [Movies from Iran by votes](https://lisa.andrei-tarkovsky.net/archive/advancedSearch/?genre=all&genre2=all&country=1&language=all&type=film&imdb=all&subtitle=both&dubbed=both&quality=all&order=votes&from=1894&to=2026) | Seven days. Follow the film archive automatically, up to 512 pages. |
 
 Popular and New default to the highest IMDb score and share the general Shows sort preference. The previous five-page initial load left *Friends* outside the first 40 titles. It was number 82 in the site's playlist and number 13 after sorting all 100 on the reference TV. The website controls membership and these positions can change.
@@ -60,9 +62,13 @@ On the reference TV the two sources yielded 183 unique IDs across 46 pages. *Sha
 
 Iranian movies uses the country field because the Persian-language filter also returned *Bad Boys* and *The Godfather Part III*. The site can include co-productions. Its Iran film query reported 297 pages during testing. The first 120 pages on the QN90F yielded 960 distinct movies, led by *A Separation*, *Children of Heaven* and *The Salesman*. Counts and placement can change. Both Iranian collections default to vote count and store independent sort choices.
 
-The TV reads movie pages sequentially, waiting at least 350 ms between requests. The first load saves catalog entries and the page number after pages 1, 5, every 20 pages and on completion. Restarting within a week resumes after the last saved page. A weekly refresh keeps the previous complete selection visible until it finishes. Playback pauses fetching. Movies draws at most 84 posters at once, Search draws 48, and the Home movie row draws 35. The app keeps the full list of IDs and moves the visible range as the viewer scrolls.
+Movie classics and Animation each default to IMDb rating and have separate sort settings. During a website check, both charts spanned 13 pages. Combining the displayed film IDs with bundled picks gave 106 classics and 110 animated films. Including the first 20 animation archive pages raised the second count to 205. Counts vary with the site. The vote ranking controls which archive pages arrive first. The selected sort applies to all titles loaded so far.
 
-Checks run on startup, return to the app, opening Home, Shows or Movies and every 15 minutes while browsing. The loader uses the TV session, follows only the expected next page and drops wrong types and duplicate IDs. It retains up to 20 completed pages each for Popular and New and both Iranian collections. An interrupted refresh can resume in the same session. A failed refresh keeps the last saved selection and allows another attempt after 30 seconds. Catalog data is separate from artwork, watch progress and website favorites.
+The initial load saves each complete chart, then saves animation after each five archive pages or at the end. The TV stores up to 80 pages per collection including the chart. Browsing can continue in memory beyond that point. A daily refresh keeps the previous selection until the new chart and initial archive pages arrive. Duplicate IDs count once even when an entire archive page overlaps the chart.
+
+The TV reads Iranian movie pages sequentially, waiting at least 350 ms between requests. The first load saves catalog entries and the page number after pages 1, 5, every 20 pages and on completion. Restarting within a week resumes after the last saved page. A weekly refresh keeps the previous complete selection visible until it finishes. Playback pauses fetching. Movies draws at most 84 posters at once, Search draws 48, and each live Home movie row draws up to 35. The app keeps the full list of IDs and moves the visible range as the viewer scrolls.
+
+Checks run on startup, return to the app, opening Home, Shows or Movies and every 15 minutes while browsing. The loader uses the TV session, follows only the expected next page and drops wrong types and duplicate IDs. It retains up to 20 completed pages each for Popular and New and saves both Iranian collections separately. An interrupted refresh can resume in the same session. A failed refresh keeps the last saved selection and allows another attempt after 30 seconds. Catalog data is separate from artwork, watch progress and website favorites.
 
 ## Language practice
 

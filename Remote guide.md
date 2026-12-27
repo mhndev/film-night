@@ -10,6 +10,14 @@ Open **Film Night** from Apps. It runs on the TV. The Mac is only needed to inst
 
 The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session expires, the app tries your encrypted login on this TV. It asks for new details if that sign-in fails. After a successful replacement login, it saves the new details. Anyone using this TV can watch with your account. To remove the saved login, choose the blue face in the top menu and select **Sign out**.
 
+## Browse classics and animation
+
+1. Open **Movies** and move to **Movie classics** or **Animation**. Press **Down** to browse the posters.
+2. Both collections start with the highest IMDb ratings. Press **OK** on the active filter to sort by popularity, rating, year or title. On Home, press **Left** on the first poster. Film Night remembers each choice separately.
+3. A **+** beside the count means more titles can load. Keep scrolling in Animation to see more from the archive. Open a movie with **OK** and use **Back** to return to its poster.
+
+The original picks appear immediately on first use. The TV saves the lists and checks for changes daily. It pauses loading while a movie plays.
+
 ## Find an Iranian movie
 
 1. Open **Movies** and move right to **Iranian movies**. You can also scroll down one row from **Iranian series** on Home.

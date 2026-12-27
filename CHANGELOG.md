@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.21.0 — Movie classics and Animation
+
+- Keep the original eight classics and eleven animated films. Merge the site's daily charts by film ID and continue into the animation archive as the viewer scrolls.
+- Remember each collection's order separately. Start with the highest IMDb ratings. Keep the selected movie in focus when another page changes its position.
+- All 22 test files passed. Desktop keyboard checks covered Home, Movies, sorting, details and returning to the same poster after the list grew. The website check covered both charts and 25 pages of animated movies.
+
 ## 2.20.0 — Widescreen seek preview
 
 - Keep the picture inside a compact moving card by decoding a nearby video keyframe. Hide the catalog during playback. Center the hardware fallback and retain the target time if a picture is unavailable.
