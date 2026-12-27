@@ -179,7 +179,7 @@ function closePanel(){
  stopSeasonArt();seriesView=null;
  cancelPlayback();modal='';overlay.hidden=true;overlay.innerHTML='';render();
  if(liveFeeds[iranianMovies].pending)loadFeed(iranianMovies);
- for(const name of [classics,animation])loadFeed(name);
+ for(const name of Object.keys(collectionOrders))loadFeed(name);
 }
 function details(id,i=0){
  detailId=id;const f=films[id],p=progress[id];

@@ -10,6 +10,12 @@ Open **Film Night** from Apps. It runs on the TV. The Mac is only needed to inst
 
 The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session expires, the app tries your encrypted login on this TV. It asks for new details if that sign-in fails. After a successful replacement login, it saves the new details. Anyone using this TV can watch with your account. To remove the saved login, choose the blue face in the top menu and select **Sign out**.
 
+## Find new releases and dramas
+
+Select **New releases** or **Drama** on Home or in **Movies**. New releases starts with the newest year and refreshes every six hours. Drama starts with the highest IMDb scores and refreshes daily. Scroll toward the end to load more when the count has a **+**.
+
+To change the order, press **OK** on the active Movies filter or **Left** on the first Home poster. The TV remembers each collection separately.
+
 ## Browse classics and animation
 
 1. Open **Movies** and move to **Movie classics** or **Animation**. Press **Down** to browse the posters.

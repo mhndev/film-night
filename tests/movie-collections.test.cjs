@@ -10,15 +10,20 @@ window.api={liveFeeds,films,shelves,allShows,allMovies,loadFeed,restoreFeeds,res
 `);
 const a=w.api,classic='Movie classics',animation='Animation',act=()=>d.activeElement.dataset.act;
 const c=a.liveFeeds[classic],f=a.liveFeeds[animation];
+const drama=a.liveFeeds.Drama,releases=a.liveFeeds['New releases'];
 const card=(id,score,kind='film')=>'<div class="postMeta"><h3><a href="/post/'+kind+'/'+id+'/test/">Film '+id+' (2015)</a></h3>'+score+' از ۱۰ با ۳۰۰ رای</div>';
 const page=(start,size,next)=>Array.from({length:size},(_,i)=>card(start+i,9-i)).join('')+card(start,9)+card(999997,8,'series')+
  (next?'<a rel="next" href="'+next+'">Next</a>':'');
 const catalog=new Map();
-for(const [feed,id] of [[c,7000000],[f,7100000]]){
+for(const [feed,id] of [[c,7000000],[f,7100000],[drama,7300000]]){
  const path=n=>feed.base+(n>1?n+'/':'');
  for(let n=1;n<=13;n++)catalog.set(path(n),page(id+(n-1)*8,n===13?4:8,n<13?path(n+1):''))
 }
 for(let n=1;n<=25;n++)catalog.set(f.archive(n),page(n===1?7100000:7200000+n*8,8,n<25?f.archive(n+1):''));
+for(let n=1;n<=25;n++){
+ catalog.set(drama.archive(n),page(n===1?7300000:7500000+n*8,8,n<25?drama.archive(n+1):''));
+ catalog.set(releases.archive(n),page(7600000+n*8,8,n<25?releases.archive(n+1):'').replaceAll('(2015)','('+(2000+n)+')'))
+}
 (async()=>{
  assert(!a.rows.some(row=>row.name==='Dubbed in Persian'));
  a.changePage(3);
@@ -28,9 +33,36 @@ for(let n=1;n<=25;n++)catalog.set(f.archive(n),page(n===1?7100000:7200000+n*8,8,
  assert.equal(c.base,'/archive/playlist/show/top-100-classic-movies/');
  assert.equal(f.base,'/archive/playlist/show/top-100-animation-movies/');
  assert.match(f.archive(2),/advancedSearch\/2\/\?genre=3&.*country=all.*type=film.*order=votes/);
+ assert.equal(drama.base,'/archive/playlist/show/top-100-drama-movies/');
+ assert(drama.archive(1).startsWith('/archive/advancedSearch/?genre=8&'));assert(drama.archive(1).includes('type=film'));
+ assert.equal(releases.archive(1),'/archive/category/new-films/');assert.equal(releases.archive(2),'/archive/category/new-films/2/');
  const calls=[];
  w.tizen={};w.setTimeout=fn=>{queueMicrotask(fn);return 1};
  a.mock(async(url,silent)=>{assert(silent);calls.push(url);return catalog.get(url)});
+ await a.loadFeed('New releases');await a.loadFeed('Drama');
+ assert.equal(a.shelves['New releases'].length,160);assert.equal(a.shelves.Drama.length,258);
+ for(const name of ['New releases','Drama']){
+  assert(a.liveFeeds[name].more);assert.equal(a.liveFeeds[name].archivePages,20);
+  a.shelves[name]=[];a.restoreFeeds();calls.length=0;
+  await a.loadFeed(name,true);
+  assert.deepEqual(calls,[21,22,23,24,25].map(a.liveFeeds[name].archive));
+  assert(!a.liveFeeds[name].more&&!a.liveFeeds[name].error)
+ }
+ assert.equal(a.shelves['New releases'].length,200);assert.equal(a.shelves.Drama.length,298);
+ assert(a.search('7600200').includes('7600200'));assert(a.search('7500200').includes('7500200'));
+ delete w.tizen;a.changePage(3);a.action('filter:1');
+ assert.equal(a.films[a.view[0]].year,'2025');assert.equal(a.films[a.view.at(-1)].year,'2001');
+ a.action(act());assert.equal(act(),'sortBy:2');a.action('sortBy:3');a.restoreOrder();
+ assert.equal(a.orderLabel('New releases'),'Oldest');assert.equal(a.orderLabel('Drama'),'IMDb rating');
+ a.action('filter:5');a.action(act());assert.equal(act(),'sortBy:1');a.action('sortBy:4');a.restoreOrder();
+ assert.equal(a.orderLabel('Drama'),'A–Z');assert.equal(a.orderLabel(animation),'IMDb rating');
+ a.changePage(1);w.tizen={};
+ const before=a.shelves['New releases'].join();
+ releases.at=Date.now()-7*3600000;
+ const second=catalog.get(releases.archive(2));catalog.delete(releases.archive(2));
+ await a.loadFeed('New releases');assert(releases.error);assert.equal(a.shelves['New releases'].join(),before);
+ catalog.set(releases.archive(2),second);releases.retry=0;await a.loadFeed('New releases');
+ assert.equal(releases.archivePages,20);assert(!releases.error);
  await a.loadFeed(classic);await a.loadFeed(animation);
  assert(!c.more&&!c.error);assert.equal(c.pages,13);assert.equal(a.shelves[classic].length,108);
  assert(f.more&&!f.error);assert.equal(f.archivePages,20);assert.equal(a.shelves[animation].length,263);

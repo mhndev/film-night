@@ -1,5 +1,10 @@
 # Film Night change history
 
+## 2.22.0 — Live Drama and New releases
+
+- Bring the site’s drama chart, drama archive and new films into Home, Movies and Search. Save separate sort preferences, with IMDb rating for Drama and newest year for New releases by default.
+- All 22 automated test files passed. On the QN90F the diagnostic build checked sort menus, opening details, returning to the same poster and Home navigation. After an extra five pages per collection it saved 260 dramas and 200 new releases. These checks cover browsing and catalog storage.
+
 ## 2.21.1 — Simpler movie browsing
 
 - Remove the Dubbed in Persian category from Home and Movies. All eight films remain available in other collections. Audio choices are unchanged.

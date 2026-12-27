@@ -23,12 +23,20 @@ const seriesFeeds={
  [iranian]:{sources:[n=>archiveQuery({kind:'series',language:1}).replace('/?',n===1?'/?':'/'+n+'/?'),
   n=>'/archive/series/country/iran/'+(n===1?'':n+'/')],lifetime:7*24*60*60*1000}
 };
-const classics='Movie classics',animation='Animation';
+const classics='Movie classics',animation='Animation',drama='Drama',releases='New releases';
 const movieChart=label=>chartPath(charts.findIndex(([title])=>title===label));
+function genreCollection(name){
+ const genre=genres.findIndex(([title])=>title===name);
+ return {kind:'film',base:movieChart(name),starters:shelves[name].slice(),lifetime:86400000,
+  archive:n=>archiveQuery({genre}).replace('/?',n===1?'/?':'/'+n+'/?')}
+}
+const releasePath=movieChart(releases);
 const movieFeeds={
+ // Only use the bundled releases until the first live page arrives.
+ [releases]:{kind:'film',archive:n=>releasePath+(n===1?'':n+'/')},
  [classics]:{kind:'film',base:movieChart('Classic films'),starters:shelves[classics].slice(),lifetime:86400000},
- [animation]:{kind:'film',base:movieChart('Animation'),starters:shelves[animation].slice(),lifetime:86400000,
-  archive:n=>archiveQuery({genre:genres.findIndex(([name])=>name===animation)}).replace('/?',n===1?'/?':'/'+n+'/?')},
+ [animation]:genreCollection(animation),
+ [drama]:genreCollection(drama),
  // Country 1 is Iran. The language filter includes foreign films too.
  [iranianMovies]:{kind:'film',sources:[n=>archiveQuery({country:1}).replace('/?',n===1?'/?':'/'+n+'/?')],
   lifetime:7*24*60*60*1000}
@@ -37,7 +45,7 @@ const liveFeeds={...seriesFeeds,...movieFeeds};
 const liveNames=Object.keys(liveFeeds);
 const movieNames=Object.keys(movieFeeds);
 const isMovieFeed=name=>movieFeeds[name]?.kind==='film';
-const animationPrefill=20,moviePageCache=80;
+const moviePrefill=20,moviePageCache=80;
 const feedLifetime=6*60*60*1000;
 const feedNames=Object.keys(seriesFeeds);
 function feedPath(feed,n){return feed.base+(n>1?n+'/':'')}
@@ -49,9 +57,9 @@ function restoreFeeds(){
  for(const name of liveNames){
   const feed=liveFeeds[name],kind=feed.kind||'series',cached=read(feedKey(name),null);
   feed.at=0;feed.pages=0;feed.archivePages=0;feed.more=true;feed.retry=0;feed.error=false;
-  if(!cached||!Array.isArray(cached.entries)||!cached.entries.length||!Number.isInteger(cached.pages)||cached.pages<1||cached.pages>(name===iranianMovies?512:feed.sources?128:feed.starters?moviePageCache:20))continue;
+  if(!cached||!Array.isArray(cached.entries)||!cached.entries.length||!Number.isInteger(cached.pages)||cached.pages<1||cached.pages>(name===iranianMovies?512:feed.sources?128:isMovieFeed(name)?moviePageCache:20))continue;
   if(feed.archive){
-   if(!Number.isInteger(cached.archivePages)||cached.archivePages<0||cached.archivePages>=cached.pages)continue;
+   if(!Number.isInteger(cached.archivePages)||cached.archivePages<0||(feed.base?cached.archivePages>=cached.pages:cached.archivePages!==cached.pages))continue;
    feed.archivePages=cached.archivePages
   }
   const rows=cached.entries.filter(f=>f?.kind===kind&&/^\d+$/.test(f.id)&&f.path?.startsWith('/post/'+kind+'/'+f.id+'/'));
@@ -170,8 +178,8 @@ async function loadIranian(name,feed){
  feed.more=false;feed.retry=0;show(true);
  feed.pending=null
 }
-// A chart is a finite list. Publish it before fetching the much larger
-// animation archive. Its first pages can overlap the chart completely.
+// A collection can start with a finite chart, a paged archive, or both.
+// The first archive pages can overlap the chart completely.
 async function loadMovieCollection(name,feed,fresh){
  const replacing=!!feed.at&&!fresh;
  const ids=new Set(fresh?shelves[name]:[]);
@@ -195,7 +203,7 @@ async function loadMovieCollection(name,feed,fresh){
   publishFeed(name)
  };
  const delay=()=>new Promise(resolve=>setTimeout(resolve,300));
- if(!fresh){
+ if(!fresh&&feed.base){
   for(;;){
    if(document.hidden||movie)return;
    const {filmsOnly,next}=await readPage(feedPath(feed,pages+1),feedPath(feed,pages+2));
@@ -209,7 +217,7 @@ async function loadMovieCollection(name,feed,fresh){
   if(!feed.archive||!replacing)publish(!!feed.archive)
  }
  if(!feed.archive)return;
- const end=archivePages<animationPrefill?animationPrefill:archivePages+5;
+ const end=archivePages<moviePrefill?moviePrefill:archivePages+5;
  const seen=new Set();
  while(archivePages<end){
   await delay();
@@ -218,7 +226,7 @@ async function loadMovieCollection(name,feed,fresh){
   if(!filmsOnly.some(f=>!seen.has(f.id)))throw Error('Repeated archive page');
   for(const id of adopt(filmsOnly)){ids.add(id);seen.add(id)}
   pages++;archivePages++;
-  if(!next||archivePages===end||!replacing&&archivePages%5===0)publish(!!next);
+  if(!next||archivePages===end||!replacing&&(archivePages%5===0||!feed.base&&archivePages===1))publish(!!next);
   if(!next)return
  }
 }
@@ -226,15 +234,15 @@ async function loadFeed(name,more=false){
  const feed=liveFeeds[name];
  if(!feed||feed.busy||!window.tizen||document.hidden||movie||Date.now()<feed.retry)return;
  const fresh=feed.at&&Date.now()>=feed.at&&Date.now()-feed.at<(feed.lifetime||feedLifetime);
- const prefilling=feed.auto>feed.pages||(feed.sources&&feed.more)||(feed.archive&&feed.archivePages<animationPrefill);
+ const prefilling=feed.auto>feed.pages||(feed.sources&&feed.more)||(feed.archive&&feed.archivePages<moviePrefill);
  if(fresh&&(!feed.more||!more&&!prefilling))return;
  feed.busy=true;feed.error=false;feedLabels();
  let pages=fresh?feed.pages:0;
  const ids=new Set(fresh?shelves[name]:[]);
  let hasNext=true;
  try{
-  if(feed.starters)return await loadMovieCollection(name,feed,fresh);
   if(feed.sources)return await loadIranian(name,feed);
+  if(isMovieFeed(name))return await loadMovieCollection(name,feed,fresh);
   // Stop following pagination if a page repeats or links out of its archive.
   const batch=feed.auto>pages?feed.auto-pages:fresh?2:5;
   for(let n=0;n<batch&&hasNext;n++){
@@ -291,7 +299,8 @@ const showOrders=[
 ];
 const rowOrders=[['votes','Popularity','Popularity · most votes'],...showOrders.slice(0,4)];
 let showOrder=0,iranianOrder=0,movieOrder=0;
-const collectionOrders={[classics]:1,[animation]:1};
+const defaultMovieOrders={[classics]:1,[animation]:1,[drama]:1,[releases]:2};
+const collectionOrders={...defaultMovieOrders};
 function activeRow(){return page===1?rows[y]?.name:filters[filter]}
 function orderFor(name){
  if(collectionOrders[name]!==undefined)return rowOrders[collectionOrders[name]];
@@ -302,8 +311,9 @@ function orderFor(name){
 function orderLabel(name){return orderFor(name)[1]}
 function restoreOrder(){
  for(const name of Object.keys(collectionOrders)){
-  const i=rowOrders.findIndex(([key])=>key===read('movieOrder/'+name,'rating'));
-  collectionOrders[name]=i<0?1:i
+  const key=read('movieOrder/'+name,'');
+  const i=rowOrders.findIndex(entry=>entry[0]===key);
+  collectionOrders[name]=i<0?defaultMovieOrders[name]:i
  }
  movieOrder=Math.max(0,rowOrders.findIndex(([key])=>key===read('iranianMovieOrder','votes')));
  iranianOrder=Math.max(0,rowOrders.findIndex(([key])=>key===read('iranianOrder','votes')));
