@@ -62,21 +62,39 @@ const familyGenres={
  Terminator:[1,17],'Home Alone':[5,9],'Back to the Future':[2,5,17],'Die Hard':[1,19],
  'Indiana Jones':[1,2],Shrek:[3,9,5,10],'Jurassic Park':[2,17],'Lethal Weapon':[1,6,5]
 };
+// Genre IDs for bundled shows whose starter cards have no site metadata.
+// Live genre tags always take precedence. These hints only affect suggestions.
+const showGenres={
+ 20922:[6,8,19],24614:[6,8,19],24881:[6,8],25159:[8,11,20],25235:[5,16],
+ 27770:[3,2,10],30378:[7],32813:[7],56441:[6,15],56442:[8],56450:[8,11],
+ 1309490:[5,6],1309491:[5,8],1309547:[5,9],3509209:[3,2,10],3920632:[8,11,19],
+ 5686410:[5,6,15],5699796:[12,15,19],5733595:[6,8,19],5741274:[2,9,10],
+ 5741286:[7],5743430:[8,17,19],5744593:[8,16],5744721:[3,5],5744826:[7],
+ 5744866:[6,8],5744996:[6,8],5745242:[5,7],5745247:[6,8],5745706:[6,8,15],
+ 5745858:[6,8,16],5746251:[8,16],5746353:[8],5746413:[5,16],5746479:[8,16],
+ 5663109:[5],1307876:[3,9],5695274:[3,9,5],3762247:[5],24998:[5,16],
+ 5725491:[8,16],5736297:[5],5663462:[6,8,15],4630898:[5,6],112508:[8,15,17],
+ 5732194:[8],5739126:[8,19]
+};
+function similarLabel(f){return f.kind==='series'?'Similar shows':'Similar movies'}
 function similarGenres(f){
  if(f.genres?.length)return f.genres;
  const family=familyGenres[familyById.get(f.id)?.name];
  if(family)return family;
+ if(f.kind==='series'&&showGenres[f.id])return showGenres[f.id];
  return genres.slice(1).filter(([label])=>f.genre?.includes(label)).map(g=>g[1])
 }
 const similarTrail=[],similarColumns=6;
 let similarView;
-function relatedFilms(id,suggestions){
+function relatedTitles(id,suggestions){
  const f=films[id],root=sequelKey(numberedFilm(f).root),seen=new Set(collectionFor(id)?.ids||[id]);
  const names=new Set([norm(f.name)]),groups=new Set(),ids=[];
+ const show=f.kind==='series';
  function accept(item){
-  if(!item||item.kind!=='film'||!item.path||seen.has(item.id)||names.has(norm(item.name)))return;
-  const group=familyById.get(item.id)?.name||sequelKey(numberedFilm(item).root);
-  if(group===root||groups.has(group))return;
+  if(!item||item.kind!==f.kind||!item.path||seen.has(item.id)||names.has(norm(item.name)))return;
+  if(films[item.id]&&films[item.id].kind!==f.kind)return;
+  const group=show?norm(item.name):familyById.get(item.id)?.name||sequelKey(numberedFilm(item).root);
+  if((!show&&group===root)||groups.has(group))return;
   ids.push(item.id);names.add(norm(item.name));groups.add(group);seen.add(item.id)
  }
  for(const item of suggestions){
@@ -84,11 +102,11 @@ function relatedFilms(id,suggestions){
   if(ids.length===2*similarColumns)break
  }
  const live=ids.length;
- if(live)adopt(ids.map(id=>suggestions.find(item=>item.id===id&&item.kind==='film')));
+ if(live)adopt(ids.map(id=>suggestions.find(item=>item.id===id&&item.kind===f.kind)));
  if(!live){
   const codes=similarGenres(f),ranked=[];
   for(const item of Object.values(films)){
-   if(item.kind!=='film'||seen.has(item.id)||item.remote&&!item.image)continue;
+   if(item.kind!==f.kind||seen.has(item.id)||item.remote&&!item.image)continue;
    const other=similarGenres(item),shared=other.filter(n=>codes.includes(n));
    if(!shared.length)continue;
    const fit=shared.length/(codes.length+other.length-shared.length);
@@ -108,13 +126,15 @@ function drawSimilar(view){
  const {ids,id,index,live}=view;
  const cards=ids.map(v=>{
   const f=films[v],label=f.name+(f.year?' ('+f.year+')':'');
-  const img='<img alt="" data-film="'+v+'" src="'+safe(f.remote&&!f.image?fallbackTitle(v):artFor(v))+'">';
+  const attr=f.kind==='series'?posterAttribute(v):'data-film="'+v+'" ';
+  const img='<img alt="" '+attr+'src="'+safe(f.remote&&!f.image?fallbackTitle(v):artFor(v))+'">';
   return button('recommend:'+v,img+'<strong dir="auto">'+safe(f.name)+'</strong><span>'+safe(f.year||'')+
    (f.rating?'<b>★ '+safe(f.rating)+'</b>':'')+'</span>','suggestion',label)
  }).join('');
+ const label=similarLabel(films[id]);
  const hint=ids.length?(live?'From the movie site':'Matching genres'):'';
- popup('similar','<section class="suggestions"><div class="cap"><i></i>Similar movies<span>'+hint+'</span></div><div class="suggestHeading"><h2 dir="auto">'+safe(films[id].name)+'</h2><strong dir="auto"></strong></div>'+
-  (cards?'<div class="suggestGrid">'+cards+'</div>':'<p role="status">'+(view.loading?'Finding similar movies…':'No similar movies available right now.')+'</p>')+
+ popup('similar','<section class="suggestions"><div class="cap"><i></i>'+label+'<span>'+hint+'</span></div><div class="suggestHeading"><h2 dir="auto">'+safe(films[id].name)+'</h2><strong dir="auto"></strong></div>'+
+  (cards?'<div class="suggestGrid">'+cards+'</div>':'<p role="status">'+(view.loading?'Finding matches…':'No matches available right now.')+'</p>')+
   button('back','Back')+'</section>',index)
 }
 async function openSimilar(id){
@@ -123,12 +143,12 @@ async function openSimilar(id){
  let items=[],timeout;
  if(tvPlatform.connected()){
   try{
-   const url='/archive/category/suggestions/?type=film&ref='+encodeURIComponent(id);
+   const url='/archive/category/suggestions/?type='+films[id].kind+'&ref='+encodeURIComponent(id);
    const response=await Promise.race([fetchCatalog(url,true),new Promise(resolve=>{timeout=setTimeout(resolve,5500)})]);
    items=response?.items||[]
   }catch(_){/* Try the catalog on this TV. */}finally{clearTimeout(timeout)}
  }
- if(modal==='similar'&&similarView===pending)drawSimilar(relatedFilms(id,items))
+ if(modal==='similar'&&similarView===pending)drawSimilar(relatedTitles(id,items))
 }
 function positionSimilar(){
  const id=similarView.ids[mx];

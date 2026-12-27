@@ -4,7 +4,7 @@
 
 The acceptance test was simple. Turn off the development computer, sit on the sofa, find a movie with the remote and play it with sound. Then press Back and land on the poster you chose. Several prototypes passed one part of that test and failed another.
 
-These notes cover the decisions through version 2.30.0. The physical reference was a Samsung QN90F reporting Tizen 10.0. The earliest experiments predate the first Git snapshot. For later changes the links below point to code, repeatable checks and release notes. Measurements describe individual runs.
+These notes cover the decisions through version 2.31.0. The physical reference was a Samsung QN90F reporting Tizen 10.0. The earliest experiments predate the first Git snapshot. For later changes the links below point to code, repeatable checks and release notes. Measurements describe individual runs.
 
 | What went wrong | Start here |
 | --- | --- |
@@ -222,6 +222,12 @@ The shared part is easiest to test with a bundled title list, local posters and 
 An HLS segment request can exhaust its retries even when the viewer has several minutes left to play. Closing the player on every fatal network error threw that reserve away. [The player](../app/playback.js) now keeps the media source for temporary network failures after startup, waits and resumes loading at the current position. It reports the playable range under the playhead, ignoring later segments across a gap.
 
 To reproduce the test, loop the silent clip into a local HLS VOD playlist longer than ten minutes. Serve the fixture on loopback. Pause near the start, confirm the counter advances and switch from five to ten minutes. Block new requests and verify that playback and a ten-second skip work inside the buffered range. In a separate run, limit one segment to 32,000 bytes per second and return HTTP 503 seven times on the next one before restoring it. The desktop test continued playing from the earlier segments and filled the buffer again without changing the paused position. Real footage may use the TV's available memory much sooner than the low-bitrate test video.
+
+## A saved episode can have several versions
+
+Keep the stream identifier when saving a position. A season and episode number can have multiple edits or audio versions, and the site's display order can change. Refresh the links before resuming and check the identifier. A separate resume action keeps the ordinary season picker accessible.
+
+A plain local HTTP server returned the whole MP4 with status 200 and clamped the initial seek to zero. A server with byte-range support returned 206 and resumed correctly. Compare the first playing position with the requested timestamp and protect the bookmark if the seek failed. Test both servers as well as a segmented HLS playlist.
 
 ## Rewinding can reveal a gap
 

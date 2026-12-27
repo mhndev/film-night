@@ -6,7 +6,7 @@ const js=[...d.scripts].map(s=>s.getAttribute('src')).filter(x=>x!=='hls.min.js'
 w.eval(js+`
 window.api={mock(fn){fetchCatalog=fn},adopt,films,parseCatalog,changePage,action,move,back,details,searchFilters,
  type(term){q=term;rescan();clearTimeout(lookupTimer);grid();position();return result.slice()},
- lookup(){return runLookup(searchSeq,q)},similar(){return openSimilar(detailId)},relatedFilms}
+ lookup(){return runLookup(searchSeq,q)},similar(){return openSimilar(detailId)},relatedTitles}
 `);
 const a=w.api,act=()=>d.activeElement.dataset.act;
 const item=(id,name,kind='film')=>({id:String(id),name,kind,year:'2014',remote:true,path:'/post/'+kind+'/'+id+'/film/'});
@@ -35,7 +35,21 @@ const item=(id,name,kind='film')=>({id:String(id),name,kind,year:'2014',remote:t
  for(const term of ['another name','public title','local name','changed title'])assert.equal(a.type(term)[0],'90001');
  assert(!a.type('Other movie').includes('90001'));
  a.searchFilters.kind='series';assert(!a.type('Seven').includes('21381'));a.searchFilters.kind='both';
- a.details('25235');assert(!d.querySelector('[data-act=similar]'));a.back();
+ a.details('25235');assert.equal(d.querySelector('[data-act=similar]').textContent,'Similar shows');
+ a.move(39);a.move(39);a.move(39);assert.equal(act(),'similar');await a.similar();
+ const matches=()=>[...d.querySelectorAll('.suggestion')].map(e=>e.dataset.act.split(':')[1]);
+ assert(matches().includes('24998'));assert(matches().every(id=>id!=='25235'&&a.films[id].kind==='series'));
+ assert(d.querySelector('.suggestion img[data-show]'));assert.match(d.querySelector('.cap').textContent,/Matching genres/);
+ const rec=act();a.action(rec);assert.match(d.activeElement.textContent,/Seasons/);
+ a.back();assert.equal(act(),rec);a.back();assert.equal(act(),'similar');a.back();
+ w.tizen={};
+ a.mock(async url=>{path=url;return {items:[a.films['20922'],item(950,'Movie'),item(951,'Friends','series'),
+  item(952,'Friends','series'),item(953,'Breaking Bad','series'),a.films['24614']]}});
+ a.details('20922');await a.similar();
+ assert.equal(path,'/archive/category/suggestions/?type=series&ref=20922');
+ assert.deepEqual(matches(),['951','24614']);assert(!a.films['950']);assert(!a.films['952']);
+ a.back();a.mock(async()=>({items:[item(950,'Film only')]}));await a.similar();
+ assert(matches().includes('24614'));assert(!matches().includes('950'));a.back();a.back();
  const items=[a.films['23989'],a.films['23988'],a.films['21236'],a.films['21239'],item(903,'TV','series'),item(904,'The Matrix'),item(905,'District 9')];
  w.tizen={};
  a.mock(async (url,independent)=>{path=url;assert(independent);return {items}});

@@ -88,6 +88,12 @@ The app parses the JSON assigned to `STREAM` without executing the website scrip
 
 The TV shows the series poster immediately and keeps it under a sharper cover until the cover loads. The same image follows the selection into the episode list. Browsing uses static images and leaves the video decoder free until the viewer selects an episode. See [artwork selection and local caching](artwork.md) for providers, size limits and the per-show comparison.
 
+## Continue watching
+
+The Home row dispatches a separate resume action for OK and Play. It reads the saved stream ID and position, resolves fresh links through the normal account session and selects that exact version. For series the season model still groups and selects the episode behind the scenes. Normal detail pages keep their season browser. The app persists no media URL. A missing stream requires a new selection. A seek that lands more than five seconds early at initial playback pauses for confirmation before replacing the bookmark.
+
+Back cancels any in-flight requests and restores focus by title ID. This matters because saving progress moves a title to the front of the row. [Regression checks](../tests/resume.test.cjs) cover both remote keys, cuts, timestamps, stale links, retry and cancellation.
+
 ## Season and episode names
 
 The site’s numbered stream records, data attributes and labeled playback buttons take priority. For missing names, the app checks [TVmaze](https://www.tvmaze.com/api) by IMDb ID. With no ID it looks for one matching catalog title and premiere year. It requests a show’s season list and gets episode names when you open a season. It matches regular episodes by the exact season and episode numbers. It skips unnumbered groups, specials and ambiguous matches. Different release orderings on the two sites can still yield different names for the same number.
@@ -130,9 +136,9 @@ The QN90F returned entries for all 23 film and TV playlists. This checks the ini
 
 [Search](../app/catalog.js) normalizes spacing, punctuation, accents and Persian digits while retaining letters from other scripts. A site entry can supply Persian text, secondary labels and an alternate spelling in the URL. Each entry keeps up to six additional names through catalog merges. [Reviewed names](../app/discovery.js) use site IDs so regional releases, nicknames and transliterations can lead to the same watchlist item and playback position. A recognized alternate name also sends the primary title to site search. The built-in keyboard remains English and Persian. Coverage depends on available names.
 
-Opening **Similar movies** requests the site's suggestions archive for that movie ID using the TV session. It preserves site order and shows up to twelve films from the first page. It excludes the current film, recognized collection siblings, duplicate names and series, and keeps one title from each recognized group. The same bounded catalog cache serves repeat visits. No additional recommendation service receives watch history.
+Opening **Similar movies** or **Similar shows** requests the site's suggestions archive for that title ID and type through the TV session. It preserves site order and shows up to twelve results of the same type from the first page. It excludes the current title and duplicate names. Movies also exclude recognized collection siblings and repeated franchises. Series use the existing show artwork cache. Repeat visits use the bounded catalog cache. No recommendation service receives watch history.
 
-After 5.5 seconds, an error or an empty result, Film Night looks for overlapping genres among available films. Genre overlap carries the most weight, followed by rating and release-year proximity. Without a match, the panel offers Back. A late response cannot replace the selection. The app remembers up to twelve recommendation grids in memory while browsing and clears the trail on exit.
+After 5.5 seconds, an error or an empty result, Film Night looks for overlapping genres among available titles of the same type. Site genre tags take priority over the starter catalog's editorial genre hints. Genre overlap carries the most weight, followed by rating and release-year proximity. Without a match, the panel offers Back. A late response cannot replace the selection. The app remembers up to twelve recommendation grids in memory while browsing and clears the trail on exit.
 
 ## Movie collections
 

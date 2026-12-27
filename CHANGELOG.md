@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.31.0 — One-click resume and Similar shows
+
+- Select a poster in **Continue watching** with OK or Play to resume the saved movie or exact episode version. Back returns to the selected poster. If the video cannot seek, the player pauses before starting over.
+- Open **Similar shows** beside Favorite to see up to twelve series. The app filters out movies and duplicates and uses matching genres when site recommendations are unavailable.
+- Passed 36 automated checks. Verified both resume paths in a browser with local HLS and seekable MP4 fixtures. Tested a non-seekable MP4 and local show recommendations. Installed and launched on the Samsung QN90F. Signed-in show recommendations and online resume still need physical testing.
+
 ## 2.30.0 — Short rewinds and compact player titles
 
 - Request up to 90 seconds of HLS history within a bitrate-sensitive budget. Draw separate buffered ranges while seeking. Count only uninterrupted video ahead.

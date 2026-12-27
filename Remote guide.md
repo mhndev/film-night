@@ -2,6 +2,12 @@
 
 Open **Film Night** from Apps. It runs on the TV. The Mac is only needed to install or update the app.
 
+## Continue watching
+
+On Home, press **Down** to reach **Continue watching** when you have saved progress. Select a poster and press **OK** or **Play** once. Film Night opens the saved movie or episode, including the version you chose, at the time shown in the heading. **Back** returns to the row.
+
+To pick a different episode, open the show through **Shows** or **Search** and select **Seasons**. If the saved version is gone, Film Night asks you to choose again. If playback cannot jump to the saved time, **OK** starts over and **Back** keeps the bookmark.
+
 ## Watch a movie
 
 1. From the featured title, press **Down** to browse the rows. Press **Left** or **Right** to select a poster.
@@ -14,11 +20,11 @@ The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session 
 
 Try **Live Die Repeat** for *Edge of Tomorrow*, **Seven** for *Se7en*, **Zootropolis** or **Zoomania** for *Zootopia*, or **La vita e bella** for *Life Is Beautiful*. Accents are optional. The result uses the site's title. An exact alias can appear on the movie page under **Also known as**. The app recognizes names it has learned from the catalog and a selection of common alternatives.
 
-## Find a similar movie
+## Find similar movies or shows
 
-1. Open a movie with **OK**. From **Play** or **Resume**, press **Right** three times and select **Similar movies**.
-2. Use the arrows to browse. The heading shows the selected movie's longer title. **OK** opens its details. The remote's **Play** key starts the selection directly.
-3. Press **Back** from a recommendation to return to its poster. Press **Back** again for the original movie.
+1. Open a title outside Continue watching with **OK**. From **Play**, **Resume** or **Seasons**, press **Right** three times and select **Similar movies** or **Similar shows**.
+2. Use the arrows to browse. The heading shows the selected title. **OK** opens its details. The remote's **Play** key starts a film or opens the seasons of a show.
+3. Press **Back** from a recommendation to return to its poster. Press **Back** again for the original title.
 
 **From the movie site** shows the site's picks. **Matching genres** shows alternatives from the TV's catalog when the site has no usable suggestions. If both are empty, use **Back**. For sequels, look for **In this collection** on the movie page.
 

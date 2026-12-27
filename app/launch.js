@@ -44,10 +44,14 @@ function hero(){
  const f=pick();
  $('#hero').innerHTML='<div class="wall" style="background-image:url(art/wide'+f.id+'.webp)"></div><div class="bill"><div class="cap"><i></i>Featured film</div>'+title(f)+meta(f)+(f.desc?'<p class="synopsis">'+safe(f.desc)+'</p>':'')+'<div class="actions">'+button('play:'+f.id,ico('play')+'Play','btn strong')+button('info:'+f.id,ico('info')+'More Info')+listButton(f.id)+favoriteButton(f.id,true)+'</div></div><div class="pager">'+shelves.Spotlight.map((_,i)=>'<b class="'+(slide===i?'active':'')+'"></b>').join('')+'</div>';
 }
+const continueRow='Continue watching';
+function onContinueRow(){
+ return page===1&&zone==='rail'&&rows[y]?.name===continueRow
+}
 function home(){
  rows=[];
  function push(name,ids){if(ids.length)rows.push({name,ids})}
- push('Continue watching',last.filter(id=>progress[id]&&progress[id].at>=10));
+ push(continueRow,last.filter(id=>progress[id]?.at>=10));
  push('My List',saved);push('Favorites',favorites);
  for(const name of ['New releases','Popular series','New series','Iranian series',iranianMovies,...Object.keys(practiceRows),'Recent picks','Movie classics','Featured movies','Acclaimed series','Animation','Drama','Limited series','Spotlight'])push(name,liveFeeds[name]?orderedTitles(shelves[name],name):shelves[name]);
  if(topIDs.length)rows.splice(rows.findIndex(r=>r.name==='New releases')+1,0,{name:'IMDb Top 250   ·   See all in Lists',ids:topIDs.slice(0,12)});
@@ -135,7 +139,11 @@ function position(){
    const track=el.querySelector('.track');
    const base=isMovieFeed(rows[j].name)?posterWindow(track,rows[j].ids,start,10,35,j+'-'):0;
    track.style.transform='translateX('+(-13*(start-base))+'vw)';
-   el.querySelector('h2 span').textContent=current?' / '+films[rows[y].ids[x]].name:'';
+   if(current){
+    const id=rows[y].ids[x];
+    const resume=onContinueRow()?'  /  Resume '+stamp(progress[id]?.at):'';
+    el.querySelector('h2 span').textContent=resume+' / '+films[id].name
+   }else el.querySelector('h2 span').textContent='';
   });
  }
  if(page===5){
@@ -186,7 +194,13 @@ function closePanel(){
   if(target>=0)x=target
  }
  stopSeasonArt();seriesView=null;
- cancelPlayback();modal='';overlay.hidden=true;overlay.innerHTML='';render();
+ cancelPlayback();
+ if(resumeId){
+  // Saving progress moves the watched card to the front of the row.
+  x=Math.max(0,last.filter(id=>progress[id]?.at>=10).indexOf(resumeId));
+  resumeId=''
+ }
+ modal='';overlay.hidden=true;overlay.innerHTML='';render();
  if(liveFeeds[iranianMovies].pending)loadFeed(iranianMovies);
  for(const name of Object.keys(collectionOrders))loadFeed(name);
 }
@@ -198,14 +212,14 @@ function details(id,i=0,checked=false){
  const info=practice?{...f,genre:practice.topic}:f;
  const tags=f.kind==='film'?genres.filter(g=>similarGenres(f).includes(g[1])).slice(0,2).map(g=>g[0]).join(' · '):'';
  const actions=button('play:'+id,ico('play')+(f.kind==='series'?'Seasons':p&&p.at>=10?'Resume':'Play'),'btn strong')+
-  listButton(id)+favoriteButton(id)+(f.kind==='film'?button('similar','Similar movies'):'')+button('back','Back');
+  listButton(id)+favoriteButton(id)+button('similar',similarLabel(f))+button('back','Back');
  const cover='<img class="cover" alt="" '+posterAttribute(id)+(f.kind==='film'?'data-film="'+id+'" ':'')+'src="'+safe(artFor(id))+'">';
  const alias=page===0&&isAlias(q,f)?[...(titleAliases[id]||[]),...(f.aliases||[])].find(a=>norm(a)===norm(q)):null;
  const body=cover+'<div class="info"><div class="cap"><i></i>'+safe(!family&&tags?tags:label)+'</div>'+title(f)+meta(info,!!family||f.kind==='film')+
   (alias||f.fa?'<p class="note" dir="auto">'+safe(alias?'Also known as '+alias:f.fa)+'</p>':'')+
   (practice||f.desc?'<p class="synopsis">'+safe(practice?.hint||f.desc)+'</p>':'')+
   '<div class="actions">'+actions+'</div></div>';
- popup('detail',family?'<div class="panel saga"><div class="feature">'+body+'</div>'+familyStrip(family,id)+'</div>':'<div class="panel'+(f.kind==='film'?' filmPanel':'')+'">'+body+'</div>',i);
+ popup('detail',family?'<div class="panel saga"><div class="feature">'+body+'</div>'+familyStrip(family,id)+'</div>':'<div class="panel filmPanel">'+body+'</div>',i);
  if(!checked&&!family?.playlist)findSequels(id,overlay.firstElementChild,family);
 }
 function changePage(i,collection=0){
@@ -222,6 +236,7 @@ function back(){
   if(modal==='episodes')return showSeasons();
   if(modal==='seasons'){seriesView=null;return details(detailId)}
   if(modal==='player'||modal==='busy'||modal==='problem'||modal==='login'){
+   if(resumeId)return closePanel();
    if(seriesView&&seriesView.id===detailId){cancelPlayback();return showEpisodes(seriesView.index)}
    cancelPlayback();if(detailId){details(detailId);return}
   }
@@ -255,6 +270,7 @@ function action(a){
  if(cmd==='page')return changePage(+v);
  if(cmd==='card'){
   if(page===1){const [r,c]=v.split('-');zone='rail';x=+c;y=+r}else{zone='grid';x=+v}
+  if(onContinueRow())return action('resume:'+id);
   return details(id);
  }
  if(cmd==='sortShows')return sortMenu();
@@ -284,7 +300,10 @@ function action(a){
  if(cmd==='save'||cmd==='favorite')return changeMembership(v,cmd==='save'?'watch':'favorite');
  if(cmd==='refreshLists')return syncLists(true);
  if(cmd==='listTab'){listTab=+v;x=listTab;zone='filter';render();if(result.length)go('grid');return}
- if(cmd==='play'){detailId=v;return connectFilm(v)}
+ if(cmd==='play'||cmd==='resume'){
+  resumeId=cmd==='resume'?v:'';
+  detailId=v;return connectFilm(v)
+ }
  if(cmd==='account'){
   detailId='';
   if(!tvPlatform.quickTest)return account();
@@ -394,7 +413,7 @@ document.addEventListener('keydown',e=>{
  if(k===13||k===32){e.preventDefault();if(!e.repeat)action(document.activeElement.dataset.act);return}
  if((k===415||k===10252)&&!e.repeat){
   e.preventDefault();let b=document.activeElement.dataset.act||'';
-  if(modal==='similar'&&b.startsWith('recommend:'))chooseSimilar(b.split(':')[1],true);else if(modal==='episodes'||modal==='seasons')action(b);else if(modal==='detail')action('play:'+(b.startsWith('chapter:')?b.split(':')[1]:detailId));else if(!modal&&b.startsWith('card:'))action('play:'+b.split(':')[2]);else if(!modal&&zone==='hero')action('play:'+pick().id)
+  if(modal==='similar'&&b.startsWith('recommend:'))chooseSimilar(b.split(':')[1],true);else if(modal==='episodes'||modal==='seasons')action(b);else if(modal==='detail')action('play:'+(b.startsWith('chapter:')?b.split(':')[1]:detailId));else if(!modal&&b.startsWith('card:'))action(onContinueRow()?b:'play:'+b.split(':')[2]);else if(!modal&&zone==='hero')action('play:'+pick().id)
  }
 });
 tvPlatform.register();

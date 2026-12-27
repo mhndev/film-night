@@ -1,5 +1,7 @@
 'use strict';
 const site='https://lisa.andrei-tarkovsky.net',signPath='/user/login/';
+// Set only by Continue watching. Survive session renewal and a manual retry.
+let resumeId='';
 let ticket=0,movie=null,stream=null,hideTimer,waitTimer,retryLoadTimer,activeRequest,choices=[],currentEpisode='',currentFilm='',initializing=null;
 function request(path,body,independent=false,signal){
  return new Promise((ok,fail)=>{
@@ -36,7 +38,7 @@ async function loadPage(path,independent=false){
  return s
 }
 function busy(text){box('busy',text,'Connecting to the movie site…',button('back','Cancel'))}
-function problem(s){box('problem','Playback unavailable',s,(detailId?button('play:'+detailId,'Try again'):'')+button('back','Back')+button('test','Test player'))}
+function problem(s){box('problem','Playback unavailable',s,(detailId?button((resumeId?'resume:':'play:')+detailId,'Try again'):'')+button('back','Back')+button('test','Test player'))}
 function login(reason=''){
  popup('login','<div class="minipanel login"><div class="cap"><i></i>Film Night</div><h2>Sign in on this TV</h2><p>'+safe(reason||'Use your movie site account. Only lisa.andrei-tarkovsky.net receives your sign-in details.')+'</p>'+['Username or email','Password'].map((n,i)=>'<div class="field">'+button('edit:'+i,'<span>'+n+'</span>','edit')+'<input autocomplete="off" type="'+(i?'password':'text')+'" autocapitalize="off" spellcheck="false" aria-label="'+n+'" tabindex="-1"></div>').join('')+'<div class="actions">'+button('submit','Sign in')+button('back','Back')+'</div><div class="note">After sign-in, Film Night saves your login encrypted on this TV. Anyone using this TV can watch. Sign out in Playback settings to forget it.</div></div>');
  vault.get().then(pair=>{if(pair&&modal==='login'&&!$('.login input').value){let u=$('.login input');u.value=pair[0];u.parentElement.classList.add('full')}}).catch(()=>{});
@@ -135,10 +137,26 @@ async function connectFilm(id){
   if(needsLogin(s))return login(read('manual',false)?'The saved sign-in no longer works. Enter your current details.':'');
   choices=findViewers(s,id);
   if(!choices.length)return problem('This title did not provide a player link. '+(/پخش آنلاین|playTheStream/.test(s)?'The site builds its controls dynamically.':'Check that online playback is available for this title.')+'  •  C1');
+  const savedKey=progress[id]?.episode;
+  const exact=choices.find(o=>o.key===savedKey);
   if(films[id].kind==='series'){
-   seriesView=seriesModel(s,id,choices);showSeasons();return
+   seriesView=seriesModel(s,id,choices);
+   if(resumeId===id){
+    const season=seriesView.seasons[seriesView.index];
+    if(exact&&season?.current>=0){
+     const result=playEpisode(season.current);
+     loadTitles(seriesView,season);
+     return result
+    }
+    resumeId='';
+    notify('Saved version unavailable. Choose an episode.')
+   }
+   showSeasons();return
   }
-  openViewer(choices.find(o=>o.h===1080&&o.path.includes('original'))||choices.find(o=>o.h===1080)||choices[0]);
+  if(resumeId===id&&!exact){
+   return box('problem','Saved version unavailable','This movie has different versions now.',button('back','Back')+button('play:'+id,'Play from start'))
+  }
+  return openViewer(exact||choices.find(o=>o.h===1080&&o.path.includes('original'))||choices.find(o=>o.h===1080)||choices[0]);
  }catch(e){if(t===ticket)problem(e.message)}
 }
 async function openViewer(o,suffix=''){
@@ -160,7 +178,7 @@ function stamp(n){
  return (n>=3600?Math.floor(n/3600)+':':'')+String(Math.floor(n/60)%60).padStart(2,'0')+':'+String(n%60).padStart(2,'0')
 }
 function remember(ended=false){
- if(!currentFilm||!movie||!Number.isFinite(movie.duration))return;
+ if(!currentFilm||!movie||movie.resumeBlocked||!Number.isFinite(movie.duration))return;
  let at=movie.currentTime,duration=movie.duration;
  if(!ended&&at<1)return;
  last=last.filter(s=>s!==currentFilm);
@@ -238,7 +256,7 @@ function startVideo(src,name,id,ep='',files=[]){
  cancelPlayback();captionFiles=files;currentFilm=id;currentEpisode=ep;
  popup('player','<div class="player"><video playsinline></video><div id="wait">Loading video…</div><div id="hud"><h2>'+safe(name)+'</h2><div class="playInfo"><div id="sound" dir="auto"></div><span id="bufferTime"></span></div><div class="seek"><span id="toggle"></span><span id="elapsed"></span><div class="timeline"><div id="readyRange"></div><div id="buffer"></div><div id="seekCard" hidden><div id="seekImage"></div><div id="seekBadge" hidden></div></div></div><span id="duration"></span></div><div class="hints">← →  10s &nbsp;&nbsp;&nbsp; Hold up to 32× &nbsp;&nbsp;&nbsp; OK  Play / Pause &nbsp;&nbsp;&nbsp; Back  Close</div></div><div id="caption" hidden><span dir="auto"></span></div><div id="viewMenu" hidden></div></div>');
  document.body.classList.add('watching');
- let v=movie=$('video'),checkpoint=0;
+ let v=movie=$('video'),checkpoint=0,resumeAt=0;
  v.previewSource=src;
  function fail(s){if(v===movie){cancelPlayback();problem(s)}}
  function waiting(){
@@ -252,13 +270,27 @@ function startVideo(src,name,id,ep='',files=[]){
  v.onprogress=v.onseeked=()=>{if(movie===v)showBuffer()};
  v.onloadedmetadata=()=>{
   if(movie!==v)return;let p=progress[id];
-  if(p&&p.episode===ep&&p.at>=10&&p.at<v.duration-8)v.currentTime=p.at;
+  if(p&&p.episode===ep&&p.at>=10){
+   resumeAt=p.at;
+   if(p.at<v.duration-8)try{v.currentTime=p.at}catch(_){/* Check where playback actually starts. */}
+  }
   hud()
  };
- v.onplaying=()=>{if(movie===v){clearTimeout(waitTimer);$('#wait').hidden=true;hud()}};
+ v.onplaying=()=>{
+  if(movie!==v)return;
+  clearTimeout(waitTimer);
+  // A non-seekable file can silently clamp a saved position to zero. Keep
+  // the bookmark until the viewer explicitly chooses to start over.
+  if(resumeAt&&v.currentTime<resumeAt-5&&!v.seeking){
+   resumeAt=0;v.resumeBlocked=true;v.pause();
+   $('#wait').textContent='Couldn’t resume here. Press OK to start over or Back to leave.';
+   $('#wait').hidden=false;hud();return
+  }
+  resumeAt=0;v.resumeBlocked=false;$('#wait').hidden=true;hud()
+ };
  // Some WebViews report a late waiting event after a remote pause.
  // A deliberately paused frame must not time out as a failed stream.
- v.onpause=()=>{if(movie===v){clearTimeout(waitTimer);$('#wait').hidden=true;remember();hud()}};
+ v.onpause=()=>{if(movie===v){clearTimeout(waitTimer);if(!v.resumeBlocked)$('#wait').hidden=true;remember();hud()}};
  v.onplay=()=>{if(!v.paused&&v.readyState<3)waiting()};
  v.onwaiting=()=>{if(!v.paused)waiting()};
  v.ontimeupdate=()=>{if(v===movie){clockDisplay();if(Math.abs(v.currentTime-checkpoint)>8){checkpoint=v.currentTime;remember()}}};
