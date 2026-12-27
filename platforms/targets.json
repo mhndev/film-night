@@ -1,0 +1,10 @@
+{
+  "samsung":     {"builder":"tizen",  "adapter":"app/adapter.js"},
+  "android":     {"builder":"apk",    "adapter":"platforms/android/adapter.js","flavor":"androidtv"},
+  "fireos":      {"builder":"apk",    "adapter":"platforms/android/adapter.js","flavor":"fireos"},
+  "webos":       {"builder":"ipk",    "adapter":"platforms/webos/adapter.js"},
+  "titan":       {"builder":"hosted", "adapter":"platforms/hosted/titan.js"},
+  "web":         {"builder":"hosted", "adapter":"platforms/hosted/web.js"},
+  "appletv":     {"builder":"xcode",  "sdk":"appletvos"},
+  "appletv-sim": {"builder":"xcode",  "sdk":"appletvsimulator"}
+}

@@ -5,11 +5,13 @@ const {execFileSync}=require('node:child_process');
 const {JSDOM}=require('jsdom');
 const {destination,client}=require('../platforms/webos/service/provider.js');
 const appId='io.github.mhndev.filmnight';
+const targets=require('../platforms/targets.json');
 const src=fs.readFileSync('app/platform.js','utf8');
 function runtime(target,globals={}){
  const {window:w}=new JSDOM('<html data-platform="'+target+'"></html>',{runScripts:'outside-only'});
  Object.assign(w,globals);
- w.eval(src+'\nwindow.api=tvPlatform');
+ const adapter=fs.readFileSync(targets[target||'samsung'].adapter,'utf8');
+ w.eval(src+'\n'+adapter+'\nwindow.api=tvPlatform');
  return w
 }
 test('desktop stays offline, Samsung registers keys and hosted TVs can exit',()=>{
@@ -87,4 +89,43 @@ test('tvOS catalog can decode all IDs, titles and aliases from the shared catalo
  }
  assert(data.families.some(f=>f.name.includes('Home Alone')));
  for(const row of [...data.rows,...data.families])assert(row.ids.every(id=>ids.has(id)))
+});
+test('new hosted targets can use the adapter contract without vendor switches in the core',()=>{
+ const w=new JSDOM('<html data-platform="sample">',{runScripts:'outside-only'}).window;
+ w.eval(src+'\nwindow.api=createTVPlatform({keys:{999:10009},hosted:true,exit:()=>window.done=true})');
+ assert.equal(w.api.key({keyCode:999}),10009);
+ assert.equal(w.api.target,'sample');
+ w.api.exit();assert(w.done);
+ for(const file of ['platform','core','launch','playback','catalog','collections','discovery','sync','feeds']){
+  const text=fs.readFileSync('app/'+file+'.js','utf8');
+  assert.doesNotMatch(text,/window\.(tizen|SmartTvA_API|webOSSystem|WebOSServiceBridge)|tvPlatform\.target/,file)
+ }
+});
+test('all web adapters load independently, with no deferred requests after cancellation',async()=>{
+ for(const [target,spec] of Object.entries(targets)){
+  if(!spec.adapter)continue;
+  const w=runtime(target,target==='samsung'?{tizen:{}}:{});
+  assert.equal(w.api.target,target);
+  assert(w.api.connected());
+  if(spec.builder==='apk'){
+   const pending=w.api.page('/');pending.abort();
+   await assert.rejects(pending.promise);
+   const sent=[],port={postMessage:s=>sent.push(s)};
+   w.dispatchEvent(new w.MessageEvent('message',{data:'FilmNight/1',ports:[port]}));
+   assert.equal(sent.length,0)
+  }
+  w.close()
+ }
+});
+test('native catalog search uses the shared ranking, numeric aliases and typo rules',()=>{
+ const json=execFileSync(process.execPath,['scripts/catalog.cjs'],{encoding:'utf8'});
+ const search=require('node:vm').runInNewContext(fs.readFileSync('app/core.js','utf8')+'\ncreateCatalogSearch(json)',{json});
+ const results=term=>Array.from(search(term));
+ assert.deepEqual(results('homealone'),results('Home Alone'));
+ assert.equal(results('Home Alone').length,6);
+ assert.equal(results('T۲')[0],'23989');
+ assert.equal(results('Termintaor')[0],results('Terminator')[0]);
+ assert.equal(results('Seven')[0],'21381');
+ assert.equal(results('Rocky')[0],'16067');
+ assert.equal(results('Live Die Repeat')[0],'17629')
 });

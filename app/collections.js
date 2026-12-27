@@ -126,27 +126,7 @@ filmFamily('Lethal Weapon',['Lethal Weapon','اسلحه مرگبار'],[
 // Keep the site's word boundaries for lookup, even when the viewer skips Space.
 const familyKeys=filmFamilies.flatMap(family=>family.aliases.map(alias=>({alias,key:norm(alias),ids:family.ids})));
 familyKeys.unshift({alias:'jurassic world',key:'jurassicworld',ids:familyById.get('24579').ids.slice(3)});
-function familyQuery(term){
- const key=norm(term);
- if(!key)return;
- if(/^t[1-6]$/.test(key))return {alias:'terminator',ids:[familyById.get('23988').ids[Number(key[1])-1]]};
- for(const entry of familyKeys){
-  if(key===entry.key)return entry;
-  if(!key.startsWith(entry.key))continue;
-  const n=key.slice(entry.key.length).match(/^(?:part|chapter)?([1-9])$/);
-  if(n&&entry.ids[n[1]-1])return {alias:entry.alias,ids:[entry.ids[n[1]-1]]}
- }
- // Specific sequel names and explicit years take precedence over a typo.
- if(/\d$/.test(key))return;
- for(const family of filmFamilies){
-  const exact=family.ids.find(id=>norm(films[id].name)===key);
-  if(exact)return {alias:films[exact].name,ids:[exact]}
- }
- if(key.length>=6&&key.length<=40){
-  const close=familyKeys.filter(entry=>Math.abs(key.length-entry.key.length)<=1&&distance(key,entry.key)<=1);
-  if(close.length===1)return close[0]
- }
-}
+function familyQuery(term){return lookupFamily(term,familyKeys,filmFamilies,films,familyById.get('23988').ids)}
 function familyHits(term){return familyQuery(term)?.ids||[]}
 // Group other numbered films only when the loaded catalog has an unambiguous
 // original and distinct, chronologically consistent sequels.

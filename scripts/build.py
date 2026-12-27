@@ -15,7 +15,9 @@ ROOT = tv.ROOT
 DIST = ROOT / 'dist'
 PORTS = ROOT / 'platforms'
 VERSION = json.loads((ROOT / 'package.json').read_text())['version']
-TARGETS = ('samsung','android','fireos','webos','titan','web','appletv','appletv-sim')
+TARGETS = json.loads((PORTS/'targets.json').read_text())
+if not all(t.isascii() and t.replace('-','').isalnum() for t in TARGETS):
+    raise ValueError('Invalid target name')
 APP_ID = 'io.github.mhndev.filmnight'
 
 
@@ -37,6 +39,12 @@ def stage(target, folder):
     (folder/'art').mkdir(parents=True)
     for name in tv.FILES + ['art/'+p.name for p in tv.APP.glob('art/*.webp')]:
         if name == 'config.xml':
+            continue
+        if name == 'adapter.js':
+            src = ROOT/TARGETS[target]['adapter']
+            if src.suffix!='.js' or src.is_symlink() or not src.resolve().is_relative_to(PORTS):
+                raise ValueError('Invalid adapter path')
+            shutil.copyfile(src, folder/name)
             continue
         src = tv.APP/name
         if not src.is_file() or src.is_symlink() or src.resolve().parent not in (tv.APP,tv.APP/'art'):
@@ -63,7 +71,7 @@ def android(target, out):
     reset(res)
     (res/'drawable-nodpi').mkdir()
     shutil.copyfile(tv.APP/'icon.png',res/'drawable-nodpi/icon.png')
-    flavor = 'androidtv' if target=='android' else 'fireos'
+    flavor = TARGETS[target]['flavor']
     project = PORTS/'android'
     run(os.environ.get('GRADLE','gradle'), '--no-daemon','--max-workers=2',
         *(['--offline'] if os.environ.get('GRADLE_OFFLINE')=='1' else []),
@@ -92,7 +100,7 @@ def webos(out):
     return package
 
 
-def apple(out, simulator):
+def apple(out, sdk):
     resources = DIST/'apple-res'
     reset(resources)
     (resources/'art').mkdir()
@@ -102,7 +110,7 @@ def apple(out, simulator):
         shutil.copyfile(src,resources/src.relative_to(tv.APP))
     catalog = subprocess.check_output(['node',ROOT/'scripts/catalog.cjs'])
     (resources/'catalog.json').write_bytes(catalog)
-    sdk = 'appletvsimulator' if simulator else 'appletvos'
+    shutil.copyfile(tv.APP/'core.js',resources/'core.js')
     run('xcodebuild','-project',PORTS/'apple/FilmNight.xcodeproj','-target','FilmNight',
         '-sdk',sdk,'-configuration','Debug','-jobs','2','CODE_SIGNING_ALLOWED=NO',
         'MARKETING_VERSION='+VERSION,'SYMROOT='+str(out/'products'),'OBJROOT='+str(out/'intermediates'),
@@ -114,22 +122,24 @@ def apple(out, simulator):
 
 
 def build(target,profile):
-    if target=='samsung':
+    spec = TARGETS[target]
+    builder = spec['builder']
+    if builder=='tizen':
         tv.build(profile)
         return tv.WIDGET
     out = DIST/target
     reset(out)
-    if target in ('android','fireos'):
+    if builder=='apk':
         return android(target,out)
-    if target=='webos':
+    if builder=='ipk':
         return webos(out)
-    if target in ('titan','web'):
+    if builder=='hosted':
         stage(target,out/'site')
         path=out/('FilmNight-'+target+'.zip')
         bundle(out/'site',path)
         return path
-    if target.startswith('appletv'):
-        return apple(out,target.endswith('-sim'))
+    if builder=='xcode':
+        return apple(out,spec['sdk'])
     raise ValueError(target)
 
 

@@ -287,7 +287,7 @@ function action(a){
  if(cmd==='play'){detailId=v;return connectFilm(v)}
  if(cmd==='account'){
   detailId='';
-  if(['samsung','preview'].includes(tvPlatform.target))return account();
+  if(!tvPlatform.quickTest)return account();
   return box('account','Playback settings','Use the silent test clip to check video and remote controls without signing in.',
    button('test','Test player')+button('siteAccount','Movie site')+button('close','Back'))
  }
@@ -408,7 +408,7 @@ if(!read('introducedLists',false)&&topIDs.length===250){
  save('introducedLists',true);changePage(5)
 }
 
-if(window.tizen&&!read('introducedSync271',false)){
+if(tvPlatform.introduceSync()&&!read('introducedSync271',false)){
  save('introducedSync271',true);changePage(4)
 }
 startLists();startFeeds();refreshDirectory();

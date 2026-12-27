@@ -1,4 +1,5 @@
 import Foundation
+import JavaScriptCore
 
 struct Title: Codable, Identifiable, Hashable {
     let id, title, kind, year, overview, path, art: String
@@ -24,21 +25,20 @@ struct Catalog: Codable {
     func titles(_ ids: [String]) -> [Title] {
         ids.compactMap { id in entries.first { $0.id == id } }
     }
-    func matching(_ term: String) -> [Title] {
-        func key(_ value: String) -> String {
-            value.folding(options: [.diacriticInsensitive,.caseInsensitive], locale: .current)
-                .replacingOccurrences(of:"ي",with:"ی").replacingOccurrences(of:"ك",with:"ک")
-                .filter { $0.isLetter || $0.isNumber }
+    // Only the immutable bundled source is evaluated. Pass the catalog and
+    // search string as values, never as JavaScript source.
+    private static let search: JSValue? = {
+        guard let context = JSContext(),
+              let script = try? String(contentsOf: resource("core.js"), encoding:.utf8),
+              let data = try? String(contentsOf: resource("catalog.json"), encoding:.utf8) else { return nil }
+        context.evaluateScript(script)
+        return context.objectForKeyedSubscript("createCatalogSearch")?.call(withArguments:[data])
+    }()
+    func matching(_ term:String) -> [Title] {
+        guard let ids = Self.search?.call(withArguments:[term])?.toArray() as? [String] else {
+            return entries.filter { $0.title.localizedCaseInsensitiveContains(term) }
         }
-        let query = key(term)
-        if query.isEmpty { return entries }
-        if let row = families.first(where: { key($0.name) == query }) { return titles(row.ids) }
-        return entries.compactMap { item -> (Title, Int)? in
-            let names = ([item.title]+item.aliases).map(key)
-            if names.contains(query) { return (item,2) }
-            if names.contains(where: { $0.contains(query) }) { return (item,1) }
-            return nil
-        }.sorted { a,b in a.1 == b.1 ? a.0.rating > b.0.rating : a.1 > b.1 }.map { $0.0 }
+        return titles(ids)
     }
 }
 

@@ -45,10 +45,6 @@ function rememberNames(f,names){
  }
  if(aliases.length)f.aliases=aliases
 }
-function isAlias(term,f){
- const key=norm(term);
- return [titleAliases[f.id],f.aliases].some(names=>names?.some(a=>norm(a)===key))
-}
 const releaseQueries=new Map();
 for(const [id,names] of Object.entries(titleAliases)){
  if(films[id]?.kind==='film')for(const name of names)releaseQueries.set(norm(name),id)

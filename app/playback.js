@@ -14,7 +14,7 @@ function request(path,body,independent=false,signal){
   xhr.open(body?'POST':'GET',url.href);xhr.timeout=16000;xhr.withCredentials=true;
   if(body)xhr.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
   xhr.onload=()=>{if(xhr.status!==200||new URL(xhr.responseURL||url.href).origin!==site)return fail(Error('The site returned '+xhr.status+'.'));ok(xhr.responseText)};
-  xhr.onerror=xhr.ontimeout=xhr.onabort=()=>fail(Error(['web','titan'].includes(tvPlatform.target)
+  xhr.onerror=xhr.ontimeout=xhr.onabort=()=>fail(Error(tvPlatform.hosted
    ?'Movie site unavailable. Check the network and whether the site permits this TV app’s web address and cookies.'
    :'The movie site did not respond. Check the TV connection and try again.'));
   if(signal)signal.addEventListener('abort',()=>xhr.abort(),{once:true});
@@ -461,7 +461,7 @@ function startThumbnail(s,t,native=false){
   shot.pending=false;shot.shown=shot.target;
   box.classList.add('ready');
   // On Tizen the decoder may only present the first frame while paused.
-  if(window.tizen&&!shot.started){
+  if(tvPlatform.animatePreview()&&!shot.started){
    shot.started=true;video.play().catch(()=>{})
   }
  };
