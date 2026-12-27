@@ -842,13 +842,14 @@ const moreFilmFamilies=[
   [5731078,"28 Years Later",2025,6.6,"5f7b9c1a2d80caf31411bb03c315cee1","28-years-later",[12,19]],
   [5735673,"28 Years Later: The Bone Temple",2026,7.2,"6aa7546e7a01d1bf5647f6f9aa5a0a1c","28-years-later-the-bone-temple",[12,17,19]],
  ]],
- ["Paranormal Activity",[],[
+ ["Paranormal Activity",["Paranormal Activities","Paranormal","فعالیت فراطبیعی","فعالیت های فراطبیعی"],[
   [33488,"Paranormal Activity",2007,6.3,"ce8b783f46a895b1c2613fa36b9a20d7","paranormal-activity",[12,15]],
   [39399,"Paranormal Activity 2",2010,5.7,"8678667d9fd2e2e8e88e2d934f34098b","paranormal-activity-2",[12,15]],
+  [5675619,"Paranormal Activity 2: Tokyo Night",2010,5.1,"02eb4a9f69536caf64090dd52ef78894","paranormal-activity-2-tokyo-night",[12,15]],
   [33546,"Paranormal Activity 3",2011,5.8,"3d98cbf62a899abeb9b100ea97073cc3","paranormal-activity-3",[12,15]],
-  [42445,"Paranormal Activity 4",2012,4.7,"6e42b3cfefd6e41c10463831f8132aac","paranormal-activity-4",[12,15]],
-  [31242,"Paranormal Activity: The Marked Ones",2014,5.1,"6fe8647900d972d2b83be379f43669ad","paranormal-activity-the-marked-ones",[12,15]],
-  [29387,"Paranormal Activity: The Ghost Dimension",2015,4.6,"678335ad6d9a1bde7bff8a3aa5c03f25","paranormal-activity-the-ghost-dimension",[12,15]],
+  [42445,"Paranormal Activity 4",2012,4.7,"6e42b3cfefd6e41c10463831f8132aac","paranormal-activity-4",[12,15],"762-1142"],
+  [31242,"Paranormal Activity: The Marked Ones",2014,5.1,"6fe8647900d972d2b83be379f43669ad","paranormal-activity-the-marked-ones",[12,15],"472-692"],
+  [29387,"Paranormal Activity: The Ghost Dimension",2015,4.6,"678335ad6d9a1bde7bff8a3aa5c03f25","paranormal-activity-the-ghost-dimension",[12,15],"118-173"],
   [5688746,"Paranormal Activity: Next of Kin",2021,5.3,"44ef4d7cf1d8a5e549c5612e244e34c1","paranormal-activity-next-of-kin",[12,15,19]],
  ]],
  ["Smile",[],[
@@ -1037,5 +1038,279 @@ const moreFilmFamilies=[
   [37021,"The Return of the Living Dead",1985,7.3,"a434731439e6d1e4972716e14759f092","the-return-of-the-living-dead",[5,12,17]],
   [49390,"Return of the Living Dead II",1988,5.7,"bb1aa252c60de9735f07039263707069","return-of-the-living-dead-ii",[5,12,17]],
   [37982,"Return of the Living Dead III",1993,5.9,"464bd3377f53fcd4da2323204beb0d35","return-of-the-living-dead-iii",[12]],
+ ]],
+ ["A Man and a Woman",["Un homme et une femme"],[
+  [47637,"A Man and a Woman",1966,7.5,"88f6d6b16cdf32b1eb9d98591b2c6731","a-man-and-a-woman",[8,16]],
+  [5744785,"A Man and a Woman: 20 Years Later",1986,5.8,"bce35951cfb38f55693aeed4c0c72fa2","a-man-and-a-woman-20-years-later",[8,16]],
+ ]],
+ ["Aliens Ate My Homework",[],[
+  [1564976,"Aliens Ate My Homework",2018,4.2,"","aliens-ate-my-homework",[2,5,9]],
+  [5674326,"Aliens Stole My Body",2020,3.4,"","aliens-stole-my-body",[2,5,9]],
+ ]],
+ ["Army of the Dead",[],[
+  [5683447,"Army of the Dead",2021,5.8,"75c0767d023f53d78469af5789574202","army-of-the-dead",[1,6,8]],
+  [5688721,"Army of Thieves",2021,6.4,"4555b056c3c47925555847946bf0fca6","army-of-thieves",[1,5,6]],
+ ]],
+ ["Astérix & Obélix",["Asterix and Obelix","Asterix"],[
+  [25396,"Asterix & Obelix: Mission Cleopatra",2002,6.7,"","asterix-obelix-mission-cleopatra",[2,5,9]],
+  [27057,"Asterix at the Olympic Games",2008,5.3,"","asterix-at-the-olympic-games",[2,5,9]],
+ ]],
+ ["The Bad Nun",["Bad Nun"],[
+  [5642013,"The Bad Nun",2018,3.1,"c29710ce75313d9bb2dd8623cc79a71f","the-bad-nun",[12,15,19]],
+  [5676345,"Bad Nun: Deadly Vows",2020,3.6,"55e59a32710759d8a47c9011425abea1","bad-nun-deadly-vows",[12]],
+ ]],
+ ["Barbie (animated)",["Barbie animation"],[
+  [53293,"Barbie as The Princess and the Pauper",2004,7.1,"","barbie-as-the-princess-and-the-pauper",[3,5,9]],
+  [5721277,"Barbie as the Island Princess",2007,6.6,"","barbie-as-the-island-princess",[3,9]],
+  [19623,"Barbie: The Princess & the Popstar",2012,6.1,"","barbie-the-princess-the-popstar",[3,9]],
+  [53827,"Barbie in the Pink Shoes",2013,5.8,"","barbie-in-the-pink-shoes",[3,9]],
+  [42044,"Barbie: Spy Squad",2016,5.7,"bdc26d2b680d73582ffb95cfd0376e82","barbie-spy-squad",[3,9]],
+ ]],
+ ["Batman Ninja",[],[
+  [1309102,"Batman Ninja",2018,5.6,"057255231d3fe07283aa09a1be8ea5ea","batman-ninja",[1,3,17]],
+  [5733089,"Batman Ninja vs. Yakuza League",2025,6.2,"3735724368eeb3f6815ec27918adbe95","batman-ninja-vs-yakuza-league",[1,3,10]],
+ ]],
+ ["Batman: Knightfall",["Knightfall"],[
+  [5742901,"Batman: Knightfall - Part 1: Knightfall",2026,7.7,"d17ffc6b7588c05005892306f7c0f2bc","batman-knightfall-part-1-knightfall",[1,2,3]],
+  [5745560,"Batman Knightfall Part 2: Knightquest",2026,7.3,"ed80281d935d577b82f8e0e1ad19e356","batman-knightfall-part-2-knightquest",[2,3,6]],
+ ]],
+ ["Batman: The Long Halloween",["The Long Halloween"],[
+  [5684302,"Batman: The Long Halloween, Part One",2021,7.3,"75e40999a21071f9ed96bd58a8733631","batman-the-long-halloween-part-one",[1,3,6]],
+  [5685379,"Batman: The Long Halloween, Part Two",2021,7.2,"5dacd19ac930ca303e8527058ca6b563","batman-the-long-halloween-part-two",[1,3,6]],
+ ]],
+ ["Beauty and the Beast (animated)",["Beauty and the Beast"],[
+  [22149,"Beauty and the Beast",1991,8,"87f7cddee0fbaa9e7fa1266e95c367a5","beauty-and-the-beast",[3,9,10,16]],
+  [33109,"Beauty and the Beast: The Enchanted Christmas",1997,5.9,"daf6eb0985744d8078bda39ff16eee79","beauty-and-the-beast-the-enchanted-christmas",[3,9,10]],
+ ]],
+ ["Conjuring the Genie",[],[
+  [5685426,"Conjuring the Genie",2021,3.8,"356779bd94ab29036c59281ff5efc932","conjuring-the-genie",[8,12]],
+  [5717960,"Conjuring the Genie 2",2022,3.7,"cea21ae33c1a709697f71ccb3af46f71","conjuring-the-genie-2",[12]],
+ ]],
+ ["DC Universe (Superman & Supergirl)",["DC Universe"],[
+  [5731182,"Superman",2025,7,"099a82c07de940ccfce2f9ce975e136d","superman",[1,2,17]],
+  [5735090,"Supergirl",2026,5.8,"99a04e2b9f66b00fd2020676b912aa9a","supergirl",[1,2,8,17]],
+ ]],
+ ["Dollars Trilogy",["The Dollars Trilogy","Man with No Name","Dollars"],[
+  [22238,"A Fistful of Dollars",1964,7.9,"adc77066d767573dc0cef38251297c94","a-fistful-of-dollars",[1,8,21]],
+  [23622,"For a Few Dollars More",1965,8.2,"7d2234efe128ec517410ac2b2a1ff05a","for-a-few-dollars-more",[8,21]],
+  [13638,"The Good, the Bad and the Ugly",1966,8.8,"c689a3d26fa9714301e173bb2be86d97","the-good-the-bad-and-the-ugly",[2,21]],
+ ]],
+ ["Dragon Ball (animated)",["Dragon Ball"],[
+  [26899,"Dragon Ball Z: Resurrection \"F\"",2015,7.1,"f208b362db881b4a53ec67ccdad788d9","dragon-ball-z-resurrection-f",[1,2,3]],
+  [5706290,"Dragon Ball Super: Super Hero",2022,7.1,"57159a9a2b599d7650f5357cf56d1473","dragon-ball-super-super-hero",[1,2,3]],
+ ]],
+ ["Dummie the Mummy",[],[
+  [37075,"Dummie the Mummy and the Sphinx of Shakaba",2015,5.5,"","dummie-the-mummy-and-the-sphinx-of-shakaba",[2,5,9]],
+  [1245765,"Dummie the Mummy and the Tomb of Achnetut",2017,5.4,"","dummie-the-mummy-and-the-tomb-of-achnetut",[2,9]],
+ ]],
+ ["Evil Dead",["The Evil Dead"],[
+  [24408,"The Evil Dead",1981,7.3,"42035c2554f703535110daa01632b175","the-evil-dead",[12]],
+  [24410,"Army of Darkness",1992,7.4,"75912d2b11082b64b22b447a513aac03","army-of-darkness",[5,12]],
+  [5741488,"Evil Dead Burn",2026,6.2,"c42b8fef03eb56d9047785f3cef7afc0","evil-dead-burn",[12]],
+ ]],
+ ["Frankenstein (Universal)",["Frankenstein"],[
+  [49973,"Frankenstein",1931,7.7,"ace98175affb9954f7b5cdc966c2ba82","frankenstein",[8,12,17,19]],
+  [38097,"The Bride of Frankenstein",1935,7.7,"e914b6b6957f4a24ffc3f389ac491913","the-bride-of-frankenstein",[8,12,17]],
+ ]],
+ ["The Glass House",["Glass House"],[
+  [26341,"The Glass House",2001,5.8,"","the-glass-house",[6,8,15]],
+  [52596,"Glass House: The Good Mother",2006,5.5,"","glass-house-the-good-mother",[6,8,12]],
+ ]],
+ ["Godzilla (Japan)",["Japanese Godzilla","Gojira"],[
+  [28117,"Godzilla",1954,7.6,"","godzilla",[12,17]],
+  [37700,"Godzilla Raids Again",1955,5.7,"","godzilla-raids-again",[12,17]],
+  [42554,"King Kong vs. Godzilla",1962,5.7,"","king-kong-vs-godzilla",[1,2,10]],
+  [34858,"Mothra vs. Godzilla",1964,6.5,"","mothra-vs-godzilla",[2,10,17]],
+  [1318934,"Son of Godzilla",1967,5.2,"","son-of-godzilla",[2,5,9]],
+  [40451,"Godzilla vs. Hedorah",1971,6.1,"","godzilla-vs-hedorah",[1,3,9]],
+  [39556,"Godzilla vs. Gigan",1972,5.7,"","godzilla-vs-gigan",[1,2,9]],
+  [34547,"Godzilla vs. Megalon",1973,4.9,"","godzilla-vs-megalon",[1,2,9]],
+  [34005,"Godzilla vs. Mechagodzilla",1974,6.2,"","godzilla-vs-mechagodzilla",[1,2,9]],
+  [5689138,"The Return of Godzilla",1984,6.8,"","the-return-of-godzilla",[12,17,19]],
+  [33861,"Godzilla vs. Biollante",1989,6.5,"","godzilla-vs-biollante",[1,17,19]],
+  [37114,"Godzilla vs. Mothra",1992,6.2,"","godzilla-vs-mothra",[1,2,10]],
+  [41715,"Godzilla vs. Destoroyah",1995,6.9,"","godzilla-vs-destoroyah",[1,12,17]],
+  [33640,"Godzilla 2000: Millennium",1999,6,"","godzilla-2000-millennium",[1,2,8]],
+  [40280,"Godzilla vs. Megaguirus",2000,6,"","godzilla-vs-megaguirus",[1,12,17]],
+  [43026,"Godzilla: Tokyo S.O.S.",2003,6.4,"","godzilla-tokyo-sos",[1,2,10]],
+  [43204,"Godzilla: Final Wars",2004,6.3,"","godzilla-final-wars",[1,2,10]],
+  [32790,"Shin Godzilla",2016,6.9,"","shin-godzilla",[1,8,12]],
+  [5723266,"Godzilla Minus One",2023,7.6,"","godzilla-minus-one",[1,2,8]],
+ ]],
+ ["Godzilla (anime)",["Godzilla animated"],[
+  [1300222,"Godzilla: Planet of the Monsters",2017,6,"","godzilla-planet-of-the-monsters",[1,2,3]],
+  [2456679,"Godzilla: The Planet Eater",2018,5.1,"","godzilla-the-planet-eater",[1,2,3]],
+ ]],
+ ["Heroes United",["Marvel Heroes United"],[
+  [40174,"Iron Man & Hulk: Heroes United",2013,4.6,"ce84e3fab7e5891a12ea95c63d517339","iron-man-hulk-heroes-united",[1,2,3]],
+  [47438,"Iron Man and Captain America: Heroes United",2014,5.5,"ff763f62e8a1ba031b36d0cebf3cf312","iron-man-and-captain-america-heroes-united",[1,2,3]],
+ ]],
+ ["High Noon",[],[
+  [27206,"High Noon",1952,7.9,"3792c5b7b08a7a747e9c02fa8e2972fc","high-noon",[8,19,21]],
+  [5686198,"High Noon, Part II: The Return of Will Kane",1980,5.2,"1eb8d58ec5007b7b94595dad757f0338","high-noon-part-ii-the-return-of-will-kane",[8,21]],
+ ]],
+ ["Ice Age specials",[],[
+  [52528,"Ice Age: A Mammoth Christmas",2011,6.4,"52336fd6db60fdb3a9eefaf020cddcaf","ice-age-a-mammoth-christmas",[2,3,5]],
+  [31156,"Ice Age: The Great Egg-Scapade",2016,5.9,"e955edaece04a662ca1d25b469b513e4","ice-age-the-great-egg-scapade",[2,3,5]],
+ ]],
+ ["Irish Folklore Trilogy",["Cartoon Saloon Irish Folklore"],[
+  [30571,"The Secret of Kells",2009,7.5,"d0951f0ec66ed8f50323936c3eef0fd7","the-secret-of-kells",[2,3,9,10]],
+  [20829,"Song of the Sea",2014,8,"bd0a6814af454a4a78f86d9e1be4e2af","song-of-the-sea",[2,3,8,9,10]],
+ ]],
+ ["Jack Ryan",["Tom Clancy Jack Ryan"],[
+  [35807,"Jack Ryan: Shadow Recruit",2014,6.2,"","jack-ryan-shadow-recruit",[1,8,19]],
+  [5740679,"Jack Ryan: Ghost War",2026,5.7,"e99d5c1dfd45e064e0fa942d982c45ad","jack-ryan-ghost-war",[1,8,19]],
+ ]],
+ ["Jane Doe",[],[
+  [5682499,"Jane Doe: Now You See It, Now You Don't",2005,6.2,"","jane-doe-now-you-see-it-now-you-dont",[15]],
+  [5676216,"Jane Doe: How to Fire Your Boss",2007,6.3,"dc57ea89aa09adac829b3b856be170a1","jane-doe-how-to-fire-your-boss",[6,15]],
+ ]],
+ ["Justice League: Crisis on Infinite Earths",["Crisis on Infinite Earths"],[
+  [5723767,"Justice League: Crisis on Infinite Earths - Part One",2024,6.2,"8adbf631826384aa131300997cbef15a","justice-league-crisis-on-infinite-earths-part-one",[1,2,3]],
+  [5725214,"Justice League: Crisis on Infinite Earths - Part Two",2024,5.6,"447f24bb970433e286f9292038642948","justice-league-crisis-on-infinite-earths-part-two",[1,2,3]],
+  [5725938,"Justice League Crisis On Infinite Earths Part Three",2024,6.1,"4ecc801d949f7f262d5d066af60bbe79","justice-league-crisis-on-infinite-earths-part-three",[1,2,3]],
+ ]],
+ ["Justice League x RWBY",["Justice League RWBY"],[
+  [5717877,"Justice League X Rwby Super Heroes And Huntsmen Part One",2023,5.3,"91264444f006d4ae3bd83c16fd3eb945","justice-league-x-rwby-super-heroes-and-huntsmen-part-one",[1,2,3]],
+  [5723382,"Justice League X Rwby Super Heroes And Huntsmen Part Two",2023,5.6,"bcfae1c2a4e66812f742b5b4d2fffa84","justice-league-x-rwby-super-heroes-and-huntsmen-part-two",[1,2,3]],
+ ]],
+ ["King Kong (1933)",["Classic King Kong"],[
+  [39383,"King Kong",1933,7.9,"8f2793f86bb02da6b02d5ecef8c2b558","king-kong",[2,12,17]],
+  [46659,"Son of Kong",1933,5.6,"","son-of-kong",[2,9,12]],
+ ]],
+ ["King Kong (1976)",[],[
+  [26764,"King Kong",1976,6,"","king-kong",[2,12]],
+  [5681751,"King Kong Lives",1986,4,"","king-kong-lives",[1,2]],
+ ]],
+ ["Kung Fu Panda specials",["Kung Fu Panda Secrets"],[
+  [26190,"Kung Fu Panda: Secrets of the Furious Five",2008,7,"5a5484f4816b9e7ad0617c4f0baf9b7d","kung-fu-panda-secrets-of-the-furious-five",[1,3]],
+  [24437,"Kung Fu Panda Holiday",2010,6.7,"bc12c176f64e1454f140b89a21c07033","kung-fu-panda-holiday",[1,3]],
+  [54505,"Kung Fu Panda: Secrets of the Masters",2011,6.8,"d23e5d0b8615393ddff7e8f39d37e472","kung-fu-panda-secrets-of-the-masters",[1,3]],
+  [40444,"Kung Fu Panda: Secrets of the Scroll",2016,6.9,"239a6863e1064e37f415f7b530ed14c5","kung-fu-panda-secrets-of-the-scroll",[1,3]],
+ ]],
+ ["Lone Wolf and Cub",["Lone Wolf & Cub"],[
+  [36900,"Lone Wolf and Cub: Baby Cart at the River Styx",1972,7.9,"8cd5a4fbdf6d8f0fd87d151606b4ed60","lone-wolf-and-cub-baby-cart-at-the-river-styx",[1,2,8]],
+  [1318418,"Lone Wolf and Cub: Baby Cart in the Land of Demons",1973,7.5,"e72692c4d60cafb238483b2e3e58c632","lone-wolf-and-cub-baby-cart-in-the-land-of-demons",[1,6,8]],
+ ]],
+ ["Meet the Blacks",[],[
+  [42311,"Meet the Blacks",2016,4.7,"","meet-the-blacks",[5,12]],
+  [5684136,"The House Next Door: Meet the Blacks 2",2021,4.2,"","the-house-next-door-meet-the-blacks-2",[1,5,12]],
+ ]],
+ ["Millennium (US)",["Lisbeth Salander"],[
+  [18876,"The Girl with the Dragon Tattoo",2011,7.8,"b1dd43817077ceb8a28b8e3d6ece2f27","the-girl-with-the-dragon-tattoo",[6,8,15,19]],
+  [1494082,"The Girl in the Spider's Web",2018,6.1,"10892259b83d44662f2155a733d9795f","the-girl-in-the-spiders-web",[1,6,8]],
+ ]],
+ ["Classic Mummy (Universal)",["Universal Mummy"],[
+  [36841,"The Mummy",1932,6.9,"","the-mummy",[10,12]],
+  [53588,"The Mummy's Hand",1940,6,"","the-mummys-hand",[2,10,12]],
+  [1315265,"The Mummy's Tomb",1942,5.5,"","the-mummys-tomb",[8,10,12]],
+  [52446,"The Mummy's Ghost",1944,5.5,"","the-mummys-ghost",[10,12]],
+  [54322,"The Mummy's Curse",1944,5.4,"","the-mummys-curse",[1,10,12]],
+  [46788,"Abbott and Costello Meet the Mummy",1955,6.2,"","abbott-and-costello-meet-the-mummy",[1,2,5]],
+ ]],
+ ["The Mummy (Hammer)",["Hammer Mummy"],[
+  [29942,"The Mummy",1959,6.6,"","the-mummy",[2,12]],
+  [5645454,"The Curse of the Mummy's Tomb",1964,5.6,"","the-curse-of-the-mummys-tomb",[12]],
+  [5643423,"The Mummy's Shroud",1967,5.5,"","the-mummys-shroud",[12]],
+  [5642293,"Blood from the Mummy's Tomb",1971,5.6,"","blood-from-the-mummys-tomb",[12]],
+ ]],
+ ["The Omen",["Omen"],[
+  [14716,"The Omen",1976,7.5,"c0afedae01c9a4a4f67cecdc4407c073","the-omen",[12,15]],
+  [46815,"Omen IV: The Awakening",1991,4,"67130edbf103738ac38e24f22d1a5fda","omen-iv-the-awakening",[12]],
+  [28687,"The Omen",2006,5.5,"1d2f9a6f380bce9504ec347633d147c6","the-omen",[8,10,12]],
+  [5725115,"The First Omen",2024,6.5,"a70496d7352df69c129ca47580a3c09b","the-first-omen",[12]],
+ ]],
+ ["OSS 117 (Jean Dujardin)",["OSS 117"],[
+  [35458,"OSS 117: Lost in Rio",2009,6.8,"385778a349d11380cc43018eea41af91","oss-117-lost-in-rio",[1,2,5]],
+  [5695254,"OSS 117: From Africa with Love",2021,5.8,"88ab0558d57724e411f1714986ee0346","oss-117-from-africa-with-love",[1,5]],
+ ]],
+ ["Classic Pink Panther",["Pink Panther classic"],[
+  [28123,"The Pink Panther",1963,7,"","the-pink-panther",[5,6,16]],
+  [28121,"The Return of the Pink Panther",1975,7,"","the-return-of-the-pink-panther",[5,6,15]],
+  [28122,"The Pink Panther Strikes Again",1976,7.1,"","the-pink-panther-strikes-again",[5,6]],
+  [28120,"Revenge of the Pink Panther",1978,6.6,"","revenge-of-the-pink-panther",[5,6,15]],
+  [28112,"Trail of the Pink Panther",1982,4.8,"","trail-of-the-pink-panther",[5,6,15]],
+  [5648260,"Curse of the Pink Panther",1983,4.4,"","curse-of-the-pink-panther",[5,6,15]],
+  [5648277,"Son of the Pink Panther",1993,3.9,"","son-of-the-pink-panther",[5,6]],
+ ]],
+ ["Rurouni Kenshin",["Samurai X"],[
+  [18523,"Rurouni Kenshin Part II: Kyoto Inferno",2014,7.5,"","rurouni-kenshin-part-ii-kyoto-inferno",[1,2,8]],
+  [5673265,"Rurouni Kenshin: Final Chapter Part I - The Final",2021,7.2,"daf834bc42d410ae8b28db7bd6227902","rurouni-kenshin-final-chapter-part-i-the-final",[1,2,8]],
+  [5685474,"Rurouni Kenshin Final Chapter Part Ii The Beginning",2021,7.4,"4af34647389324828a314446951dd04c","rurouni-kenshin-final-chapter-part-ii-the-beginning",[1,2,8]],
+ ]],
+ ["Scooby-Doo (animated)",["Scooby Doo animated"],[
+  [5686595,"Scooby-Doo and the Alien Invaders",2000,6.9,"19f991a5ef2c571e5b9c3c4419759c5a","scooby-doo-and-the-alien-invaders",[2,3,5]],
+  [80150,"Scooby-Doo & Batman: The Brave and the Bold",2018,6.6,"","scooby-doo-batman-the-brave-and-the-bold",[1,3,5]],
+ ]],
+ ["Shaun the Sheep",[],[
+  [22188,"Shaun the Sheep Movie",2015,7.3,"6db7e9337fb47ac81ee0b6dd0a3a92b5","shaun-the-sheep-movie",[2,3,5,9,10]],
+  [5695041,"Shaun the Sheep: The Flight Before Christmas",2021,7.2,"","shaun-the-sheep-the-flight-before-christmas",[3,5,9]],
+  [5740731,"Shaun the Sheep: The Beast of Mossy Bottom",2026,7,"8bde473599128f72889fe6670cbebcb2","shaun-the-sheep-the-beast-of-mossy-bottom",[3,5,9,12]],
+ ]],
+ ["Sherlock Holmes (Basil Rathbone)",["Classic Sherlock Holmes"],[
+  [28038,"The Adventures of Sherlock Holmes",1939,7.2,"","the-adventures-of-sherlock-holmes",[6,15,19]],
+  [28035,"Sherlock Holmes and the Voice of Terror",1942,6.4,"","sherlock-holmes-and-the-voice-of-terror",[6,15,19]],
+  [28031,"Sherlock Holmes and the Secret Weapon",1942,6.5,"","sherlock-holmes-and-the-secret-weapon",[2,6,8]],
+  [28033,"Sherlock Holmes in Washington",1943,6.6,"","sherlock-holmes-in-washington",[15,19,20]],
+  [28034,"Sherlock Holmes Faces Death",1943,6.9,"","sherlock-holmes-faces-death",[6,15,16]],
+ ]],
+ ["The Social Network",[],[
+  [25706,"The Social Network",2010,7.8,"e31f215f706e1bb2148f19021a2d0888","the-social-network",[8]],
+  [5742572,"The Social Reckoning",2026,6.5,"9bea530bb47f71851d8c23b9abed4d12","the-social-reckoning",[8,19]],
+ ]],
+ ["To All the Boys",["To All the Boys I've Loved Before"],[
+  [1309847,"To All the Boys I've Loved Before",2018,7,"","to-all-the-boys-ive-loved-before",[5,8,16]],
+  [5680041,"To All the Boys: Always and Forever",2021,6.3,"ee0fdf593ead1043616efc0e591fb0c0","to-all-the-boys-always-and-forever",[5,8,16]],
+ ]],
+ ["Tom and Jerry (animated)",["Tom & Jerry","Tom and Jerry"],[
+  [5674369,"Tom and Jerry: The Magic Ring",2001,6.3,"d931222689ff55239358e2108dd3cc7a","tom-and-jerry-the-magic-ring",[2,3,5]],
+  [13459,"Tom and Jerry: The Fast and the Furry",2005,6.8,"b6d4df1bed69ddac7521758112404b3b","tom-and-jerry-the-fast-and-the-furry",[1,2,3]],
+  [54413,"Tom and Jerry Meet Sherlock Holmes",2010,6.4,"","tom-and-jerry-meet-sherlock-holmes",[1,2,3]],
+ ]],
+ ["Unbreakable",["Eastrail 177","Glass Trilogy"],[
+  [15084,"Unbreakable",2000,7.3,"44b45c6f1c07c800dbc9bbd7884d5185","unbreakable",[8,15,17,19]],
+  [1309791,"Glass",2019,6.6,"","glass",[8,12,17]],
+ ]],
+ ["Where the Devil Can't Go, He Sends a Woman",[],[
+  [5717469,"Where the Devil Can't Go, He Sends a Woman",2022,4.6,"20f88c678de48abdfa5e92e929fcbdf7","where-the-devil-cant-go-he-sends-a-woman",[5,8]],
+  [5717471,"Where the Devil Can't Go, He Sends a Woman 2",2023,4.7,"1f634aa8e3a74ad6dd7b25d16ceb41ba","where-the-devil-cant-go-he-sends-a-woman-2",[5,6,8]],
+ ]],
+ ["Wong Kar-wai’s Love Trilogy",["Love Trilogy"],[
+  [30665,"Days of Being Wild",1990,7.4,"bcef05921a6f4bbe4f492afea44f7752","days-of-being-wild",[6,8,16]],
+  [25694,"In the Mood for Love",2000,8,"eefe4954ff912f37b77073910b998418","in-the-mood-for-love",[8,16]],
+ ]],
+ ["Yoji Yamada’s Samurai Trilogy",["Samurai Trilogy"],[
+  [29929,"The Twilight Samurai",2002,8,"","the-twilight-samurai",[8,16]],
+  [29927,"The Hidden Blade",2004,7.6,"1681e60474783878e7ac93a358dcee3a","the-hidden-blade",[8,11,16]],
+ ]],
+ ["Batman (1940s serials)",["Batman serials"],[
+  [5660295,"Batman",1943,6,"b3268c3becff5d9869ce37e3edbe4cf6","batman",[1,6,9]],
+  [5693390,"Batman and Robin",1949,5.9,"d2828cbd5308848b0211d91d4e8b96f1","batman-and-robin",[1,2,9]],
+ ]],
+ ["Checkered Ninja",[],[
+  [4493503,"Checkered Ninja",2018,7.1,"a6cdf57e340cec2db92ea6941abd9af6","checkered-ninja",[1,2,3]],
+  [5701867,"Checkered Ninja 2",2021,6.8,"63410fcac7c6da5ca8ef0d4d823f4710","checkered-ninja-2",[1,2,3]],
+ ]],
+ ["Gintama (animated)",["Gintama"],[
+  [53906,"Gintama The Movie The Final Chapter Be Forever Yorozuya",2013,8.3,"978ca98473a12d7ea2edd0097766d8ac","gintama-the-movie-the-final-chapter-be-forever-yorozuya",[1,3,5]],
+  [5685098,"Gintama: The Final",2021,8.7,"52ccf589538961c25f7a553d9703fd82","gintama-the-final",[1,3,5]],
+ ]],
+ ["Winnie the Pooh",["Winnie-the-Pooh films"],[
+  [25844,"Pooh's Heffalump Halloween Movie",2005,6.3,"5d6470f96c0db4c0adc8223a3fcf6a33","poohs-heffalump-halloween-movie",[3,5,9]],
+  [1309843,"Christopher Robin",2018,7.2,"7571732fce150ea0f64c0f0d2ac6360e","christopher-robin",[2,5,8]],
+ ]],
+ ["Paranormal Entity",[],[
+  [5646834,"Paranormal Entity",2009,4.3,"cab3d584ef95f602a5e19df99dc25736","paranormal-entity",[12,15,19]],
+  [5641286,"Anneliese: The Exorcist Tapes",2011,2.7,"6d7ca6832534aec3ad4a6162e329fd23","anneliese-the-exorcist-tapes",[12]],
+ ]],
+ ["فرار از کمپ",["Farar Az Camp","Farar Az Kamp"],[
+  [25009,"فرار از کمپ",2010,0,"","%D9%81%D8%B1%D8%A7%D8%B1-%D8%A7%D8%B2-%DA%A9%D9%85%D9%BE",[]],
+  [51133,"فرار از کمپ 2",2013,0,"a5107fdd9b53e3923110f52de546c68a","%D9%81%D8%B1%D8%A7%D8%B1-%D8%A7%D8%B2-%DA%A9%D9%85%D9%BE-2",[]],
+  [4529,"فرار از کمپ 3",2013,0,"","%D9%81%D8%B1%D8%A7%D8%B1-%D8%A7%D8%B2-%DA%A9%D9%85%D9%BE-3",[1,2,17]],
+ ]],
+ ["اخراجیها",["Ekhrajiha","Ekhrāji-hā","The Outcasts","اخراجی ها"],[
+  [51418,"اخراجیها",2006,0,"976155b249d8093a6fbaf9f03b9eb5c2","%D8%A7%D8%AE%D8%B1%D8%A7%D8%AC%DB%8C%D9%87%D8%A7",[5,20]],
+  [51419,"اخراجیها 2",2008,0,"cddfc1e31bb87cab0b335c71b81a70c2","%D8%A7%D8%AE%D8%B1%D8%A7%D8%AC%DB%8C%D9%87%D8%A7-2",[5,20]],
+  [51422,"اخراجیها 3",2010,0,"3b26dee0213e1b893763b2a2d53d6f2f","%D8%A7%D8%AE%D8%B1%D8%A7%D8%AC%DB%8C%D9%87%D8%A7-3",[5,20]],
  ]],
 ];

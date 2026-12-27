@@ -197,6 +197,7 @@ function adopt(items){
    if(old?.genres?.length&&!f.genres?.length)films[f.id].genres=old.genres
   }
   else{if(f.votes)old.votes=f.votes;if(f.rating)old.rating=f.rating;if(f.genres?.length)old.genres=f.genres;if(f.fa&&!old.fa)old.fa=f.fa}
+  trackRelease(films[f.id]);
   if(old)rememberNames(films[f.id],[...(old.aliases||[]),old.name,old.fa,...(f.aliases||[]),f.name,f.fa])
  }
  return items.map(f=>f.id)
@@ -225,7 +226,9 @@ function satisfies(f){
  const {rating,kind,genre,year}=searchFilters;
  return (!rating||f.rating>=rating)&&(kind==='both'||f.kind===kind)&&(!genre||f.genres?.includes(genres[genre][1]))&&(!year||Number(f.year)===year)
 }
+let searchCollection;
 function rankedIDs(){
+ searchCollection=undefined;
  if(hasCredits())return creditIDs();
  const term=q.trim();
  if(!term&&!activeFilters())return [...new Set([...all,...topIDs,...liveNames.flatMap(name=>shelves[name])])];
@@ -237,7 +240,8 @@ function rankedIDs(){
  const ids=matchTerm===term?matchIDs:[];
  const pool=[...new Set([...ids,...topIDs,...all,...Object.keys(films)])].filter(id=>satisfies(films[id]));
  if(!term)return pool;
- return rankTitles(term,pool,films,titleAliases,familyHits(term),ids)
+ searchCollection=familyQuery(term);
+ return rankTitles(term,pool,films,titleAliases,searchCollection?.ids||[],ids)
 }
 async function fetchCatalog(url,independent=false){
  if(searchCache.has(url))return searchCache.get(url);
@@ -385,6 +389,13 @@ function browseTitle(){
  if(!n&&q.trim()&&(activeFilters()||hasCredits())&&!searchBusy&&!nextSearch)return 'Filtered results';
  if(chart>=0&&!hasCredits())return charts[chart][0]+'   ·   '+n+(nextSearch?'+':'')+'   ·   IMDb'+(searchStatus?'   ·   '+searchStatus:'');
  if(hasCredits())return n+' '+(n===1?'match':'matches')+(n?'   ·   Highest IMDb first':'')+(searchStatus?'   ·   '+searchStatus:'');
+ if(n&&q.trim()){
+  const family=searchCollection;
+  if(family?.ids.length>1&&family.ids.includes(result[0])){
+   const name=family.group?.name||family.hint?.name||mainFamily(result[0])?.name;
+   if(name&&!activeFilters())return name+'   ·   '+family.ids.length+' films in collection'
+  }
+ }
  return !q&&!activeFilters()?'Browse titles':(n?n+(n===1?' match':' matches'):'Search')+(q.trim()&&n?'   ·   Relevance + IMDb':'')+(searchStatus?'   ·   '+searchStatus:'')
 }
 function loadPosters(){
@@ -395,9 +406,20 @@ function loadPosters(){
   if(imgs[i].dataset.art){imgs[i].src=imgs[i].dataset.art;delete imgs[i].dataset.art}
  }
 }
+// Verified TMDB poster paths for releases where site image sizes frequently fail.
+const collectionArt={
+ 33488:'tmclkEpjeo4Zu564gf3KrwIOuKw.jpg',
+ 39399:'gfdrkBZAyUUXJJ2iLQe03SAYRD3.jpg',
+ 33546:'9nYranPiWdNmbD5PRPPSL7VUFTS.jpg',
+ 29387:'1YpFQ2MQKzlDoa8diLWkapdRI8t.jpg',
+ 5688746:'wRy3SwJFE55iL2bfKqECzP2qyrd.jpg',
+ 42445:'na5tAslm1kGNcft083AIXMTOsYR.jpg',
+ 31242:'2o4vBAnORr9UnLMvWHhULGDHfzH.jpg',
+};
 function artFor(id){
  const f=films[id];
  if(!f.remote)return 'art/'+id+'.webp';
+ if(collectionArt[id])return 'https://image.tmdb.org/t/p/w500/'+collectionArt[id];
  return f.image||fallbackTitle(id)
 }
 function rememberTitles(){
@@ -416,6 +438,10 @@ function reloadTitles(){
 document.addEventListener('error',e=>{
  let el=e.target;
  if(el.tagName!=='IMG'||el.dataset.retry||el.classList.contains('sharpArt'))return;
+ const id=el.dataset.film;
+ if(collectionArt[id]&&el.src.startsWith('https://image.tmdb.org/')&&films[id]?.image?.startsWith(site+'/img/')){
+  el.src=films[id].image;return
+ }
  // Some sizes return HTML even for a valid poster. Retry only known site variants.
  if(el.dataset.film&&el.src.startsWith(site+'/img/')&&/\/[a-f0-9]{32}\.jpg\.webp$/.test(el.src)){
   const next=el.src.replace('/354-519/','/118-173/').replace('/236-346/','/354-519/');

@@ -1,5 +1,12 @@
 # Film Night change history
 
+## 2.37.0 — Short searches and automatic movie collections
+
+- Type **parano** or **Paranormal Activities** to see eight films first, including *Tokyo Night*. The collection name and count appear above the results. Numbered searches keep the main films in sequence.
+- Add 57 groups with movie-site IDs, including *The Omen*, *Evil Dead*, the *Dollars Trilogy* and *Ekhrajiha*. The shared catalog now covers 893 films in 264 groups.
+- Check 1,182 more candidate groups as titles arrive in the TV web app. Open a film for additional matches. Newly confirmed collections appear on the next visit to **Movies → Collections**.
+- Include a [coverage report](docs/collection-coverage.md) and a repeatable Wikidata import. The live catalog can change and a listing alone cannot establish playback.
+
 ## 2.36.0 — Spider-Man in release order
 
 - Browse 11 Spider-Man films together or pick a single series in **Movies → Collections**. The four series share watch progress and saved items with the combined collection.

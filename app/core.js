@@ -121,7 +121,8 @@ function lookupFamily(term,familyKeys,filmFamilies,films,terminator){
  if(candidates.length&&candidates.every(e=>e.query===candidates[0].query&&e.ids[0]===candidates[0].ids[0])){
   const entry=candidates[0];
   if(!number)return entry;
-  if(entry.ids[number-1])return {...entry,ids:[entry.ids[number-1]]}
+  const id=entry.ids[entry.numbers?.[number-1]??number-1];
+  if(id)return {...entry,ids:[id]}
  }
  // Specific sequel names and explicit years take precedence over a typo.
  if(/\d$/.test(key))return;

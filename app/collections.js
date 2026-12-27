@@ -150,7 +150,135 @@ combineFamilies('spider-man','Spider-Man',['Spider','مرد عنکبوتی','ا�
 function mainFamily(id){return combinedById.get(id)||familyById.get(id)}
 function detailFamily(id){
  const selected=page===3&&filters[filter]==='Collections'?familyById.get(result[x]):null;
- return selected?.ids.includes(id)?selected:collectionFor(id)
+ return combinedById.has(id)&&selected?.ids.includes(id)?selected:collectionFor(id)
+}
+
+// The offline index contains title/year hints, never playable IDs. A TV learns
+// availability from the provider pages it already loads, without a bulk crawl.
+const indexedRelease=new Map(),indexedNames=new Map(),indexedPrefixes=new Map(),liveCards=new Map();
+function hintName(text){return norm(words(text).replace(/^(the|an|a) /,''))}
+function addHint(map,key,hint){
+ if(!map.has(key))map.set(key,hint);
+ else if(map.get(key)!==hint)map.set(key,null)
+}
+const extendable=new Map();
+function registerHints(name,parts,key,base){
+ const group={key,name,parts,base,slots:new Map()};
+ const title=hintName(name);
+ addHint(indexedNames,title,group);
+ for(let n=5;n<title.length;n++)addHint(indexedPrefixes,title.slice(0,n),group);
+ parts.forEach(([text,year],pos)=>{
+  const key=hintName(text);
+  const hit={group,pos};
+  if(parts[pos][2])extendable.set(parts[pos][2],hit);
+  else addHint(indexedRelease,year+'|'+key,hit);
+  addHint(indexedNames,key,group)
+ })
+}
+if(typeof collectionIndex!=='undefined')collectionIndex.forEach(([name,parts],i)=>registerHints(name,parts,'series-'+i));
+// A bundle may include only some of the releases. Keep its known IDs
+// authoritative and look up the other films by exact title and year.
+function extendSeries(first,sequence){
+ const base=familyById.get(String(first));
+ const parts=sequence.map(v=>Array.isArray(v)?v:[films[v].name,films[v].year,String(v)]);
+ registerHints(base.name,parts,base.ids[0],base)
+}
+extendSeries(24408,[24408,['Evil Dead II',1987],24410,['Evil Dead',2013],['Evil Dead Rise',2023],5741488]);
+extendSeries(14716,[14716,['Damien: Omen II',1978],['Omen III: The Final Conflict',1981],46815,28687,5725115]);
+extendSeries(15084,[15084,['Split',2016],1309791]);
+extendSeries(1309847,[1309847,['To All the Boys: P.S. I Still Love You',2020],5680041]);
+extendSeries(1300222,[1300222,['Godzilla: City on the Edge of Battle',2018],2456679]);
+extendSeries(30571,[30571,20829,['Wolfwalkers',2020]]);
+extendSeries(30665,[30665,25694,['2046',2004]]);
+extendSeries(4493503,[4493503,5701867,['Checkered Ninja 3',2025]]);
+extendSeries(53906,[['Gintama: The Movie',2010],53906,5685098]);
+function identifyRelease(f){
+ if(extendable.has(f?.id))return extendable.get(f.id);
+ if(!f||f.kind!=='film'||!f.year||!/^\d+$/.test(f.id)||!f.path?.startsWith('/post/film/'+f.id+'/')||familyById.has(f.id))return;
+ return indexedRelease.get(f.year+'|'+hintName(f.name))
+}
+function trackRelease(f){
+ const hit=identifyRelease(f);
+ if(!hit)return;
+ const {slots}=hit.group;
+ if(!slots.has(hit.pos))slots.set(hit.pos,new Set());
+ slots.get(hit.pos).add(f.id)
+}
+function knownParts(group,extra=[]){
+ const slots=group.parts.map(([,year,id])=>id?new Map([[id,films[id]]]):new Map());
+ for(const [pos,ids] of group.slots)for(const id of ids){
+  const f=films[id],hit=identifyRelease(f);
+  if(hit?.group===group&&hit.pos===pos)slots[pos].set(id,f)
+ }
+ for(const f of extra){
+  const hit=identifyRelease(f);
+  if(hit?.group===group&&(!films[f.id]||identifyRelease(films[f.id])===hit))slots[hit.pos].set(f.id,f)
+ }
+ return slots.map(s=>s.size===1?s.values().next().value:null)
+}
+function hintQuery(term){
+ const key=hintName(term);
+ if(key.length<3||/^\d+$/.test(key))return;
+ const group=indexedNames.has(key)?indexedNames.get(key):indexedPrefixes.get(key);
+ if(!group)return;
+ const title=key===hintName(group.name)?null:group.parts.find(([name])=>hintName(name)===key);
+ const query=title?.[0]||group.name;
+ const parts=knownParts(group).filter(Boolean);
+ return {hint:group,query,ids:parts.filter(f=>!title||hintName(f.name)===key).map(f=>f.id)}
+}
+function availableGroup(group){
+ const ids=knownParts(group).filter(Boolean).map(f=>f.id);
+ if(ids.length>=2)return {name:group.name,ids}
+}
+function collectionGrid(){
+ // Take a snapshot only when opening the grid, so arrivals cannot move focus.
+ const groups=new Set(),numbered=new Map(),year=new Date().getFullYear();
+ for(const f of Object.values(films)){
+  const hit=identifyRelease(f);
+  if(hit){trackRelease(f);groups.add(hit.group);continue}
+  if(f.kind!=='film'||!f.year||Number(f.year)>year||familyById.has(f.id)||!f.path?.startsWith('/post/film/'+f.id+'/'))continue;
+  const key=sequelKey(numberedFilm(f).root);
+  if(!numbered.has(key))numbered.set(key,[]);
+  numbered.get(key).push(f)
+ }
+ liveCards.clear();
+ for(const group of groups){
+  const family=availableGroup(group);
+  if(family&&!group.base)liveCards.set(group.key,family)
+ }
+ for(const [key,items] of numbered){
+  if(key.length<3||items.length<2)continue;
+  const family=numberedGroup(key,items);
+  if(family)liveCards.set('numbered-'+family.ids[0],family)
+ }
+ if(!liveCards.size)return collectionPosters;
+ const cards=[...filmFamilies,...lookupCollections,...Array.from(liveCards,([key,f])=>({key,name:f.name}))];
+ return cards.sort((a,b)=>sortName(a).localeCompare(sortName(b),'en')).map(f=>f.key||f.ids[0])
+}
+// Start with the common name, then fill nearby gaps with at most three
+// individual searches. Stop on exit, a login prompt or a network failure.
+async function findIndexedFilms(id,hit,previous,stillOpen){
+ const {group,pos}=hit;
+ let slots=knownParts(group);
+ if(slots.every(Boolean))return;
+ const search=async term=>(await fetchCatalog('/search/?s='+encodeURIComponent(term.toLowerCase()),true)).items;
+ const candidates=(await search(group.name)).slice();
+ if(!stillOpen())return;
+ slots=knownParts(group,candidates);
+ const near=group.parts.map((_,i)=>i).sort((a,b)=>Math.abs(a-pos)-Math.abs(b-pos));
+ const tried=new Set([group.name.toLowerCase()]);
+ for(const i of near){
+  const term=group.parts[i][0].toLowerCase();
+  if(slots[i]||tried.has(term))continue;
+  if(tried.size>=4||!stillOpen()||document.hidden)break;
+  tried.add(term);
+  try{candidates.push(...await search(term))}catch(_){break}
+  slots=knownParts(group,candidates)
+ }
+ if(!stillOpen()||slots[pos]?.id!==id)return;
+ adopt(slots.filter(f=>f&&!films[f.id]));
+ const next=availableGroup(group);
+ if(next&&next.ids.includes(id)&&next.ids.length>(previous?.ids.length||0)&&!document.activeElement?.classList.contains('chapter'))details(id,mx,true)
 }
 
 // Some collections have known releases but no verified provider IDs in the
@@ -247,6 +375,8 @@ familyKeys.unshift({alias:'jurassic world',key:'jurassicworld',ids:familyById.ge
 // Advertise only distinctive prefixes. Each alias can use the site's full title
 // for lookup while keeping the viewer's text and the selected film unchanged.
 const quickFamilies=[
+ ['paranormal entity',{'paranormalentity':11}],
+ ['paranormal activity',{'paranormalactivity':5,'paranormalactivities':5,'paranormal':5,'فعالیتفراطبیعی':6,'فعالیتهایفراطبیعی':7}],
  ['spider-man',{'spiderman':3,'spider':6,'مردعنکبوتی':5,'اسپایدرمن':6}],
  ['spider-verse',{'spiderverse':7,'spidermananimated':11,'animatedspiderman':11,'milesmorales':5}],
  ['the amazing spider-man',{'amazingspiderman':5,'theamazingspiderman':8,'tasm':4}],
@@ -262,9 +392,35 @@ for(const [query,prefixes] of quickFamilies){
 }
 // Actor aliases are local shortcuts. Send the movie title to the site.
 for(const entry of familyKeys)if(!entry.query&&combinedById.has(entry.ids[0]))entry.query=combinedById.get(entry.ids[0]).key;
+// Expand distinctive prefixes for every indexed collection. Preserve manually
+// tuned shortcuts and allow initial articles to be dropped when typing.
+for(const family of filmFamilies){
+ const name=words(family.name),short=name.replace(/^(the|an|a) /,'');
+ const entry=familyKeys.find(e=>e.ids===family.ids&&e.key===norm(name));
+ if(!entry)continue;
+ entry.minimum??=5;entry.query??=name;
+ if(short!==name&&!familyKeys.some(e=>e.key===norm(short))){
+  familyKeys.push({...entry,key:norm(short),alias:short})
+ }
+}
+// Tokyo Night follows the US sequel in 2010. Keep the numbered films intact.
+for(const entry of familyKeys)if(entry.ids===familyById.get('33488').ids)entry.numbers=[0,1,3,4,5,6,7];
 // Star Wars episode numbers follow story order. Its strip still follows release order.
 for(const entry of familyKeys)if(entry.ids===familyById.get('21358').ids)entry.numbers=[3,4,5,0,1,2,6,7,8];
-function familyQuery(term){return lookupCollectionTerm(term)||lookupFamily(term,familyKeys,filmFamilies,films,familyById.get('23988').ids)}
+function familyQuery(term){
+ const match=lookupCollectionTerm(term)||lookupFamily(term,familyKeys,filmFamilies,films,familyById.get('23988').ids);
+ if(!match)return hintQuery(term);
+ const group=extendable.get(match.ids[0])?.group;
+ if(group&&match.ids===group.base.ids)return {...match,ids:availableGroup(group).ids};
+ if(group&&match.key&&match.ids.length===1){
+  const suffix=norm(term).slice(match.key.length).match(/^([1-9]\d?)$/);
+  if(suffix){
+   const i=Number(suffix[1])-1,part=group.parts[i],slot=knownParts(group)[i];
+   if(part)return {...match,ids:slot?[slot.id]:[],query:part[0]}
+  }
+ }
+ return match
+}
 function familyHits(term){return familyQuery(term)?.ids||[]}
 // Group other numbered films only when the loaded catalog has an unambiguous
 // original and distinct, chronologically consistent sequels.
@@ -275,6 +431,7 @@ function numberedFilm(f){
  return {root:match[1].replace(/:$/,''),n}
 }
 function collectionFor(id,extra=[]){
+ if(extendable.has(id))return availableGroup(extendable.get(id).group);
  if(familyById.has(id))return mainFamily(id);
  const film=films[id];
  if(film.kind!=='film'||!film.year)return;
@@ -284,23 +441,33 @@ function collectionFor(id,extra=[]){
   if(slots.every(Boolean)&&slots.some(f=>f.id===id))return {name:group.name,ids:slots.map(f=>f.id)};
   return
  }
+ const hit=identifyRelease(film);
+ if(hit){
+  trackRelease(film);
+  const family=availableGroup(hit.group);
+  if(family?.ids.includes(id))return family
+ }
  const {root}=numberedFilm(film),key=sequelKey(root);
  if(key.length<3)return;
- const parts=[];
  const candidates=new Map(extra.map(item=>[item.id,item]));
  for(const item of Object.values(films)){
   if(item.kind!=='film'||!item.year||familyById.has(item.id))continue;
   if(sequelKey(item.name).startsWith(key))candidates.set(item.id,item)
  }
- for(const item of candidates.values()){
+ const family=numberedGroup(key,candidates.values());
+ return family?.ids.includes(id)?family:undefined
+}
+function numberedGroup(key,items){
+ const parts=[];
+ for(const item of items){
   const {root:title,n}=numberedFilm(item);
   if(sequelKey(title)!==key)continue;
   if(parts[n])return;
-  parts[n]=item.id
+  parts[n]=item
  }
- const ids=parts.filter(Boolean);
- if(parts[1]&&parts[2]&&ids.includes(id)&&ids.every((v,i)=>parts[i+1]===v&&(!i||+candidates.get(v).year>=+candidates.get(ids[i-1]).year))){
-  return {name:candidates.get(parts[1]).name,ids}
+ const ordered=parts.filter(Boolean);
+ if(parts[1]&&parts[2]&&ordered.every((v,i)=>parts[i+1]===v&&(!i||+v.year>=+ordered[i-1].year))){
+  return {name:parts[1].name,ids:ordered.map(item=>item.id)}
  }
 }
 
@@ -330,6 +497,10 @@ async function findSequels(id,panel,previous){
  if(!tvPlatform.connected()||film.kind!=='film'||!film.year||document.hidden)return;
  const stillOpen=()=>modal==='detail'&&detailId===id&&panel===overlay.firstElementChild&&!movie;
  try{
+  if(extendable.has(id)){
+   await findIndexedFilms(id,extendable.get(id),previous,stillOpen);
+   if(!stillOpen())return
+  }
   if(familyById.has(id))return await fillFamilyArt(familyById.get(id),stillOpen,panel);
   const group=lookupCollections.find(g=>releaseIndex(g,film)>=0);
   if(group){
@@ -338,6 +509,8 @@ async function findSequels(id,panel,previous){
    if(stillOpen()&&collectionFor(id))details(id,mx,true);
    return
   }
+  const hit=identifyRelease(film);
+  if(hit)return await findIndexedFilms(id,hit,previous,stillOpen);
   const root=numberedFilm(film).root,key=sequelKey(root);
   if(key.length<3||key.length>80||/^\d+$/.test(key))return;
   const {items}=await fetchCatalog('/search/?s='+encodeURIComponent(root.toLowerCase()),true);

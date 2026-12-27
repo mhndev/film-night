@@ -1,5 +1,9 @@
 # Series posters and season covers
 
+## Paranormal Activity posters
+
+Some catalog sizes return HTML. The TV web app requests a 500-pixel poster from [TMDB](https://www.themoviedb.org/movie/23827) for seven Paranormal Activity titles using a fixed image path. TMDB receives a network request for the poster. No movie-site login or progress is sent. If loading fails, the app tries the site poster and finally a local title card. *Tokyo Night* uses the site image directly.
+
 ## Series posters
 
 [Shows grid](shows.png) · [Friends details](show-detail.png) · [Implementation](../app/artwork.js)

@@ -22,6 +22,8 @@ release(21616,'Cinema Paradiso',1988,8.5,'cinema-paradiso','14ad790b949df9ff06fe
 release(23244,'The Lives of Others',2006,8.4,'the-lives-of-others','b9e69e5f9b26f48bcdf8e75dec97f710',[8,15,19],['Das Leben der Anderen','زندگی دیگران'])
 release(33212,'A Separation',2011,8.3,'a-separation','849b304a5c7377ca81d5f118595ae467',[8],['Nader and Simin A Separation','Nader und Simin','Jodaeiye Nader az Simin'])
 Object.assign(titleAliases,{
+ 5675619:['Tokyo Night','Paranormal Activity Tokyo Night'],31242:['The Marked Ones','Marked Ones'],
+ 29387:['The Ghost Dimension','Ghost Dimension'],5688746:['Paranormal Activity Next of Kin'],
  33337:['Homecoming'],2456980:['Far From Home'],5690522:['No Way Home'],5735190:['Brand New Day'],
  1493748:['Into the Spider-Verse'],5689275:['Across the Spider-Verse'],
  33889:['Secret of the Ooze','TMNT 2'],31788:['Out of the Shadows','TMNT Out of the Shadows'],

@@ -43,9 +43,13 @@ In mixed rows, **Site** labels the provider’s suggestions and **Genre** labels
 
 ## Watch a film collection
 
-1. Choose **Movies → Collections** to see [all 208 collections](docs/collections.md). Each poster shows the number of films. Or search for **Avengers**, **Dr Strange**, **Rocky** or **Batman**. Open a movie with **OK**. A red border marks the current movie in **In this collection**.
+1. Choose **Movies → Collections** to browse [265 starting cards](docs/collections.md) and any groups discovered on the TV. Each poster shows the number of films. Or search for **Avengers**, **Dr Strange**, **Rocky** or **Batman**. Open a movie with **OK**. A red border marks the current movie in **In this collection**.
 2. Press **Down** to highlight the next movie in release order. On the final film, Down highlights the previous one. Move **Left** or **Right** to browse the white outline.
 3. Press **OK** for that movie’s details. **Play** or **Resume** is selected. Press **Up** from the poster row to get back to the current movie’s controls. **Back** from details returns to your original poster.
+
+Type **parano** or **Paranormal Activities** and look for **Paranormal Activity · 8 films in collection**. Open a film with **OK**, then press **Down**. Use **Left** and **Right** to browse the films in release order. **Tokyo Night** finds the Japanese sequel. If filters hide a film, select **Reset filters**.
+
+For [additional series](docs/collection-coverage.md), open a film while signed in. The TV checks for related titles in the background. Once two releases match, revisit **Movies → Collections** to see the new card. Results depend on the titles available to your account.
 
 Try **Dr Strange 2** for *Doctor Strange in the Multiverse of Madness*, **Avengers 3** for *Infinity War*, **Rocky 4** for *Rocky IV*, **T2** for *Terminator 2* or **Home Alone 6** for *Home Sweet Home Alone*. You can also search **ترمیناتور** and **تنها در خانه**. For other movies the TV checks for numbered sequels in the background. You can press Play immediately. A collection can include films beyond the current search filters. Each movie keeps its own playback progress and saved status.
 

@@ -38,7 +38,7 @@ function poster(id,slot){
    const art=cover?'<img alt="" data-film="'+cover.id+'" data-art="'+safe(cover.image)+'">':'<span class="collectionInitial">'+safe(group.name[0])+'</span>';
    return button('lookupCard:'+slot+':'+id,art+'<span class="score">'+group.parts.length+' films</span><strong class="caption">'+safe(group.name)+'</strong>','poster collectionCard',group.name)
   }
-  const family=combinedByKey.get(id)||familyById.get(id),cover=family.cover||family.ids.find(v=>!films[v].remote||films[v].image)||id;
+  const family=liveCards.get(id)||combinedByKey.get(id)||(extendable.has(id)?collectionFor(id):familyById.get(id)),cover=family.cover||family.ids.find(v=>!films[v].remote||films[v].image)||family.ids[0];
   return button('card:'+slot+':'+family.ids[0],'<img alt="" data-film="'+cover+'" data-art="'+safe(artFor(cover))+'"><span class="score">'+family.ids.length+' films</span><strong class="caption">'+safe(family.name)+'</strong>','poster collectionCard',family.name)
  }
  const byYear=(page===2||page===3&&isMovieFeed(rowName)||page===1&&liveFeeds[rowName])&&['newest','oldest'].includes(orderFor(rowName)[0]);
@@ -75,7 +75,7 @@ function selectResults(){
  if(page===2)return orderedTitles(filter?shelves[filters[filter]]:allShows(),filters[filter]);
  if(!filter)return allMovies();
  const name=filters[filter];
- if(name==='Collections')return collectionPosters;
+ if(name==='Collections')return collectionGrid();
  return isMovieFeed(name)?orderedTitles(shelves[name],name):shelves[name].filter(id=>films[id].kind==='film');
 }
 // Keep only a few screens of posters mounted for large film collections.

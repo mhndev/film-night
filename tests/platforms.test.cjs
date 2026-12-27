@@ -125,6 +125,9 @@ test('native catalog search uses the shared ranking, numeric aliases and typo ru
  assert.equal(results('Home Alone').length,6);
  assert.equal(results('T۲')[0],'23989');
  assert.equal(results('Termintaor')[0],results('Terminator')[0]);
+ assert.equal(results('parano').slice(0,8).length,8);
+ assert.deepEqual(results('paranormal activities').slice(0,8),results('parano').slice(0,8));
+ assert.equal(results('parano 3')[0],'33546');
  assert.equal(results('spiderman').length,11);
  assert.deepEqual(results('spider man'),results('Spider-Man'));
  assert.equal(results('Spider-Man 2017')[0],'33337');

@@ -44,6 +44,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [app/catalog.js](../app/catalog.js) | Site parsing, filters, charts, result merging, typo tolerance and score ordering |
 | [app/discovery.js](../app/discovery.js) | Alternate names by site ID, site recommendations, local genre scoring and grid navigation. Verify the title, release year, site ID and poster before adding a release. |
 | [app/franchises.js](../app/franchises.js) | Reviewed film metadata for the expanded index. Check each provider ID, slug, year, release order, title and aliases. Update the [browse list](collections.md) and run the collection and playlist tests before shipping. |
+| [app/collection-index.js](../app/collection-index.js) | Generated movie series hints. See [coverage and refresh instructions](collection-coverage.md). |
 | [app/collections.js](../app/collections.js) | Verified film IDs, aliases, release order, on-demand numbered sequel lookup and detail navigation. Check the site ID, slug, year and poster for each new entry. |
 | [app/people.js](../app/people.js) | Featured names, person keyboard, site profile lookup and role-specific credit matching |
 | [app/feeds.js](../app/feeds.js) | Live series and movie rows, paging, refresh, saved results and focus |
@@ -87,6 +88,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [Alternate names and related films](../tests/discovery.test.cjs) | Original scripts, localized names, catalog updates, recommendations, nested Back, offline matching, stale replies and empty states. |
 | [Spin-offs](../tests/spinoffs.test.cjs) | Bidirectional links, year and type checks, exact poster IDs, missing site results, stale replies and Back. |
 | [On-demand collections](../tests/lookup-collections.test.cjs) | Zorro names, title and year checks, missing editions, cancellation, retry, focus and cached navigation. |
+| [Collection discovery](../tests/collection-index.test.cjs) | Partial input, numbered releases, every generated title/year pair, live gap filling, duplicate editions, Back and new browse cards |
 | [Movie collections](../tests/collections.test.cjs) | Literal and approximate matches, collection ordering, combined and individual Spider-Man strips, filters, year, editions, remote focus, late sequel responses, offline behavior and return to results |
 | [Ordering](../tests/sort.test.cjs) | Per-key sort, missing scores, deduplication, delayed pages, focus and fallback suggestions |
 | [Preview frames](../tests/keyframes.test.cjs) | Decode ownership, segment offsets, cancellation, stale work and fixed fallback |
