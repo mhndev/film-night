@@ -10,13 +10,14 @@ const compact=s=>String(s||'').replace(/\s+/g,' ').trim();
 const genres=[['All genres','all',''],['Action',1,'اکشن'],['Adventure',2,'ماجراجویی'],['Animation',3,'انیمیشن'],['Comedy',5,'کمدی'],['Crime',6,'جنایی'],['Documentary',7,'مستند'],['Drama',8,'درام'],['Family',9,'خانوادگی'],['Fantasy',10,'فانتزی'],['History',11,'تاریخی'],['Horror',12,'ترسناک'],['Mystery',15,'معمایی'],['Romance',16,'عاشقانه'],['Sci-Fi',17,'علمی تخیلی'],['Thriller',19,'هیجان انگیز'],['War',20,'جنگی'],['Western',21,'وسترن']];
 function words(s){return digits(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'').replace(/ي|ى/g,'ی').replace(/ك/g,'ک').replace(/[^a-z0-9\u0621-\u06ff]+/g,' ').trim()}
 function norm(s){return words(s).replace(/ /g,'')}
-function parseCatalog(markup,source=''){
+function parseCatalog(markup,source='',role=null){
  const t=document.createElement('template');t.innerHTML=markup;
  const dom=t.content,items=new Map(),posts=Array.from(dom.querySelectorAll('.postMeta'));
  let boxes=posts.length?posts:Array.from(dom.querySelectorAll('.col-lg-8 .rtl.row.col-md-6'));
  if(!boxes.length&&!dom.querySelector('.content,.col-lg-8'))boxes=[...dom.querySelectorAll('a[href*="/post/"]')];
  for(const row of boxes){
   try{
+   if(role!==null&&!matchesRole(row,role))continue;
    const a=row.matches('a')?row:row.querySelector('h3 a[href*="/post/"],a[href*="/post/"]');
    if(!a)continue;
    const addr=new URL(a.getAttribute('href'),site);
@@ -115,7 +116,7 @@ function matchScore(term,f){
 let selectedChart=0,chartOffset=0,chartTimer,chartBusy='',chartError='',chartRows=[],chartMore='',chartPage=0;
 let topCache=null,topIDs=[],searchSeq=0,lookupTimer,matchIDs=[],matchTerm='',searchStatus='',nextSearch='',searchBusy=false;
 const searchFilters={rating:0,kind:'both',genre:0,year:0};
-const filterNames=['IMDb score','Type','Genre','Year','Reset'];
+const filterNames=['IMDb score','Type','Genre','Year','Director','Producer','Reset'];
 const activeFilters=()=>searchFilters.rating||searchFilters.kind!=='both'||searchFilters.genre||searchFilters.year;
 const searchCache=new Map();
 function attachChart(){
@@ -128,6 +129,7 @@ function satisfies(f){
  return (!rating||f.rating>=rating)&&(kind==='both'||f.kind===kind)&&(!genre||f.genres?.includes(genres[genre][1]))&&(!year||Number(f.year)===year)
 }
 function rankedIDs(){
+ if(hasCredits())return creditIDs();
  const term=q.trim();
  if(!term&&!activeFilters())return [...new Set([...all,...topIDs,...feedNames.flatMap(name=>shelves[name])])];
  const ids=matchTerm===term?matchIDs:[];
@@ -163,6 +165,12 @@ function refreshResults(){
 function rescan(){
  clearTimeout(lookupTimer);const seq=++searchSeq;
  const term=q.trim();matchTerm=term;matchIDs=[];nextSearch='';searchStatus='';searchBusy=false;
+ if(page===0&&hasCredits()){
+  if(credits.some(p=>p?.next&&p.pages<5)){
+   searchStatus='Checking credits…';lookupTimer=setTimeout(()=>loadCredits(seq),120)
+  }else if(credits.some(p=>p?.next)){nextSearch='credits';searchStatus='More credits below'}
+  return
+ }
  if(page!==0||(!term&&!activeFilters())||(term&&term.length<2))return;
  searchStatus='Searching…';
  lookupTimer=setTimeout(()=>runLookup(seq,term),term?500:100)
@@ -226,6 +234,7 @@ async function pullChart(i=selectedChart){
 }
 function moreResults(){
  if(page===5&&chartMore&&!chartBusy)pullChart();
+ if(page===0&&hasCredits()&&nextSearch&&!searchBusy)return loadCredits(searchSeq,true);
  if(page===0&&nextSearch&&!searchBusy)runLookup(searchSeq,q.trim(),nextSearch)
 }
 let choiceFor=0,choiceItems=[];
@@ -239,13 +248,18 @@ function filterOptions(i){
 function optionsBar(){
  return '<div class="filterBar">'+filterNames.map((name,i)=>{
   const v=searchFilters[fieldKeys[i]];
-  const label=i===4?'Reset filters':i===0&&!v?'★  IMDb':filterOptions(i).find(a=>a[0]===v)?.[1];
-  return button('choose:'+i,safe(label)+(i===4?'':'  ▾'),'chip'+(i<4&&v&&v!=='both'?' chosen':''))
+  if(i===4||i===5){
+   const selected=credits[i-4];
+   return button('choose:'+i,'<span>'+safe(selected?name+' · '+selected.name:name)+'</span> ▾','chip personChip'+(selected?' chosen':''))
+  }
+  const label=i===6?'Reset filters':i===0&&!v?'★  IMDb':filterOptions(i).find(a=>a[0]===v)?.[1];
+  return button('choose:'+i,safe(label)+(i===6?'':'  ▾'),'chip'+(i<4&&v&&v!=='both'?' chosen':''))
  }).join('')+'</div>'
 }
 function picker(i){
  choiceFor=i;
- if(i===4){Object.assign(searchFilters,{rating:0,kind:'both',genre:0,year:0});return updateFilters(0)}
+ if(i===4||i===5)return openPerson(i-4);
+ if(i===6){credits.fill(null);Object.assign(searchFilters,{rating:0,kind:'both',genre:0,year:0});return updateFilters(0)}
  choiceItems=filterOptions(i);
  const active=choiceItems.findIndex(it=>it[0]===searchFilters[fieldKeys[i]]);
  popup('select','<div class="minipanel picker"><h2>'+filterNames[i]+'</h2><p>↑ ↓  Choose     ·     OK  Apply     ·     '+(i===3?'← →  Skip 10 years':'Back  Cancel')+'</p><div class="episodeList">'+choiceItems.map((it,j)=>button('apply:'+j,(j===active?'✓  ':'')+safe(it[1]))).join('')+'</div></div>',active);
@@ -261,6 +275,7 @@ function chartMenu(){
 function browseTitle(){
  const n=result.length;
  if(page===5)return charts[selectedChart][0]+(n?'   ·   '+n+(chartMore?'+':''):'')+(chartError?'   ·   '+chartError:'');
+ if(hasCredits())return n+' '+(n===1?'match':'matches')+(n?'   ·   Highest IMDb first':'')+(searchStatus?'   ·   '+searchStatus:'');
  return !q&&!activeFilters()?'Browse titles':(n?n+(n===1?' match':' matches'):'Search')+(q.trim()&&n?'   ·   Highest IMDb first':'')+(searchStatus?'   ·   '+searchStatus:'')
 }
 function loadPosters(){

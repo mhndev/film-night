@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.13.0 — Show sorting and people search
+
+- Default Popular and New series to highest IMDb rating. Save the selected order across Home and Shows. Offer both year directions, title and original site order.
+- Add Director and Producer filters with 100 featured choices each, a remote keyboard and role checks on the site’s profile pages. Support both roles together.
+- All 15 test files passed. A temporary QN90F check verified descending ratings on both screens, a typed name lookup, shared film credits and a producer’s series credits. The release excludes the test instrumentation.
+
 ## 2.12.0 — Live Popular and New series
 
 - Replace the two fixed selections with paginated website categories. Place them together on Home and use the same collections in Shows. Update the counts, preserve remote focus and include new titles in search.

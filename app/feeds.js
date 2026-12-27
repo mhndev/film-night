@@ -31,7 +31,7 @@ function feedStatus(name){
 }
 function feedLabels(){
  if(modal)return;
- if(page===1)for(const el of $$('.feedCount'))el.textContent=feedStatus(el.dataset.feed);
+ if(page===1)for(const el of $$('.feedCount'))el.textContent='← Sort · '+showOrders[showOrder][1]+'    /    '+feedStatus(el.dataset.feed);
  if(page===2){
   const label=$('#showCount');
   if(label)label.textContent=feedStatus(filters[filter])||result.length+' shows'
@@ -42,7 +42,7 @@ function publishFeed(name){
  if(page===1){
   const row=rows.findIndex(r=>r.name===name);
   if(row<0)return;
-  const before=rows[row].ids,next=shelves[name];
+  const before=rows[row].ids,next=orderedShows(shelves[name]);
   const track=$$('.rail')[row].querySelector('.track');
   const current=zone==='rail'&&y===row?before[x]:null;
   rows[row].ids=next;
@@ -120,4 +120,40 @@ function startFeeds(){
  refreshFeeds();
  document.addEventListener('visibilitychange',refreshFeeds);
  setInterval(()=>{if(!modal&&[1,2].includes(page))refreshFeeds()},15*60*1000)
+}
+
+// Keep website order in shelves and in the page cache. Sort copies for display.
+const showOrders=[
+ ['rating','IMDb rating','Highest IMDb rating'],
+ ['newest','Newest','Year · newest first'],
+ ['oldest','Oldest','Year · oldest first'],
+ ['title','A–Z','Title · A–Z'],
+ ['original','Site order','Original site order']
+];
+let showOrder=0;
+function restoreOrder(){
+ showOrder=Math.max(0,showOrders.findIndex(([key])=>key===read('showOrder','rating')))
+}
+function orderedShows(ids){
+ const order=showOrders[showOrder][0];
+ if(order==='original')return ids.slice();
+ return ids.slice().sort((a,b)=>{
+  const left=films[a],right=films[b];
+  if(order==='title')return left.name.localeCompare(right.name,'en',{numeric:true,sensitivity:'base'});
+  const field=order==='rating'?'rating':'year';
+  const l=Number(left[field])||0,r=Number(right[field])||0;
+  if(!l||!r)return Number(!l)-Number(!r);
+  return order==='oldest'?l-r:r-l
+ })
+}
+function sortMenu(){
+ popup('sort','<div class="minipanel picker"><h2>Sort shows</h2><p>Applies to Shows and both series rows on Home.</p><div class="episodeList">'+showOrders.map((entry,i)=>button('sortBy:'+i,(i===showOrder?'✓  ':'')+entry[2])).join('')+'</div></div>',showOrder)
+}
+function applyShowOrder(i){
+ if(!showOrders[i])return;
+ showOrder=i;save('showOrder',showOrders[i][0]);
+ modal='';overlay.hidden=true;overlay.innerHTML='';offsets={};
+ if(page===1)x=0;
+ else {zone='filter';x=filter}
+ render()
 }

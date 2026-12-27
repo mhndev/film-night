@@ -223,3 +223,22 @@ input:focus,.field.full input{opacity:1;background:#35353a}
 .feedCount{margin-left:auto;margin-right:var(--left)}
 .rail h2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #showCount{margin-left:1.35vw}
+.sortShows{margin-left:auto;white-space:nowrap}
+.filters:has(.sortShows) .chip{padding:.74vw 1.08vw;font-size:1.19vw}
+.score.year{color:#fff}
+.filterBar .chip{padding:.7vw 1vw;font-size:1.2vw;white-space:nowrap}
+.filterBar .personChip{min-width:0}
+.filterBar .personChip span{max-width:18vw;overflow:hidden;text-overflow:ellipsis}
+.peoplePanel{display:grid;grid-template-columns:30vw 1fr;gap:4.5vw;width:75vw;padding:2.6vw 3vw;background:linear-gradient(115deg,#212227,#141416)}
+.peoplePanel h2{line-height:3vw;margin-bottom:1.25vw}
+.peoplePanel .query{margin-bottom:1vw}
+.personKeys .key{min-height:3.42vw}
+.personStatus{height:4.25vw;line-height:3vw;color:#e3e3ed;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.personResults{height:32vw;position:relative;overflow:hidden;padding:.45vw}
+.personChoice{width:100%;height:3.66vw;margin-bottom:.3vw;justify-content:flex-start;background:#ffffff09;border-radius:.42vw;font-weight:600;padding:0 1.05vw;gap:1vw}
+.personChoice small{font-size:1.12vw;width:2.4vw;color:#aaa;text-align:center}
+.personChoice span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resetPerson{color:#ccc;background:transparent}
+.personChoice:focus{color:#09090b;background:#fff}
+.personChoice:focus small{color:#a3001d}
+.peoplePanel p{font-size:1.12vw;margin:.65vw 0 0;color:#b8b8c2}

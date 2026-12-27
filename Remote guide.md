@@ -14,6 +14,8 @@ The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session 
 
 On Home, **New series** sits just below **Popular series**. Hold **Right** to browse the row or use **Shows → Popular series** or **Shows → New series** and press **Down** to browse the grid. A label such as **56+ shows** means the TV has loaded 56 shows and can fetch more as you approach the end. **Saved selection** means the last refresh failed. Titles remain available to browse. Streaming still needs a working internet connection.
 
+To change the order, select **Sort** at the right of the Shows filters. You can also press **OK** on the active category or press **Left** on the first poster of either series row on Home. Choose **Highest IMDb rating**, **Year · newest first**, **Year · oldest first**, **Title · A–Z** or **Original site order**. Your choice applies to Shows and both Home rows. The TV saves it. Sorting covers the titles loaded so far. Newly loaded shows can move above your current selection.
+
 1. Open a show and select **Seasons**. Use **Left** and **Right** to browse the season covers. The app highlights the season with your saved position.
 2. Press **OK** to see just that season. Use **Up** and **Down** to choose an episode. When arrows appear beside a version, use **Left** and **Right** to switch between Original, Dubbed or Uncut.
 3. Press **OK** to play. **Back** returns to the episode, then the season, then the show details.
@@ -52,6 +54,15 @@ From the featured movie on Home, press **Up**, **Left**, then **OK** to open Sea
 As you type, matches appear in order of **highest IMDb rating first**. Titles without a rating appear last. When ratings tie, the app uses the IMDb Top 250 position if available. New results join the sorted list as they load.
 
 From the top row of letters, press **Up**. Select **IMDb**, type, genre or year and press **OK**. Choose a value with **Up** or **Down** and confirm with **OK**. When choosing a year, **Left** and **Right** jump by ten years. **Reset filters** removes the filters. **Clear** erases the title.
+
+To find films or shows by a person, start with an empty title.
+
+1. Press **Up** from the top row of letters. Choose **Director** or **Producer** and press **OK**.
+2. Browse 100 featured names with **Up** and **Down**. **Right** jumps ten names. **Left** takes you to the keyboard. Type a surname or another name, then select **Names** or move past the right edge to choose from the matches.
+3. Press **OK** on the name. You can add the other role to see work they did together, or narrow the results by title, score, year, genre or type. Try Christopher Nolan and Emma Thomas together.
+4. Move down near the end of the grid to load more credits. If there are no matches yet and more pages remain, choose **Results** to continue. Reopen a role to clear it or choose **Reset filters** to clear both.
+
+The lists are shortcuts. Results depend on the website’s profile and role information. A cast appearance alone does not count. A show may match for work on individual episodes.
 
 You can leave the title empty and search by rating alone. Title matching combines the site’s results with titles already known to the TV. Short or mistyped names work best for those titles. Ratings and posters depend on the catalog information supplied by the site.
 

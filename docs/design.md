@@ -43,7 +43,7 @@ If the website changes domains, review ownership and authorization before any mi
 
 ## Live series rows
 
-The first builds copied only one eight-title page per category. [The feed loader](../app/feeds.js) uses the website's [Popular TV Shows playlist](https://lisa.andrei-tarkovsky.net/archive/playlist/show/most-popular-tv-shows/) and [New TV Show category](https://lisa.andrei-tarkovsky.net/archive/category/new-tv-show/). The site determines membership and order. Film Night has no independent viewer count or release-date ranking.
+The first builds copied only one eight-title page per category. [The feed loader](../app/feeds.js) uses the website's [Popular TV Shows playlist](https://lisa.andrei-tarkovsky.net/archive/playlist/show/most-popular-tv-shows/) and [New TV Show category](https://lisa.andrei-tarkovsky.net/archive/category/new-tv-show/). The site determines membership and supplies the original order. Film Night sorts loaded shows by IMDb rating by default. It sorts a copy so that the original sequence and page cursor remain intact. Missing ratings and years go last. The TV stores one sorting preference in local storage for Shows and both Home rows. Film Night has no independent viewer count or release-date ranking.
 
 1. Restore the last saved rows or show the packaged starters. The desktop preview defaults to the starters. Home and Shows share the same rows. All combines the bundled shows and downloaded series by website ID. A show can qualify for both rows.
 2. On TV startup, return to the app, or opening Home or Shows, check for missing data or rows older than six hours. While browsing these screens the app also checks every 15 minutes. A fresh copy avoids another initial request. The app uses the TV's existing site session independently of playback.
@@ -65,6 +65,14 @@ The site’s numbered stream records, data attributes and labeled playback butto
 The title service receives public show identifiers or a catalog title, season identifiers and the network IP. Requests omit credentials and referrers. Website credentials, stream addresses and viewing positions stay out of these requests. TVmaze can also supply artwork. Only the movie site controls the available videos and versions. Metadata loads asynchronously, so you can start watching immediately. Failure leaves numbered choices available.
 
 [TVmaze](https://www.tvmaze.com/) provides fallback metadata under [CC BY-SA](https://www.tvmaze.com/api#licensing). Display labels may omit a repeated season prefix.
+
+## Director and producer search
+
+[The name pickers](../app/people.js) offer 100 shortcuts per role. We used 98 usable profiles from the movie site’s [director collection](https://lisa.andrei-tarkovsky.net/archive/playlist/show/best-movie-directors-of-all-time/) and added Asghar Farhadi and Abbas Kiarostami. The producer list is a curated selection across cinema and television. It has no official popularity ranking. Some shortcuts resolve a profile only when selected. The service may omit people or roles.
+
+Typing two or more characters sends a debounced name search to the same movie site. Only same-origin profile links matching the expected person path are accepted. Choosing a person loads up to five pages per batch. For each title the role comes from that profile’s credit banner. General crew names in the description or a matching film title alone do not qualify. Producer results can include executive producers. Both roles together require the same title ID on both lists. The app applies the other active filters and orders the matching titles by IMDb rating. Incomplete pages, absent labels and namesakes can limit coverage. The profile selections last for the current app session.
+
+The QN90F check found *Interstellar* in the shared Christopher Nolan and Emma Thomas credits, and *Breaking Bad* among Vince Gilligan’s producer credits. Counts vary with the website.
 
 ## One search, from keypress to results
 
