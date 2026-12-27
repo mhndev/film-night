@@ -5,6 +5,7 @@ let resumeId='';
 let ticket=0,movie=null,stream=null,hideTimer,waitTimer,retryLoadTimer,activeRequest,choices=[],currentEpisode='',currentFilm='',initializing=null;
 function request(path,body,independent=false,signal){
  return new Promise((ok,fail)=>{
+  if(signal?.aborted)return fail(Error('Paused'));
   let url=new URL(path,site);
   if(url.origin!==site||url.username||url.password||body&&url.pathname!==signPath)return fail(Error('Address unavailable'));
   if(tvPlatform.nativePages){
@@ -25,22 +26,23 @@ function request(path,body,independent=false,signal){
 }
 function needsLogin(s){return /<input[^>]+name=['"]password['"]/i.test(s)}
 function needsCookie(s){return s.length<2000&&/setCookie|cookie is disabled|scr=2/.test(s)}
-async function loadPage(path,independent=false){
- let s=await request(path,null,independent);
+async function loadPage(path,independent=false,signal){
+ let s=await request(path,null,independent,signal);
  if(!needsCookie(s))return s;
  // Let the site's own first-visit page set its display preference in the TV cookie jar.
  if(!initializing)initializing=new Promise(resolve=>{
   let f=document.createElement('iframe');f.sandbox='allow-scripts allow-same-origin';f.src=site+signPath;f.style='position:fixed;left:-8px;width:2px;height:2px;border:0';document.body.appendChild(f);
   setTimeout(()=>{f.remove();initializing=null;resolve()},3000);
  });
- await initializing;s=await request(path,null,independent);
+ await initializing;s=await request(path,null,independent,signal);
  if(needsCookie(s))throw Error('The TV did not retain the site cookie. Try again.');
  return s
 }
 function busy(text){box('busy',text,'Connecting to the movie site…',button('back','Cancel'))}
 function problem(s){box('problem','Playback unavailable',s,(detailId?button((resumeId?'resume:':'play:')+detailId,'Try again'):'')+button('back','Back')+button('test','Test player'))}
 function login(reason=''){
- popup('login','<div class="minipanel login"><div class="cap"><i></i>Film Night</div><h2>Sign in on this TV</h2><p>'+safe(reason||'Use your movie site account. Only lisa.andrei-tarkovsky.net receives your sign-in details.')+'</p>'+['Username or email','Password'].map((n,i)=>'<div class="field">'+button('edit:'+i,'<span>'+n+'</span>','edit')+'<input autocomplete="off" type="'+(i?'password':'text')+'" autocapitalize="off" spellcheck="false" aria-label="'+n+'" tabindex="-1"></div>').join('')+'<div class="actions">'+button('submit','Sign in')+button('back','Back')+'</div><div class="note">After sign-in, Film Night saves your login encrypted on this TV. Anyone using this TV can watch. Sign out in Playback settings to forget it.</div></div>');
+ if(viewer==='guest')return problem('Switch to a saved profile to sign in.');
+ popup('login','<div class="minipanel login"><div class="cap"><i></i>Film Night</div><h2>Sign in on this TV</h2><p>'+safe(reason||'Use your movie site account. Only lisa.andrei-tarkovsky.net receives your sign-in details.')+'</p>'+['Username or email','Password'].map((n,i)=>'<div class="field">'+button('edit:'+i,'<span>'+n+'</span>','edit')+'<input autocomplete="off" type="'+(i?'password':'text')+'" autocapitalize="off" spellcheck="false" aria-label="'+n+'" tabindex="-1"></div>').join('')+'<div class="actions">'+button('submit','Sign in')+button('back','Back')+'</div><div class="note">After sign-in, Film Night saves your login encrypted on this TV. Anyone using this TV can watch. Choose Movie site in your profile to sign out.</div></div>');
  vault.get().then(pair=>{if(pair&&modal==='login'&&!$('.login input').value){let u=$('.login input');u.value=pair[0];u.parentElement.classList.add('full')}}).catch(()=>{});
 }
 function moveLogin(k){mx=Math.max(0,Math.min(3,mx+([37,38].includes(k)?-1:1)));position()}
@@ -63,12 +65,12 @@ async function refreshLogin(){
  if(await verifyPair(pair))return true;
  save('manual',true);return false
 }
-async function memberPage(path,independent=false){
- const html=await loadPage(path,independent);
+async function memberPage(path,independent=false,signal){
+ const html=await loadPage(path,independent,signal);
  if(!needsLogin(html))return html;
  if(!authPending)authPending=refreshLogin().finally(()=>{authPending=null});
  if(!await authPending)return html;
- const retry=await loadPage(path,independent);
+ const retry=await loadPage(path,independent,signal);
  if(needsLogin(retry))throw Error('The account is connected, but this page is asking for sign-in again. Check access to this title.');
  return retry
 }
@@ -95,11 +97,13 @@ async function account(){
   if(t!==ticket)return;
   logoutPath=signed?siteSignOutLink(s):'';
   const status=signed?'Connected to the movie site. '+(stored&&!read('manual',false)?'Automatic sign-in is on for this TV.':'Using the current session on this TV.'):stored?'Your saved login needs updating.':'Sign in to your movie site on this TV.';
-  box('account','Playback settings',status,(!signed?button('login','Sign in'):'')+(logoutPath||stored?button('logoff',logoutPath?'Sign out':'Forget login'):'')+button('test','Test player')+button('close','Back'));
+  box('account','Playback settings',status,(!signed?button('login','Sign in'):'')+(logoutPath?button('logoff','Sign out'):'')+(stored?button('forget','Forget login'):'')+button('test','Test player')+button('close','Back'));
  }catch(e){if(t===ticket)problem(e.message)}
 }
 function playbackAction(cmd,v){
  if(cmd==='logoff')return box('account',logoutPath?'Sign out on this TV?':'Forget the saved login?',logoutPath?'This removes your saved login. Lists stay on the website. Watch progress stays on this TV.':'This removes your saved login. Any active website session stays open until it expires.',button('close','Cancel')+button('confirmLogoff',logoutPath?'Sign out':'Forget'));
+ if(cmd==='forget')return box('account','Forget saved login?','The website session can remain active. To close it, choose Sign out.',button('close','Cancel')+button('confirmForget','Forget login'));
+ if(cmd==='confirmForget')return signOut(true);
  if(cmd==='confirmLogoff')return signOut();
  if(cmd==='login')return login();
  if(cmd==='edit'){mx=+v;focus($$('.login input')[mx]);return}
@@ -130,6 +134,7 @@ function mediaSource(s,base){
  return ''
 }
 async function connectFilm(id){
+ pauseFeeds();
  seriesView=null;
  const t=++ticket;busy(films[id].name);
  try{
@@ -141,6 +146,10 @@ async function connectFilm(id){
   const exact=choices.find(o=>o.key===savedKey);
   if(films[id].kind==='series'){
    seriesView=seriesModel(s,id,choices);
+   if(browseSaved){
+    browseSaved=false;
+    if(exact&&seriesView.seasons[seriesView.index]?.current>=0)return showEpisodes(seriesView.index)
+   }
    if(resumeId===id){
     const season=seriesView.seasons[seriesView.index];
     if(exact&&season?.current>=0){
@@ -148,7 +157,7 @@ async function connectFilm(id){
      loadTitles(seriesView,season);
      return result
     }
-    resumeId='';
+    resumeId='';fromStart=false;
     notify('Saved version unavailable. Choose an episode.')
    }
    showSeasons();return
@@ -177,22 +186,13 @@ function stamp(n){
  n=Math.max(0,Number.isFinite(n)?Math.floor(n):0);
  return (n>=3600?Math.floor(n/3600)+':':'')+String(Math.floor(n/60)%60).padStart(2,'0')+':'+String(n%60).padStart(2,'0')
 }
-function remember(ended=false){
- if(!currentFilm||!movie||movie.resumeBlocked||!Number.isFinite(movie.duration))return;
- let at=movie.currentTime,duration=movie.duration;
- if(!ended&&at<1)return;
- last=last.filter(s=>s!==currentFilm);
- if(ended||duration-at<8)delete progress[currentFilm];
- else{last.unshift(currentFilm);progress[currentFilm]={at,duration,episode:currentEpisode}}
- save('last',last);rememberTitles();save('progress',progress)
-}
 function cancelPlayback(){
  document.body.classList.remove('watching');
  finishSeek(false);
- clearCaptions();captionFiles=[];menuOpen=false;manualHeight=-1;
+ clearCaptions();editingCaptions=false;cap720=false;replayEnd=0;captionFiles=[];menuOpen=false;manualHeight=-1;
  ticket++;if(activeRequest){activeRequest.abort();activeRequest=null}
  clearTimeout(waitTimer);clearTimeout(hideTimer);clearTimeout(retryLoadTimer);
- if(movie){remember(movie.ended);let v=movie;movie=null;if(stream)stream.destroy();stream=null;v.pause();v.removeAttribute('src');v.load()}
+ if(movie){remember(movie.ended||movie.completed);let v=movie;movie=null;if(stream)stream.destroy();stream=null;v.pause();v.removeAttribute('src');v.load()}
  currentFilm='';
 }
 // Let hls.js manage the rolling window, including quota backoff. A duration
@@ -224,7 +224,7 @@ function bufferedSeconds(v,at=v.currentTime,ranges=v.buffered){
 }
 function showBuffer(){
  const label=$('#bufferTime'),bar=$('#readyRange');
- if(!movie||!label||!bar)return;
+ if(!movie||!label||!bar||$('#hud')?.hidden)return;
  const at=previewTime(),d=movie.duration,ranges=movie.buffered;
  const ahead=bufferedSeconds(movie,at,ranges),scale=Number.isFinite(d)&&d>0?100/d:0;
  // Paint all downloaded intervals under the red progress bar. Moving the
@@ -241,11 +241,12 @@ function showBuffer(){
   !ahead&&count&&ranges.start(count-1)>at?'Gap · video buffered ahead':stamp(ahead)+' buffered'
 }
 function clockDisplay(){
- if(!movie)return;
+ if(!movie||$('#hud')?.hidden)return;
  showBuffer();
  $('#elapsed').textContent=stamp(previewTime());$('#duration').textContent=stamp(movie.duration);
  $('#buffer').style.width=(movie.duration?100*previewTime()/movie.duration:0)+'%';
- $('#toggle').innerHTML=ico(movie.paused?'play':'pause');
+ const toggle=$('#toggle'),symbol=movie.paused?'play':'pause';
+ if(toggle.dataset.symbol!==symbol){toggle.dataset.symbol=symbol;toggle.innerHTML=ico(symbol)}
 }
 function hud(){
  if(!movie||menuOpen)return;
@@ -253,10 +254,11 @@ function hud(){
  if(!movie.paused&&!seeking)hideTimer=setTimeout(()=>{if(movie)$('#hud').hidden=true},3500)
 }
 function startVideo(src,name,id,ep='',files=[]){
- cancelPlayback();captionFiles=files;currentFilm=id;currentEpisode=ep;
+ pauseFeeds();cancelPlayback();captionFiles=files;currentFilm=id;currentEpisode=ep;
  popup('player','<div class="player"><video playsinline></video><div id="wait">Loading video…</div><div id="hud"><h2>'+safe(name)+'</h2><div class="playInfo"><div id="sound" dir="auto"></div><span id="bufferTime"></span></div><div class="seek"><span id="toggle"></span><span id="elapsed"></span><div class="timeline"><div id="readyRange"></div><div id="buffer"></div><div id="seekCard" hidden><div id="seekImage"></div><div id="seekBadge" hidden></div></div></div><span id="duration"></span></div><div class="hints">← →  10s &nbsp;&nbsp;&nbsp; Hold up to 32× &nbsp;&nbsp;&nbsp; OK  Play / Pause &nbsp;&nbsp;&nbsp; Back  Close</div></div><div id="caption" hidden><span dir="auto"></span></div><div id="viewMenu" hidden></div></div>');
  document.body.classList.add('watching');
- let v=movie=$('video'),checkpoint=0,resumeAt=0;
+ let v=movie=$('video'),checkpoint=0,resumeAt=0,stalls=0,lastStall=-Infinity;
+ const restart=fromStart,offset=id&&seriesView?.id===id?startOffset:0;fromStart=false;startOffset=0;
  v.previewSource=src;
  function fail(s){if(v===movie){cancelPlayback();problem(s)}}
  function waiting(){
@@ -267,10 +269,12 @@ function startVideo(src,name,id,ep='',files=[]){
   waitTimer=setTimeout(()=>fail(stalled?'Playback stalled. Try Auto or a lower quality.  •  V1':'Video did not start.  •  V1'),stalled?75000:30000)
  }
  function play(){v.play().catch(e=>{if(movie===v&&e.name==='NotAllowedError'){clearTimeout(waitTimer);$('#wait').textContent='Press OK to play';$('#wait').hidden=false}else if(movie===v&&e.name!=='AbortError')fail('The TV could not play this format.  •  V2')})}
- v.onprogress=v.onseeked=()=>{if(movie===v)showBuffer()};
+ v.onprogress=()=>{if(movie===v)showBuffer()};
+ v.onseeked=()=>{if(movie===v){drawCaptions();showBuffer()}};
  v.onloadedmetadata=()=>{
-  if(movie!==v)return;let p=progress[id];
-  if(p&&p.episode===ep&&p.at>=10){
+  if(movie!==v)return;let p=restart||offset?null:bookmark(id,ep);
+  if(offset&&offset<v.duration-8)try{v.currentTime=offset}catch(_){notify('Cannot skip on this video')}
+  if(resumable(p)&&p.episode===ep&&p.at>0){
    resumeAt=p.at;
    if(p.at<v.duration-8)try{v.currentTime=p.at}catch(_){/* Check where playback actually starts. */}
   }
@@ -286,15 +290,26 @@ function startVideo(src,name,id,ep='',files=[]){
    $('#wait').textContent='Couldn’t resume here. Press OK to start over or Back to leave.';
    $('#wait').hidden=false;hud();return
   }
-  resumeAt=0;v.resumeBlocked=false;$('#wait').hidden=true;hud()
+  resumeAt=0;v.resumeBlocked=false;drawCaptions();$('#wait').hidden=true;hud()
  };
  // Some WebViews report a late waiting event after a remote pause.
  // A deliberately paused frame must not time out as a failed stream.
- v.onpause=()=>{if(movie===v){clearTimeout(waitTimer);if(!v.resumeBlocked)$('#wait').hidden=true;remember();hud()}};
+ v.onpause=()=>{if(movie===v){clearTimeout(waitTimer);if(!v.resumeBlocked)$('#wait').hidden=true;drawCaptions();remember();hud()}};
  v.onplay=()=>{if(!v.paused&&v.readyState<3)waiting()};
- v.onwaiting=()=>{if(!v.paused)waiting()};
- v.ontimeupdate=()=>{if(v===movie){clockDisplay();if(Math.abs(v.currentTime-checkpoint)>8){checkpoint=v.currentTime;remember()}}};
- v.onended=()=>{if(v===movie){let isTest=!currentFilm;back();if(isTest)notify('Playback test complete')}};
+ v.onwaiting=()=>{
+  if(v.paused||movie!==v)return;
+  waiting();
+  if(v.currentTime>2&&!v.seeking&&performance.now()-lastStall>5000){
+   lastStall=performance.now();
+   if(++stalls===2&&!cap720&&slowLevel()>=0)notify('Slow connection?  ↓ Quality  ·  Auto up to 720p')
+  }
+ };
+ v.ontimeupdate=()=>{if(v===movie){if(replayEnd&&v.currentTime>=replayEnd)endReplay();clockDisplay();if(Math.abs(v.currentTime-checkpoint)>8){checkpoint=v.currentTime;remember()}}};
+ v.onended=()=>{
+  if(v!==movie)return;
+  remember(true);if(offerNext())return;
+  const isTest=!currentFilm;back();if(isTest)notify('Playback test complete')
+ };
  v.onerror=()=>fail('The TV could not load this video.  •  V'+(v.error?v.error.code:0));
  waiting();hud();
  if(/\.m3u8(?:[?#]|$)/i.test(src)&&window.Hls&&Hls.isSupported()){
@@ -352,7 +367,7 @@ function showTracks(){
  const el=$('#sound');if(!el)return;
  const tracks=stream?.audioTracks||[],i=stream?.audioTrack??-1;
  const level=stream?.levels[stream.currentLevel];
- const quality=manualHeight<0?'Auto'+(level&&(level.height||level.bitrate||level.realBitrate)?' ('+qualityLabel(level)+')':''):qualityLabel(stream?.levels[manualHeight]);
+ const quality=manualHeight<0?(cap720?'Auto ≤720p':'Auto')+(level&&(level.height||level.bitrate||level.realBitrate)?' ('+qualityLabel(level)+')':''):qualityLabel(stream?.levels[manualHeight]);
  el.textContent=['↓  Settings',currentCaption()!=='Off'?currentCaption():'',stream?quality:'',tracks.length>1?'↑  '+trackLabel(tracks[i],Math.max(i,0)):''].filter(Boolean).join('  ·  ');
 }
 function nextAudio(){
@@ -601,7 +616,11 @@ function finishSeek(commit=true,resume=true){
  $('#hud')?.classList.remove('scrubbing');
  const badge=$('#seekBadge');if(badge)badge.hidden=true;
  if(movie!==s.video||!commit)return;
- if(Number.isFinite(s.target))movie.currentTime=s.target;
+ if(Number.isFinite(s.target)){
+  movie.userSeek=true;movie.currentTime=s.target;
+  if(s.dir<0&&s.target<s.origin)replayCaptions(s.origin);
+  drawCaptions()
+ }
  if(s.held&&resume&&s.playing&&movie.paused&&!document.hidden)movie.play().catch(()=>notify('Press OK to resume'));
  hud()
 }
@@ -651,18 +670,18 @@ function siteSignOutLink(html){
  }
  return ''
 }
-async function signOut(){
+async function signOut(forgetOnly=false){
  if(writing||listWork){notify('Please wait for list sync to finish');return}
  const t=++ticket;
  busy('Signing out');
  try{
   save('manual',true);
   await vault.clear();
-  if(!logoutPath){closePanel();notify('Saved login removed');return}
+  if(forgetOnly||!logoutPath){closePanel();notify('Login forgotten · session may remain open');return}
   await request(logoutPath);if(t!==ticket)return;
   logoutPath='';const s=await request('/');if(t!==ticket)return;
   if(needsLogin(s)){
-   clearListCache();closePanel();notify('Signed out on this TV')
+   clearListCache();closePanel();if(profiles.length>1||findViewer(viewer)?.pin)chooseViewer(true);notify('Signed out · local history retained')
   }else box('account','Sign-out unconfirmed','The movie site still appears connected.',button('close','Back'));
  }catch(e){if(t===ticket)problem(e.message)}
 }

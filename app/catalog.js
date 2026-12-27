@@ -191,6 +191,7 @@ const catalogEntries=html=>parseCatalog(html).items;
 function adopt(items){
  for(let f of items){
   let old=films[f.id];
+  if(f.name)titleParts(f.name);if(f.fa)titleParts(f.fa);
   if(!old||old.remote){
    films[f.id]={...old,...f};
    if(old?.genres?.length&&!f.genres?.length)films[f.id].genres=old.genres
@@ -395,7 +396,7 @@ function artFor(id){
 }
 function rememberTitles(){
  const extra={};
- for(let id of [...saved,...favorites,...last]){
+ for(let id of [...saved,...favorites]){
   if(!films[id]?.remote)continue;
   const {image,...data}=films[id];extra[id]=data;
   if(image){let u=new URL(image);if(!u.search&&u.origin===site)extra[id].image=image}

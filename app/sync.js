@@ -156,6 +156,7 @@ async function syncLists(explicit=false){
  return listWork
 }
 async function changeMembership(id,kind){
+ if(viewer==='guest')return notify('Switch profiles to edit website lists');
  if(writing)return;
  const generation=listGeneration,watch=kind==='watch',name=watch?'Watchlist':'Favorites';
  const want=!(watch?saved:favorites).includes(id);

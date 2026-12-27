@@ -31,7 +31,7 @@ public final class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(page, true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(page, false);
         page.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) {
                 if (r.isForMainFrame()) return !START.equals(r.getUrl().toString());

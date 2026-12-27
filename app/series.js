@@ -4,11 +4,11 @@
 let seriesView=null;
 function seriesModel(html,id,links){
  const byKey=new Map(links.map(link=>[link.key,link])),used=new Set(),groups=new Map();
- const resume=progress[id]?.episode;
+ const resume=resumable(progress[id])?progress[id].episode:null;
  let data;
  try{data=JSON.parse(html.match(/\b(?:var|const|let)\s+STREAM\s*=\s*(\{[\s\S]*?\})\s*;/)?.[1])}catch(_){}
  const categories=Object.keys(data||{}).sort((a,b)=>Number(b==='main')-Number(a==='main'));
- function add(n,part,link,label,item={},parts={}){
+ function add(n,part,link,label,item={},parts={},cut=''){
   if(!groups.has(n))groups.set(n,new Map());
   const group=groups.get(n);
   if(!group.has(part))group.set(part,{number:part,versions:[],selected:0});
@@ -16,7 +16,7 @@ function seriesModel(html,id,links){
   ep.title=ep.title||usefulName(item.episodeTitle,item.episode_title,item.episodeName,item.episode_name,item.title,item.name);
   group.title=group.title||usefulName(parts.seasonTitle,parts.season_title,parts.seasonName,parts.season_name,parts.title,parts.name,item.seasonTitle,item.season_title,item.seasonName,item.season_name);
   if(link.key===resume)ep.selected=ep.versions.length;
-  ep.versions.push({...link,label});used.add(link.key)
+  ep.versions.push({...link,label,cut});used.add(link.key)
  }
  for(const cat of categories){
   if(!data[cat]||typeof data[cat]!=='object')continue;
@@ -26,7 +26,7 @@ function seriesModel(html,id,links){
    for(const [part,item] of Object.entries(parts)){
     const key=String(item?.id),link=byKey.get(key);
     if(!link||used.has(key)||!/^\d{1,5}$/.test(digits(part)))continue;
-    add(+digits(season),+digits(part),link,label,item,parts)
+    add(+digits(season),+digits(part),link,label,item,parts,cat)
    }
   }
  }
@@ -55,7 +55,7 @@ function episodeCount(s){return s.episodes.length+(s.episodes.length===1?' episo
 function showSeasons(){
  const view=seriesView,p=progress[view.id];
  const cards=view.seasons.map((s,i)=>{
-  const resume=s.episodes.find(e=>e.versions.some(v=>v.key===p?.episode));
+  const resume=resumable(p)&&s.episodes.find(e=>e.versions.some(v=>v.key===p?.episode));
   const tag=resume?'<span class="resumeFlag">Resume E'+resume.number+'</span>':'';
   return button('season:'+i,seasonImage(i,'seasonPoster')+tag+'<span class="seasonText"><strong>'+safe(seasonLabel(s))+'</strong>'+episodeCount(s)+'</span>','seasonCard')
  }).join('');
@@ -73,18 +73,19 @@ function positionSeason(){
  mx=view.index;position()
 }
 function episodeText(e,s){
- const v=e.versions[e.selected],p=progress[seriesView.id],resume=v.key===p?.episode&&p.at>=10;
+ const v=e.versions[e.selected],p=bookmark(seriesView.id,v.key),resume=resumable(p);
  const label=(s.number===null?'Stream ':'Episode ')+String(e.number).padStart(2,'0');
  const text=e.title?'<span class="episodeLabel"><small>'+label+'</small><strong dir="auto">'+safe(episodeName(s,e))+'</strong></span>':'<strong>'+label+'</strong>';
- return ico('play')+text+(resume?'<span class="continue">Resume '+stamp(p.at)+'</span>':'')+
+ return ico(seen(seriesView.id,v.key)?'check':'play')+text+(resume?'<span class="continue">Resume '+stamp(p.at)+'</span>':'')+
   '<span class="cut">'+(e.versions.length>1?'‹ &nbsp; '+safe(v.label)+' &nbsp; ›':safe(v.label))+'</span>'
 }
 function showEpisodes(i){
+ startOffset=0;fromStart=false;
  const view=seriesView;view.index=i;
  const s=view.seasons[i],hasCuts=s.episodes.some(e=>e.versions.length>1);
  const rows=s.episodes.map((e,j)=>button('episode:'+j,episodeText(e,s),'episodeRow')).join('');
  const content='<div class="seasonSplit"><div class="seasonAside">'+seasonImage(i,'seasonCover')+'</div><div class="seasonPane"><div class="seasonHeading"><h2>'+safe(seasonLabel(s))+'</h2><span id="episodeIndex"></span></div><div class="seasonScroll">'+rows+'</div><div id="episodeFocus" dir="auto"></div></div></div>';
- popup('episodes',seriesFrame(content,'↑ &nbsp; ↓ &nbsp; Episodes &nbsp; &nbsp; '+(hasCuts?'← &nbsp; → &nbsp; Version &nbsp; &nbsp; ':'')+'<b>OK</b> &nbsp; Play &nbsp; &nbsp; <b>Back</b> &nbsp; Seasons'),s.index);
+ popup('episodes',seriesFrame(content,'↑ &nbsp; ↓ &nbsp; Episodes &nbsp; &nbsp; '+(hasCuts?'← &nbsp; → &nbsp; Version &nbsp; &nbsp; ':'')+'<b>OK</b> &nbsp; Play &nbsp; &nbsp; '+(viewer==='guest'?'':'<b>▶Ⅱ</b> &nbsp; More &nbsp; &nbsp; ')+'<b>Back</b> &nbsp; Seasons'),s.index);
  positionEpisode();seasonArt();refreshSeriesTitles(view);loadTitles(view,s)
 }
 function positionEpisode(){
@@ -108,6 +109,27 @@ function moveSeries(dx,dy){
   $('.seasonScroll').children[s.index].innerHTML=episodeText(e,s)
  }
  positionEpisode()
+}
+// A viewer can choose this shortcut for one episode. Never apply it on autoplay.
+const introTimes=[15,30,45,60,75,90,105,120,150,180];
+function introTime(){return read('skipIntro/'+seriesView.id,60)}
+function setIntroTime(dir){
+ const index=introTimes.indexOf(introTime());
+ save('skipIntro/'+seriesView.id,introTimes[(index+introTimes.length+dir)%introTimes.length]);
+ episodeMenu(3)
+}
+function playPastIntro(){
+ startOffset=introTime();
+ return playEpisode(seriesView.seasons[seriesView.index].index)
+}
+function episodeMenu(index=0){
+ const s=seriesView.seasons[seriesView.index],e=s.episodes[s.index],key=e.versions[e.selected].key;
+ viewerPanel('episodeMenu',episodeSuffix(s,e),films[seriesView.id].name,[
+  ['episode:'+s.index,'Play'],['markEpisode',seen(seriesView.id,key)?'Mark unwatched':'Mark watched'],...(s.number>0&&s.siteNumber!==0&&e.number>0?[
+   ['skipIntro','Play past intro',stamp(introTime())],
+   ['introTime','Intro length','‹  '+introTime()+' s  ›']
+  ]:[]),['episodeList','Back']
+ ],index)
 }
 function playEpisode(i){
  const s=seriesView.seasons[seriesView.index],e=s.episodes[i];

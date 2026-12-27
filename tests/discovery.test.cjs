@@ -47,7 +47,7 @@ const item=(id,name,kind='film')=>({id:String(id),name,kind,year:'2014',remote:t
   item(952,'Friends','series'),item(953,'Breaking Bad','series'),a.films['24614']]}});
  a.details('20922');await a.similar();
  assert.equal(path,'/archive/category/suggestions/?type=series&ref=20922');
- assert.deepEqual(matches(),['951','24614']);assert(!a.films['950']);assert(!a.films['952']);
+ assert.deepEqual(matches().slice(0,2),['951','24614']);assert.equal(matches().length,12);assert(!matches().includes('20922'));assert.equal(new Set(matches()).size,12);assert(!a.films['950']);assert(!a.films['952']);
  a.back();a.mock(async()=>({items:[item(950,'Film only')]}));await a.similar();
  assert(matches().includes('24614'));assert(!matches().includes('950'));a.back();a.back();
  const items=[a.films['23989'],a.films['23988'],a.films['21236'],a.films['21239'],item(903,'TV','series'),item(904,'The Matrix'),item(905,'District 9')];
@@ -55,7 +55,7 @@ const item=(id,name,kind='film')=>({id:String(id),name,kind,year:'2014',remote:t
  a.mock(async (url,independent)=>{path=url;assert(independent);return {items}});
  a.details('23989');await a.similar();
  assert.equal(path,'/archive/category/suggestions/?type=film&ref=23989');
- assert.deepEqual([...d.querySelectorAll('.suggestion')].map(e=>e.dataset.act),['recommend:21236','recommend:905']);
+ assert.deepEqual(matches().slice(0,2),['21236','905']);assert(!matches().includes('23988'));assert(!matches().includes('904'));assert(matches().every(id=>a.films[id].kind==='film'));
  a.move(38);assert.equal(act(),'back');a.move(40);assert.equal(act(),'recommend:21236');a.back();
  let finish;a.mock(()=>new Promise(resolve=>finish=resolve));
  const pending=a.similar();a.back();finish({items:[item(902,'Stale')]});await pending;

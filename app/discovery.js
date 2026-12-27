@@ -103,15 +103,14 @@ function relatedTitles(id,suggestions){
  }
  const live=ids.length;
  if(live)adopt(ids.map(id=>suggestions.find(item=>item.id===id&&item.kind===f.kind)));
- if(!live){
+ if(ids.length<2*similarColumns){
   const codes=similarGenres(f),ranked=[];
   for(const item of Object.values(films)){
    if(item.kind!==f.kind||seen.has(item.id)||item.remote&&!item.image)continue;
-   const other=similarGenres(item),shared=other.filter(n=>codes.includes(n));
-   if(!shared.length)continue;
-   const fit=shared.length/(codes.length+other.length-shared.length);
+   const other=similarGenres(item);
    const gap=f.year&&item.year?Math.abs(Number(f.year)-Number(item.year)):20;
-   ranked.push({item,score:fit*12+shared.length*2+(item.rating||5)*.45-Math.min(gap,40)*.07})
+   const score=genreScore(codes,other,item.rating,gap);
+   if(score!==null)ranked.push({item,score})
   }
   ranked.sort((a,b)=>b.score-a.score);
   for(const row of ranked){
@@ -128,11 +127,11 @@ function drawSimilar(view){
   const f=films[v],label=f.name+(f.year?' ('+f.year+')':'');
   const attr=f.kind==='series'?posterAttribute(v):'data-film="'+v+'" ';
   const img='<img alt="" '+attr+'src="'+safe(f.remote&&!f.image?fallbackTitle(v):artFor(v))+'">';
-  return button('recommend:'+v,img+'<strong dir="auto">'+safe(f.name)+'</strong><span>'+safe(f.year||'')+
+  return button('recommend:'+v,img+(live&&live<ids.length?'<small class="matchSource">'+(ids.indexOf(v)<live?'Site':'Genre')+'</small>':'')+'<strong dir="auto">'+safe(f.name)+'</strong><span>'+safe(f.year||'')+
    (f.rating?'<b>★ '+safe(f.rating)+'</b>':'')+'</span>','suggestion',label)
  }).join('');
  const label=similarLabel(films[id]);
- const hint=ids.length?(live?'From the movie site':'Matching genres'):'';
+ const hint=ids.length?(live?(live===ids.length?'From the movie site':'Site picks + genres'):'Matching genres'):'';
  popup('similar','<section class="suggestions"><div class="cap"><i></i>'+label+'<span>'+hint+'</span></div><div class="suggestHeading"><h2 dir="auto">'+safe(films[id].name)+'</h2><strong dir="auto"></strong></div>'+
   (cards?'<div class="suggestGrid">'+cards+'</div>':'<p role="status">'+(view.loading?'Finding matches…':'No matches available right now.')+'</p>')+
   button('back','Back')+'</section>',index)

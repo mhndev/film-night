@@ -473,7 +473,7 @@ const showArt=(()=>{
  let observer;
  const pending=new Set(),active=new Map();
  function visible(el){
-  return el.isConnected&&!document.hidden&&!movie&&(modal?el.closest('#overlay')&&['detail','seasons','episodes'].includes(modal):!el.closest('#overlay'))
+  return el.isConnected&&!document.hidden&&!movie&&(modal?el.closest('#overlay')&&['detail','seasons','episodes','similar'].includes(modal):!el.closest('#overlay'))
  }
  async function pick(id){
   const key='show1/'+id;

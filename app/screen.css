@@ -325,3 +325,28 @@ body.watching #overlay{background:#000}
 .suggestHeading h2{flex-shrink:2;color:#dbdbe1}
 .suggestHeading strong{font-size:1.68vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .suggestHeading strong:not(:empty):before{content:' / ';margin-right:.9vw;color:#aaaab1}
+
+/* Remote-friendly settings and privacy screens */
+.viewerPanel{width:42vw;padding:2.1vw 2.45vw;background:#16171d;border-radius:1vw;box-shadow:0 1vw 6vw #000a}
+.viewerPanel h2{font-size:2.4vw;margin:.65vw 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.viewerPanel p{color:#bfc1cb;font-size:1.26vw;line-height:1.42;margin-bottom:1.25vw}
+.viewerItems{display:grid;gap:.34vw}
+.viewerItem{justify-content:space-between;font-size:1.46vw;font-weight:bold;padding:1.05vw 1.15vw;min-height:3.85vw;background:#ffffff0b;border-radius:.45vw}
+.viewerItem span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.viewerItem small{flex-shrink:0;font-size:1.15vw;color:#bfc1cb;font-weight:400}
+.viewerItem:focus{background:white;color:#101014}
+.viewerItem:focus small{color:#333744}
+.viewerName{background:#242730;color:white;border:2px solid #fff9;border-radius:.42vw;font-size:1.65vw;padding:.9vw;width:100%}
+.pinPanel{width:29vw;text-align:center}
+.pinPanel .cap,.pinPanel .pinPad button{justify-content:center}
+.pinPanel .pinDots{font-size:2vw;letter-spacing:.35vw;color:#fff}
+.pinPad{display:grid;grid-template-columns:repeat(3,1fr);gap:.6vw}
+body.locked #stage,body.locked #top{visibility:hidden}
+body.locked #overlay{background:#0b0c10}
+.suggestion{position:relative}
+.matchSource{position:absolute;top:.42vw;left:.42vw;background:#101014de;padding:.22vw .48vw;border-radius:.28vw;color:white;font-size:1vw}
+#caption span,.sample span{background:var(--caption-bg,#000b);font-size:var(--caption-size,2.25vw);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:.14vw .45vw}
+.player video::cue{background-color:var(--caption-bg,#000b);font-size:var(--caption-size,2.25vw)}
+.captionPanel .sample{background:linear-gradient(115deg,#384e65,#926656);height:10.2vw;margin:1.2vw 0;text-align:center;display:flex;align-items:center;justify-content:center;line-height:1.35;font-weight:bold;text-shadow:0 .09vw .24vw black}
+.captionPanel p{margin:1vw 0 0}
+#viewMenu .viewerItem:focus{color:#111;background:white}

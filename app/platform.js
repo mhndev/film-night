@@ -52,7 +52,7 @@ function createTVPlatform(adapter){
   target:adapter.target||document.documentElement?.dataset?.platform,
   connected:adapter.connected||(()=>true),key,register,page,nativePages:!!transport,
   exit:()=>adapter.exit(transport),
-  hosted:!!adapter.hosted,quickTest:adapter.quickTest!==false,
+  hosted:!!adapter.hosted,
   animatePreview:adapter.animatePreview||(()=>false),
   introduceSync:adapter.introduceSync||(()=>false)
  })

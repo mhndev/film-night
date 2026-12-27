@@ -16,7 +16,8 @@ args = parser.parse_args()
 def compare(target, spec, read):
     wanted = {'core.js': ROOT/'app/core.js'}
     if spec['builder'] != 'xcode':
-        for name in ('platform.js', 'catalog.js', 'launch.js', 'options.js', 'playback.js'):
+        for name in ('platform.js', 'catalog.js', 'launch.js', 'options.js', 'playback.js', 'watching.js', 'viewers.js',
+                     'feeds.js', 'series.js', 'sync.js', 'artwork.js', 'discovery.js', 'screen.css'):
             wanted[name] = ROOT/'app'/name
         wanted['adapter.js'] = ROOT/spec['adapter']
         if spec['builder'] != 'tizen' and f'data-platform="{target}"' not in read('index.html').decode():

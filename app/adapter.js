@@ -6,7 +6,6 @@ const tvPlatform=createTVPlatform({
  connected:()=>!!window.tizen,
  introduceSync:()=>!!window.tizen,
  animatePreview:()=>!!window.tizen,
- quickTest:false,
  registerKey:name=>window.tizen?.tvinputdevice.registerKey(name),
  exit:()=>window.tizen?.application.getCurrentApplication().exit()
 });

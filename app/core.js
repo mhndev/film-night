@@ -1,7 +1,17 @@
 'use strict';
 // Pure catalog logic shared by the TV web runtime and tvOS JavaScriptCore.
 const digits=s=>String(s??'').replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)&15)).replace(/٫/g,'.');
-function words(s){return digits(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'').replace(/ي|ى/g,'ی').replace(/ك/g,'ک').replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
+const normalizedText=new Map();
+function words(s){
+ const cached=normalizedText.get(s);
+ if(cached!==undefined)return cached;
+ const text=digits(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'').replace(/ي|ى/g,'ی').replace(/ك/g,'ک').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ if(typeof s==='string'&&s.length<200){
+  if(normalizedText.size>=24000)normalizedText.delete(normalizedText.keys().next().value);
+  normalizedText.set(s,text)
+ }
+ return text
+}
 function norm(s){return words(s).replace(/ /g,'')}
 function distance(a,b,limit=Infinity){
  if(Math.abs(a.length-b.length)>limit)return limit+1;
@@ -18,14 +28,25 @@ function distance(a,b,limit=Infinity){
  }
  return prev[b.length]
 }
+const titleTokens=new Map();
+function titleParts(name){
+ if(titleTokens.has(name))return titleTokens.get(name);
+ const t=words(name),v=t.replace(/^(the|an|a) /,'');
+ const parts={t,n:v.replace(/ /g,''),w:v.split(' '),flat:t.replace(/ /g,'')};
+ if(titleTokens.size>=18000)titleTokens.delete(titleTokens.keys().next().value);
+ titleTokens.set(name,parts);return parts
+}
+let queryParts;
 function titleScore(raw,name,literalOnly=false){
  if(!name)return 0;
- const t=words(name),v=t.replace(/^(the|an|a) /,''),n=v.replace(/ /g,''),key=raw.replace(/ /g,''),k=raw.replace(/^(the|an|a) /,'').replace(/ /g,'');
- if(t===raw||t.replace(/ /g,'')===key)return 1200;
+ const {t,n,w,flat}=titleParts(name);
+ if(queryParts?.raw!==raw)queryParts={raw,key:raw.replace(/ /g,''),k:raw.replace(/^(the|an|a) /,'').replace(/ /g,''),wanted:raw.split(' ').filter(z=>z&&!['the','an','a','of','and'].includes(z))};
+ const {key,k,wanted}=queryParts;
+ if(t===raw||flat===key)return 1200;
  if(k&&k===n)return 1160;
  if(!k)return 0;
  if(n.startsWith(k))return 1000-Math.min(90,n.length-k.length);
- let w=v.split(' '),wanted=raw.split(' ').filter(z=>z&&!['the','an','a','of','and'].includes(z));
+
  if(wanted.length&&wanted.every(part=>w.some(z=>z.startsWith(part))))return 875-Math.min(95,n.length);
  if(n.includes(k))return 760-Math.min(80,n.length);
  if(literalOnly||k.length<4||k.length>60)return 0;
@@ -103,4 +124,29 @@ function createCatalogSearch(json){
   const family=lookupFamily(term,keys,families,movies,terminator);
   return rankTitles(term,ids,movies,aliases,family?.ids||[])
  }
+}
+
+// The provider identifies versions by stream ID. Never infer the next cut from DOM order.
+function nextRegular(seasons,si,ei){
+ const s=seasons[si],e=s?.episodes[ei];
+ if(!e||s.siteNumber===0||!(s.number>0&&e.number>0))return null;
+ const same=s.episodes[ei+1],target=same?s:seasons[si+1];
+ if(!target||(!same&&target.number!==s.number+1))return null;
+ const next=same||target.episodes[0];
+ if(!next||next.number!==(same?e.number+1:1))return null;
+ const source=e.versions[e.selected],cut=source?.cut??source?.label;
+ const cuts=next.versions.filter(v=>(v.cut??v.label)===cut);
+ if(!cut||cuts.length!==1)return null;
+ return {si:same?si:si+1,ei:same?ei+1:0,version:next.versions.indexOf(cuts[0])}
+}
+function progressState(at,duration,ended,intentional){
+ if(!Number.isFinite(at)||!Number.isFinite(duration)||duration<=0)return 'ignore';
+ if(!ended&&at<10&&!intentional)return 'ignore';
+ if(ended||duration-at<8)return 'watched';
+ return 'continue'
+}
+function genreScore(codes,other,rating,yearGap){
+ const shared=other.filter(n=>codes.includes(n)).length;
+ if(!shared)return null;
+ return shared/(codes.length+other.length-shared)*12+shared*2+(rating||5)*.45-Math.min(yearGap,40)*.07
 }

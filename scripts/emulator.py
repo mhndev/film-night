@@ -64,7 +64,7 @@ def main():
     capture('home',delay=9)
     capture('details',[22,23])
     capture('back',[4])
-    capture('settings',[19,21,21,23])
+    capture('settings',[19,21,21,23,20,20,20,20,20])
     focused()
     shell('input','keyevent','23')
     time.sleep(6)

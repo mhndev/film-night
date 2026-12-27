@@ -102,39 +102,47 @@ function publishFeed(name){
   const current=zone==='rail'&&y===row?before[x]:null;
   rows[row].ids=next;
   if(current&&next.includes(current))x=next.indexOf(current);
-  if(isMovieFeed(name)){
-   // Appending more pages should not reload visible posters.
-   const start=Number(track.dataset.start)||0;
-   if(![...track.children].every((b,i)=>b.dataset.act.endsWith(':'+next[start+i])))track.replaceChildren();
-   position();return
-  }
-  const append=before.length<=next.length&&before.every((id,i)=>next[i]===id);
-  if(!append){track.innerHTML='';offsets[row]=0}
-  const start=append?before.length:0;
-  track.insertAdjacentHTML('beforeend',next.slice(start).map((id,i)=>poster(id,row+'-'+(start+i))).join(''));
-  showArt.watch(stage);position()
+  const start=Number(track.dataset.start)||0;
+  if(![...track.children].every((b,i)=>b.dataset.act.endsWith(':'+next[start+i])))track.replaceChildren();
+  position()
  }else if(page===(isMovieFeed(name)?3:2)&&(!filter||filters[filter]===name)){
   const current=zone==='grid'?result[x]:null,next=selectResults();
-  if(page===3){
-   if(current&&next.includes(current))x=next.indexOf(current);
-   result=next;
-   const el=$('.grid'),start=Number(el.dataset.start)||0;
-   if(![...el.children].every((b,i)=>b.dataset.act?.endsWith(':'+next[start+i])))el.replaceChildren();
-   drawMovieGrid();loadPosters();position();return
-  }
-  if(result.length&&result.every((id,i)=>next[i]===id)){
-   const start=result.length;
-   result=next;
-   $('.grid').insertAdjacentHTML('beforeend',next.slice(start).map((id,i)=>poster(id,start+i)).join(''));
-   loadPosters();showArt.watch(stage)
-  }else{
-   if(current&&next.includes(current))x=next.indexOf(current);
-   grid()
-  }
-  position()
+  if(current&&next.includes(current))x=next.indexOf(current);
+  result=next;
+  const el=$('.grid'),start=Number(el.dataset.start)||0;
+  if(![...el.children].every((b,i)=>b.dataset.act?.endsWith(':'+next[start+i])))el.replaceChildren();
+  drawMovieGrid();loadPosters();showArt.watch(stage);position()
  }
 }
 // Series combine two site listings. Movies follow the Iran vote chart alone.
+const feedQueue=[],feedTransfers=new Set();
+let feedsPaused=false;
+function pauseFeeds(){
+ feedsPaused=true;
+ for(const controller of feedTransfers)controller.abort();
+ for(const req of feedQueue.splice(0))req.reject(Error('Paused'))
+}
+function resumeFeeds(){
+ if(!feedsPaused||movie||document.hidden)return;
+ feedsPaused=false;
+ refreshFeeds()
+}
+function drainPages(){
+ if(feedsPaused||document.hidden||movie)return;
+ while(feedQueue.length&&feedTransfers.size<2){
+  const current=page===1?rows[y]?.name:filters[filter];
+  const index=feedQueue.findIndex(req=>req.name===current);
+  const req=feedQueue.splice(Math.max(0,index),1)[0],controller=new AbortController();
+  feedTransfers.add(controller);
+  Promise.resolve().then(()=>memberPage(req.url,true,controller.signal)).then(req.resolve,req.reject).finally(()=>{
+   feedTransfers.delete(controller);drainPages()
+  })
+ }
+}
+function feedPage(url,name){
+ if(feedsPaused||movie||document.hidden)return Promise.reject(Error('Paused'));
+ return new Promise((resolve,reject)=>{feedQueue.push({url,name,resolve,reject});drainPages()})
+}
 async function loadIranian(name,feed){
  const movies=name===iranianMovies,kind=feed.kind||'series';
  // Resume an interrupted first movie sync. A refresh keeps its complete
@@ -158,7 +166,7 @@ async function loadIranian(name,feed){
   if(document.hidden||movie)return;
   const path=feed.sources[state.source];
   const url=path(state.page);
-  const html=await memberPage(url,true);
+  const html=await feedPage(url,name);
   if(needsLogin(html))throw Error('Sign in');
   const {items,next}=parseCatalog(html,url);
   const titles=items.filter(f=>f.kind===kind);
@@ -185,7 +193,7 @@ async function loadMovieCollection(name,feed,fresh){
  const ids=new Set(fresh?shelves[name]:[]);
  let pages=fresh?feed.pages:0,archivePages=fresh?feed.archivePages:0;
  const readPage=async(url,expected)=>{
-  const html=await memberPage(url,true);
+  const html=await feedPage(url,name);
   if(needsLogin(html))throw Error('Sign in');
   const {items,next}=parseCatalog(html,url);
   const filmsOnly=items.filter(f=>f.kind==='film');
@@ -232,7 +240,7 @@ async function loadMovieCollection(name,feed,fresh){
 }
 async function loadFeed(name,more=false){
  const feed=liveFeeds[name];
- if(!feed||feed.busy||!tvPlatform.connected()||document.hidden||movie||Date.now()<feed.retry)return;
+ if(feedsPaused||!feed||feed.busy||!tvPlatform.connected()||document.hidden||movie||Date.now()<feed.retry)return;
  const fresh=feed.at&&Date.now()>=feed.at&&Date.now()-feed.at<(feed.lifetime||feedLifetime);
  const prefilling=feed.auto>feed.pages||(feed.sources&&feed.more)||(feed.archive&&feed.archivePages<moviePrefill);
  if(fresh&&(!feed.more||!more&&!prefilling))return;
@@ -248,7 +256,7 @@ async function loadFeed(name,more=false){
   for(let n=0;n<batch&&hasNext;n++){
    if(document.hidden||movie)throw Error('Paused');
    const url=feedPath(feed,pages+1);
-   const html=await memberPage(url,true);
+   const html=await feedPage(url,name);
    if(needsLogin(html))throw Error('Sign in');
    const data=parseCatalog(html,url);
    const entries=data.items.filter(f=>f.kind==='series');
@@ -268,7 +276,7 @@ async function loadFeed(name,more=false){
   }
   publishFeed(name)
  }catch(_){
-  feed.error=true;feed.retry=Date.now()+30000
+  if(!feedsPaused&&!movie&&!document.hidden){feed.error=true;feed.retry=Date.now()+30000}
  }finally{feed.busy=false;feedLabels()}
 }
 function afterFeedLogin(){
@@ -285,7 +293,7 @@ function extendFeed(name,index,length){
 function startFeeds(){
  if(!tvPlatform.connected())return;
  refreshFeeds();
- document.addEventListener('visibilitychange',refreshFeeds);
+ document.addEventListener('visibilitychange',()=>document.hidden?pauseFeeds():resumeFeeds());
  setInterval(()=>{if(!modal&&[1,2,3].includes(page))refreshFeeds()},15*60*1000)
 }
 

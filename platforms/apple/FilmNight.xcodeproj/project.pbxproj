@@ -17,7 +17,7 @@
   A0000000000000000000000B = {isa = XCConfigurationList; buildConfigurations = (A0000000000000000000000E,); defaultConfigurationName = Debug; };
   A0000000000000000000000C = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A0000000000000000000000F,A00000000000000000000010,); runOnlyForDeploymentPostprocessing = 0; };
   A0000000000000000000000D = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000011,); runOnlyForDeploymentPostprocessing = 0; };
-  A0000000000000000000000E = {isa = XCBuildConfiguration; name = Debug; buildSettings = { GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Film Night"; PRODUCT_NAME = FilmNight; PRODUCT_BUNDLE_IDENTIFIER = io.github.mhndev.filmnight; TARGETED_DEVICE_FAMILY = 3; SUPPORTED_PLATFORMS = "appletvsimulator appletvos"; MARKETING_VERSION = 2.31.0; CURRENT_PROJECT_VERSION = 1; CODE_SIGN_STYLE = Automatic; }; };
+  A0000000000000000000000E = {isa = XCBuildConfiguration; name = Debug; buildSettings = { GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Film Night"; PRODUCT_NAME = FilmNight; PRODUCT_BUNDLE_IDENTIFIER = io.github.mhndev.filmnight; TARGETED_DEVICE_FAMILY = 3; SUPPORTED_PLATFORMS = "appletvsimulator appletvos"; MARKETING_VERSION = 2.32.0; CURRENT_PROJECT_VERSION = 1; CODE_SIGN_STYLE = Automatic; }; };
   A0000000000000000000000F = {isa = PBXBuildFile; fileRef = A00000000000000000000007; };
   A00000000000000000000010 = {isa = PBXBuildFile; fileRef = A00000000000000000000008; };
   A00000000000000000000011 = {isa = PBXBuildFile; fileRef = A00000000000000000000009; };
