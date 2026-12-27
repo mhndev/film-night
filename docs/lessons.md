@@ -4,7 +4,7 @@
 
 The acceptance test was simple. Turn off the development computer, sit on the sofa, find a movie with the remote and play it with sound. Then press Back and land on the poster you chose. Several prototypes passed one part of that test and failed another.
 
-These notes cover the decisions through version 2.28.0. The physical reference was a Samsung QN90F reporting Tizen 10.0. The earliest experiments predate the first Git snapshot. For later changes the links below point to code, repeatable checks and release notes. Measurements describe individual runs.
+These notes cover the decisions through version 2.29.0. The physical reference was a Samsung QN90F reporting Tizen 10.0. The earliest experiments predate the first Git snapshot. For later changes the links below point to code, repeatable checks and release notes. Measurements describe individual runs.
 
 | What went wrong | Start here |
 | --- | --- |
@@ -222,3 +222,9 @@ The shared part is easiest to test with a bundled title list, local posters and 
 An HLS segment request can exhaust its retries even when the viewer has several minutes left to play. Closing the player on every fatal network error threw that reserve away. [The player](../app/playback.js) now keeps the media source for temporary network failures after startup, waits and resumes loading at the current position. It reports the playable range under the playhead, ignoring later segments across a gap.
 
 To reproduce the test, loop the silent clip into a local HLS VOD playlist longer than ten minutes. Serve the fixture on loopback. Pause near the start, confirm the counter advances and switch from five to ten minutes. Block new requests and verify that playback and a ten-second skip work inside the buffered range. In a separate run, limit one segment to 32,000 bytes per second and return HTTP 503 seven times on the next one before restoring it. The desktop test continued playing from the earlier segments and filled the buffer again without changing the paused position. Real footage may use the TV's available memory much sooner than the low-bitrate test video.
+
+## A television display profile can still run a phone operating system
+
+A widescreen Android emulator caught the density bug, but that run used a general Android system image. The next test installed the official Android TV API 36 image, verified `android.hardware.type.television` and `android.software.leanback_only`, resolved each TV launcher activity and sent remote keys. We verified the pictures after each step. An APK can install while its launcher or Back behavior still needs work.
+
+Both APKs passed in that environment. They share a WebView host. Amazon-specific behavior needs a separate Fire TV check. Similarly, a browser can exercise the LG menu without proving its webOS service works. These differences are the reason the [test instructions](adapters.md) name the actual system used.

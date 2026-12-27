@@ -2,7 +2,7 @@
 
 A movie app you control with the TV remote. **Samsung Tizen is the hardware-tested version.** You can also build for Android TV, Google TV, Android-based Fire TV, LG webOS, Titan OS, web browsers and Apple TV. These new targets are experimental. Start with the silent test clip before signing in.
 
-[AI setup prompt](#install-with-an-ai-assistant) · [Engineering lessons](docs/lessons.md) · [Screenshots](#screenshot-gallery) · [Install on Samsung](docs/samsung.md) · [Use the remote](Remote%20guide.md) · [Check a model](docs/compatibility.md) · [Troubleshoot](docs/support.md) · [Choose your TV](#choose-your-tv)
+[AI setup prompt](#install-with-an-ai-assistant) · [Engineering lessons](docs/lessons.md) · [Screenshots](#screenshot-gallery) · [Install on Samsung](docs/samsung.md) · [Use the remote](Remote%20guide.md) · [Check a model](docs/compatibility.md) · [Troubleshoot](docs/support.md) · [Choose your TV](#choose-your-tv) · [Adapters and simulator tests](docs/adapters.md)
 
 ![Film Night home screen with the Play button focused, a featured film and a row of posters](docs/home.png)
 
@@ -26,9 +26,9 @@ Look under **Settings → System → About** or **Support → TV information**. 
 | What the TV reports | Build target | What you get |
 | --- | --- | --- |
 | Samsung Tizen | [samsung](docs/samsung.md) | Signed WGT for the TVs on your certificate. Previous versions played movies on a QN90F. |
-| Android TV or Google TV | [android](docs/ports.md#android-tv-and-fire-os) | Debug APK. Home, remote navigation and silent video tested in an Android emulator. |
-| Amazon Fire OS, Android-based | [fireos](docs/ports.md#android-tv-and-fire-os) | Separate debug APK. Signature checked. Excludes Vega OS. |
-| LG webOS TV | [webos](docs/ports.md#lg-webos-tv) | IPK with an on-TV service. Package inspected. |
+| Android TV or Google TV | [android](docs/ports.md#android-tv-and-fire-os) | Debug APK. Details, remote navigation, silent playback and Back checked in the API 36 Android TV emulator. |
+| Amazon Fire OS, Android-based | [fireos](docs/ports.md#android-tv-and-fire-os) | Separate debug APK tested on Android TV. Actual Fire OS testing is pending. Excludes Vega OS. |
+| LG webOS TV | [webos](docs/ports.md#lg-webos-tv) | IPK inspected. Browser interface tested. LG service and TV testing pending. |
 | Titan OS | [titan](docs/ports.md#titan-os-and-web) | Hosted HTML5 app. Desktop-tested. Requires hosting and a supported launcher. |
 | Apple TV box with tvOS 17+ | [appletv or appletv-sim](docs/ports.md#apple-tv) | Native SwiftUI preview with fewer features. Both builds compiled. Device signing required. |
 | Other modern TV browser | [web](docs/ports.md#titan-os-and-web) | Hosted browser preview. No guarantee of installation, sign-in or streaming. |
@@ -44,7 +44,7 @@ On Samsung, follow the [installation guide](docs/samsung.md). Enter the computer
 
 The original test on a Samsung QN90F could open the movie site in the TV browser. Selecting small links with a pointer, switching tabs and controlling the site's player from the sofa made a simple movie night hard. An always-on computer would have solved some integration problems but would have made watching depend on another device.
 
-The original Samsung Tizen app and the other web-based builds share one interface. Apple TV uses native controls and imports the same starting catalog. Every screen has a selected control reachable with the remote. The app reads supported movie pages in its own session and plays video in its own player, so the same buttons work across titles. This also makes the app dependent on the site's page structure. If that changes, a developer may need to update the integration.
+The original Samsung Tizen app and the other web-based builds share one interface. Apple TV uses native controls and runs the same [catalog search and ranking code](app/core.js) over the bundled data. Every screen has a selected control reachable with the remote. The app reads supported movie pages in its own session and plays video in its own player, so the same buttons work across titles. This also makes the app dependent on the site's page structure. If that changes, a developer may need to update the integration.
 
 ### What took us from a browser tab to a TV app
 
@@ -150,6 +150,12 @@ In **Search → Director**, press **Left** and enter **MI**. Press **Play/Pause*
 - **Seeking** doubles every two seconds to 2×, 4×, 8×, 16× and 32×. These numbers scale preview movement. Video resumes at normal speed.
 - **Playback** supports compatible HLS and direct video. Track choices depend on the stream. If a title fails, use the built-in test player and [diagnostic table](docs/support.md).
 
+## One core and separate adapters
+
+[The build registry](platforms/targets.json) selects the package type and a local adapter for each TV system. Web builds share the interface, controls and player. Apple TV shares the catalog and search logic through JavaScriptCore and provides its own interface and player.
+
+See [how to add a platform and repeat the emulator checks](docs/adapters.md). The [test gallery](docs/ports.md#android-emulator-checks) shows the Android TV and Fire OS packages running on the same Android TV emulator.
+
 ## Start developing
 
 Run from the root of the checkout with Node 24, npm and Python 3 installed.
@@ -178,6 +184,6 @@ For a first installation, copy the [AI setup prompt](#install-with-an-ai-assista
 
 ## Versions and privacy
 
-The [v2.7.3 tag](https://github.com/mhndev/film-night/tree/v2.7.3) preserves the original reference TV snapshot. **2.28.0** adds [buffer controls](#streaming-on-a-slow-connection) and temporary network recovery. **2.27.0** adds the [multi-platform builds](docs/ports.md). **2.26.0** adds alternate movie names and a Similar movies grid. **2.25.0** handles spacing and minor typos in collection searches, adds playlist search and makes empty filtered results easier to fix. **2.24.0** adds eight collections and looks up other numbered sequels on demand. **2.23.0** prioritizes matching films and adds a collection row in movie details. **2.22.0** adds live Drama and New releases collections. **2.21.1** removes the Dubbed in Persian row and filter while keeping the films and audio choices. **2.21.0** expands Movie classics and Animation on Home, in Movies and in Search. **2.20.0** keeps movie frames inside a smaller widescreen preview and updates the German picks. **2.19.0** adds English and German practice rows and links to the language archives. **2.18.0** adds the Iranian movie archive and saves the download in stages. **2.17.0** extends scene previews to 32× in both directions. **2.16.0** adds seek previews through 4×. **2.15.0** keeps name suggestions in place as website matches arrive. **2.14.0** expands Iranian series and loads Popular automatically. **2.13.0** adds show sorting and director and producer search. **2.12.0** expands both series rows with live website pages. **2.11.0** adds [reviewed series posters and offline fallbacks](docs/artwork.md). **2.10.0** replaces video previews with cached posters. **2.9.0** shows season and episode titles in the menus and player. **2.8.1** uses episode frames for season covers. **2.8.0** adds season navigation and keeps 32× seeking. **2.7.5** reaches a maximum seek speed of 32× after ten seconds in either direction.
+The [v2.7.3 tag](https://github.com/mhndev/film-night/tree/v2.7.3) preserves the original reference TV snapshot. **2.29.0** shares search across platforms and adds [build adapters and emulator checks](docs/adapters.md). **2.28.0** adds [buffer controls](#streaming-on-a-slow-connection) and temporary network recovery. **2.27.0** adds the [multi-platform builds](docs/ports.md). **2.26.0** adds alternate movie names and a Similar movies grid. **2.25.0** handles spacing and minor typos in collection searches, adds playlist search and makes empty filtered results easier to fix. **2.24.0** adds eight collections and looks up other numbered sequels on demand. **2.23.0** prioritizes matching films and adds a collection row in movie details. **2.22.0** adds live Drama and New releases collections. **2.21.1** removes the Dubbed in Persian row and filter while keeping the films and audio choices. **2.21.0** expands Movie classics and Animation on Home, in Movies and in Search. **2.20.0** keeps movie frames inside a smaller widescreen preview and updates the German picks. **2.19.0** adds English and German practice rows and links to the language archives. **2.18.0** adds the Iranian movie archive and saves the download in stages. **2.17.0** extends scene previews to 32× in both directions. **2.16.0** adds seek previews through 4×. **2.15.0** keeps name suggestions in place as website matches arrive. **2.14.0** expands Iranian series and loads Popular automatically. **2.13.0** adds show sorting and director and producer search. **2.12.0** expands both series rows with live website pages. **2.11.0** adds [reviewed series posters and offline fallbacks](docs/artwork.md). **2.10.0** replaces video previews with cached posters. **2.9.0** shows season and episode titles in the menus and player. **2.8.1** uses episode frames for season covers. **2.8.0** adds season navigation and keeps 32× seeking. **2.7.5** reaches a maximum seek speed of 32× after ten seconds in either direction.
 
 The source and its history are public. Build and sign locally for your own TV. Device-specific widgets, passwords, private signing keys, sessions, diagnostics and personal network settings stay outside Git. Keep a separate secure backup of the Samsung author certificate and its password. A clone alone cannot sign an update as the original author.

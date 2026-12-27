@@ -6,6 +6,8 @@
 
 Run `python3 scripts/build.py --help` for the target list. Read the [platform guide](ports.md) before installing SDKs or connecting to a device. The [build driver](../scripts/build.py) stages only runtime assets. The [platform adapter](../app/platform.js) handles remote keys, app exit and local page transports. The [catalog exporter](../scripts/catalog.cjs) feeds the native Apple app. Run `npm test` before rebuilding affected targets. Test each package on its own OS before promoting its compatibility status.
 
+Read the [adapter contract and simulator instructions](adapters.md). After building, run `python3 scripts/check-builds.py TARGET` for the outputs you intend to use. Check the [Apple TV action](https://github.com/mhndev/film-night/actions/workflows/tvos.yml) separately from the local JS tests.
+
 ## Reproduce the Samsung build
 
 Clone the repository locally. See the [engineering field notes](lessons.md) for the failures behind the regression tests. The reference environment used macOS, Node 24, npm 12, Python 3.13, Tizen CLI 2.5.25 and SDB 4.2.36. The CLI must have access to your Samsung signing profile. The app itself uses plain HTML, CSS and JavaScript. No server, npm runtime or transpiler is deployed to the TV.
@@ -32,6 +34,8 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | --- | --- |
 | [app/config.xml](../app/config.xml) | Tizen TV profile, identity, version, privileges and network permissions |
 | [app/index.html](../app/index.html) | Script order and containers. These classic scripts share a scope. Keep launch.js last. |
+| [app/core.js](../app/core.js) | Catalog normalization, aliases, fuzzy matching, families and ranking on web and Apple TV |
+| [app/platform.js](../app/platform.js) and [targets](../platforms/targets.json) | Adapter contract and build selection |
 | [app/launch.js](../app/launch.js) | Views, focus zones, key handling, dialogs and navigation state |
 | [app/screen.css](../app/screen.css) | TV layout, focus, poster grids, player and captions |
 | [app/library.js](../app/library.js) and [art](../app/art) | Seed metadata, shelves, posters and wide backgrounds. IDs link catalog items to files. |

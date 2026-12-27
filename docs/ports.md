@@ -22,7 +22,7 @@ python3 scripts/build.py android fireos
 
 The [builder](../scripts/build.py) stages runtime files into `dist/`, replaces the selected generated folders, prints the output paths and returns a failure if any target failed. Build multiple targets in one command to avoid concurrent access to shared resources. The builder does not install, publish or host anything. Keep personal files out of `dist/`. Use the same signing identity for subsequent installations. Deleting the app to change signatures may erase local data.
 
-**What has been verified** — All eight target names built on a Mac. Only the Samsung QN90F has verified real movie playback, on a prior release. An Android emulator and a desktop browser checked local video. No new target has passed an end-to-end account and online playback test on a physical TV. A working home screen alone cannot prove this.
+**What has been verified** — All eight target names built on a Mac. Only the Samsung QN90F has verified real movie playback, on a prior release. The Android TV emulator ran both APKs. A browser checked the staged interfaces for Android, Fire OS, LG, Titan and generic web at 16:9. See [adapter tests](adapters.md) for what each check proves. No new target has passed an end-to-end account and online playback test on a physical TV. A working home screen alone cannot prove this.
 
 ## Samsung Tizen
 
@@ -63,7 +63,11 @@ Disable debugging after testing. Both APKs are locally debug-signed development 
 | --- | --- |
 | ![Android emulator home screen](android-home.png) | ![Android emulator with the silent clip paused](android-playback.png) |
 
-These captures come from an Android API 36 emulator at 1920 × 1080 with a television display profile. It used the general Android system image. The test did not cover a physical remote, the Android TV launcher or Fire OS.
+| Android TV details | Fire OS APK on the Android TV emulator |
+| --- | --- |
+| ![Details panel on Android TV](android-details.png) | ![Fire OS APK playing the local video on the Android TV emulator](fireos-on-android.png) |
+
+These captures use the official Android TV API 36 x86_64 image at 1920 × 1080. The device reported the television and Leanback-only features. Both packages resolved the TV launcher activity and responded to D-pad, Select, Pause and Back. The captures use a silent local clip. No Fire OS system image, Google TV launcher, real remote or provider login was tested. [Repeat the checks](adapters.md#android-tv-emulator).
 
 ## LG webOS TV
 
@@ -82,7 +86,7 @@ On the TV follow [LG Developer Mode](https://webostv.developer.lge.com/develop/g
 ```sh
 ares-setup-device
 ares-novacom --device livingroom --getkey
-ares-install -d livingroom dist/webos/io.github.mhndev.filmnight_2.28.0_all.ipk
+ares-install -d livingroom dist/webos/io.github.mhndev.filmnight_2.29.0_all.ipk
 ares-launch -d livingroom io.github.mhndev.filmnight
 ```
 
@@ -114,7 +118,7 @@ open platforms/apple/FilmNight.xcodeproj
 
 The command exports the shared catalog, artwork and silent clip to `dist/apple-res/`. Keep that directory when running Xcode. Device and simulator bundles are `dist/appletv/FilmNight.app` and `dist/appletv-sim/FilmNight.app`. Both command-line builds have signing disabled. For hardware choose your team and a unique bundle ID in Signing & Capabilities, pair your Apple TV in Xcode and run the target. For a simulator install the matching runtime and choose a tvOS simulator. Distribution also needs production art, signing and review.
 
-Online playback requests a five-minute buffer from AVPlayer. The web player’s Buffer tab is unavailable on tvOS. The [native preview](../platforms/apple/FilmNight.swift) supports poster rows, local search and aliases, related collection entries, on-device My List, episode groups, a silent test and an experimental [site client](../platforms/apple/Provider.swift) for direct HTTPS MP4 or HLS sources. The app keeps its session in memory. Use **Clear session** to remove it. No password is bundled. Live catalog refresh, website list sync, the Samsung season carousel and custom seek previews are absent. First-visit JavaScript and media requiring special headers or cookies may prevent streaming.
+Online playback requests a five-minute buffer from AVPlayer. The web player’s Buffer tab is unavailable on tvOS. The [shared search code](../app/core.js) runs inside JavaScriptCore. [Run the remote test](adapters.md#apple-tv-simulator). The [native preview](../platforms/apple/FilmNight.swift) supports poster rows, local search and aliases, related collection entries, on-device My List, episode groups, a silent test and an experimental [site client](../platforms/apple/Provider.swift) for direct HTTPS MP4 or HLS sources. The app keeps its session in memory. Use **Clear session** to remove it. No password is bundled. Live catalog refresh, website list sync, the Samsung season carousel and custom seek previews are absent. First-visit JavaScript and media requiring special headers or cookies may prevent streaming.
 
 ## Verify a model
 

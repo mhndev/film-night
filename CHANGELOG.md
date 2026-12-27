@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.29.0 — Shared catalog and TV adapters
+
+- Select one adapter per web build from [the target registry](platforms/targets.json). Apple TV uses the same search, aliases, fuzzy matches and collection ranking through JavaScriptCore while keeping its native interface and player.
+- Built eight targets and passed 35 automated checks. Verified both APKs on the [Android TV emulator](docs/ports.md#android-emulator-checks) with a silent clip. Checked details and Back in the Samsung simulator and exercised five staged interfaces in desktop Chromium.
+- Added repeatable remote checks for Android TV and Apple TV. The [adapter guide](docs/adapters.md) records the limits of each check. This release has no new physical TV or live streaming results.
+
 ## 2.28.0 — Buffer video while paused
 
 - Choose a one, five or ten minute rolling target in the web player. The default is five minutes. The progress bar shows how much is actually ready. On Apple TV the native player requests five minutes from the system.
