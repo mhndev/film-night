@@ -127,6 +127,32 @@ filmFamily('Lethal Weapon',['Lethal Weapon','اسلحه مرگبار'],[
 for(const [name,aliases,items] of moreFilmFamilies){
  filmFamily(name,[name,...aliases],items.map(([id,title,year,rating,art,slug,codes,size])=>[id,title,year,rating,art,null,slug,codes,size]))
 }
+// A combined collection shares the original film IDs, so saved items and
+// progress work from either the full timeline or a particular series.
+const combinedById=new Map(),combinedByKey=new Map();
+function combineFamilies(key,name,aliases,cover,series){
+ const ids=[],labels=new Map();
+ for(const [first,label] of series){
+  for(const id of familyById.get(String(first)).ids){
+   ids.push(id);labels.set(id,label)
+  }
+ }
+ ids.sort((a,b)=>Number(films[a].year)-Number(films[b].year));
+ const family={key,name,ids,cover:String(cover),labels,aliases:[name,...aliases].map(words)};
+ combinedByKey.set(key,family);
+ for(const id of ids)combinedById.set(id,family);
+ // The native details view uses the first matching collection.
+ filmFamilies.unshift(family)
+}
+combineFamilies('spider-man','Spider-Man',['Spider','مرد عنکبوتی','اسپایدرمن'],5690522,[
+ [9162,'Tobey Maguire'],[10734,'Andrew Garfield'],[33337,'Tom Holland'],[1493748,'Spider-Verse']
+]);
+function mainFamily(id){return combinedById.get(id)||familyById.get(id)}
+function detailFamily(id){
+ const selected=page===3&&filters[filter]==='Collections'?familyById.get(result[x]):null;
+ return selected?.ids.includes(id)?selected:collectionFor(id)
+}
+
 // Some collections have known releases but no verified provider IDs in the
 // bundle. Keep their browse keys separate from playable, saveable film IDs.
 const lookupCollections=[{
@@ -221,6 +247,9 @@ familyKeys.unshift({alias:'jurassic world',key:'jurassicworld',ids:familyById.ge
 // Advertise only distinctive prefixes. Each alias can use the site's full title
 // for lookup while keeping the viewer's text and the selected film unchanged.
 const quickFamilies=[
+ ['spider-man',{'spiderman':3,'spider':6,'مردعنکبوتی':5,'اسپایدرمن':6}],
+ ['spider-verse',{'spiderverse':7,'spidermananimated':11,'animatedspiderman':11,'milesmorales':5}],
+ ['the amazing spider-man',{'amazingspiderman':5,'theamazingspiderman':8,'tasm':4}],
  ['doctor strange',{'drstrange':3,'doctorstrange':7}],
  ['resident evil',{'re':2,'resevil':4,'residentevil':3,'biohazard':5}],
  ['resident evil',{'reanimated':3,'recgi':3,'residentevilanimated':13,'residentevilanimation':13,'residentevilcgi':13,'animatedresidentevil':9}],
@@ -231,6 +260,8 @@ for(const [query,prefixes] of quickFamilies){
   entry.query=query;entry.minimum=prefixes[entry.key]
  }
 }
+// Actor aliases are local shortcuts. Send the movie title to the site.
+for(const entry of familyKeys)if(!entry.query&&combinedById.has(entry.ids[0]))entry.query=combinedById.get(entry.ids[0]).key;
 // Star Wars episode numbers follow story order. Its strip still follows release order.
 for(const entry of familyKeys)if(entry.ids===familyById.get('21358').ids)entry.numbers=[3,4,5,0,1,2,6,7,8];
 function familyQuery(term){return lookupCollectionTerm(term)||lookupFamily(term,familyKeys,filmFamilies,films,familyById.get('23988').ids)}
@@ -244,7 +275,7 @@ function numberedFilm(f){
  return {root:match[1].replace(/:$/,''),n}
 }
 function collectionFor(id,extra=[]){
- if(familyById.has(id))return familyById.get(id);
+ if(familyById.has(id))return mainFamily(id);
  const film=films[id];
  if(film.kind!=='film'||!film.year)return;
  const group=lookupCollections.find(g=>releaseIndex(g,film)>=0);

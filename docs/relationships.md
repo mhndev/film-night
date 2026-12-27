@@ -4,7 +4,7 @@
 
 On the details page, open **Similar shows** or **Similar movies**. Gold badges identify the relationship. Follow the first poster from *Breaking Bad* to [*Better Call Saul*](https://ce.amc.com/series/better-call-saul) when available, or open Similar from the spin-off to find the original. Press **Back** to return to the same poster.
 
-These tables describe the links in version 2.34.0. Availability depends on the movie site. Only a unique title and premiere year match earns a TV badge. The app searches for up to two missing shows per visit, so large groups can have more links than the screen displays. Film links go to the first installment of the related collection.
+These tables describe the links in version 2.36.0. Availability depends on the movie site. Only a unique title and premiere year match earns a TV badge. The app searches for up to two missing shows per visit, so large groups can have more links than the screen displays. Film links go to the first installment of the related collection.
 
 ## TV shows (49)
 
@@ -60,7 +60,7 @@ These tables describe the links in version 2.34.0. Availability depends on the m
 | Yellowstone (2018) | 1923 (2022) | Prequel |
 | Young Sheldon (2017) | Georgie & Mandy's First Marriage (2024) | Spin-off |
 
-## Film collections (11)
+## Film collections (12)
 
 | Original | Related title | Badge |
 | --- | --- | --- |
@@ -70,6 +70,7 @@ These tables describe the links in version 2.34.0. Availability depends on the m
 | Predator | Alien vs. Predator | Crossover |
 | Rocky | Creed | Spin-off |
 | Shrek | Puss in Boots | Spin-off |
+| Spider-Man | Venom | Related films |
 | The Conjuring | Annabelle | Spin-off |
 | The Conjuring | The Nun | Spin-off |
 | The Lord of the Rings | The Hobbit | Prequel |

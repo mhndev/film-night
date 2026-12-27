@@ -38,8 +38,8 @@ function poster(id,slot){
    const art=cover?'<img alt="" data-film="'+cover.id+'" data-art="'+safe(cover.image)+'">':'<span class="collectionInitial">'+safe(group.name[0])+'</span>';
    return button('lookupCard:'+slot+':'+id,art+'<span class="score">'+group.parts.length+' films</span><strong class="caption">'+safe(group.name)+'</strong>','poster collectionCard',group.name)
   }
-  const family=familyById.get(id),cover=family.ids.find(v=>!films[v].remote||films[v].image)||id;
-  return button('card:'+slot+':'+id,'<img alt="" data-film="'+cover+'" data-art="'+safe(artFor(cover))+'"><span class="score">'+family.ids.length+' films</span><strong class="caption">'+safe(family.name)+'</strong>','poster collectionCard',family.name)
+  const family=combinedByKey.get(id)||familyById.get(id),cover=family.cover||family.ids.find(v=>!films[v].remote||films[v].image)||id;
+  return button('card:'+slot+':'+family.ids[0],'<img alt="" data-film="'+cover+'" data-art="'+safe(artFor(cover))+'"><span class="score">'+family.ids.length+' films</span><strong class="caption">'+safe(family.name)+'</strong>','poster collectionCard',family.name)
  }
  const byYear=(page===2||page===3&&isMovieFeed(rowName)||page===1&&liveFeeds[rowName])&&['newest','oldest'].includes(orderFor(rowName)[0]);
  const tip=page===1&&practiceRows[rowName]?practiceTips[id]:null;
@@ -222,8 +222,9 @@ function closePanel(){
 function details(id,i=0,checked=false){
  detailId=id;const f=films[id],p=progress[id];
  const practice=page===1&&zone==='rail'&&practiceRows[rows[y]?.name]?practiceTips[id]:null;
- const family=collectionFor(id)||playlistStrip(id);
- const label=family?.playlist?family.name:family?family.name+' collection   /   '+(family.ids.indexOf(id)+1)+' of '+family.ids.length:practice?rows[y].name:f.category;
+ const family=detailFamily(id)||playlistStrip(id);
+ const edition=family?.labels?.get(id);
+ const label=family?.playlist?family.name:family?family.name+(edition?' · '+edition:' collection')+'   /   '+(family.ids.indexOf(id)+1)+' of '+family.ids.length:practice?rows[y].name:f.category;
  const info=practice?{...f,genre:practice.topic}:f;
  const tags=f.kind==='film'?genres.filter(g=>similarGenres(f).includes(g[1])).slice(0,2).map(g=>g[0]).join(' · '):'';
  const actions=button('play:'+id,ico('play')+(f.kind==='series'?'Seasons':resumable(p)?'Resume':'Play'),'btn strong')+

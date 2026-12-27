@@ -87,7 +87,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [Alternate names and related films](../tests/discovery.test.cjs) | Original scripts, localized names, catalog updates, recommendations, nested Back, offline matching, stale replies and empty states. |
 | [Spin-offs](../tests/spinoffs.test.cjs) | Bidirectional links, year and type checks, exact poster IDs, missing site results, stale replies and Back. |
 | [On-demand collections](../tests/lookup-collections.test.cjs) | Zorro names, title and year checks, missing editions, cancellation, retry, focus and cached navigation. |
-| [Movie collections](../tests/collections.test.cjs) | Literal and approximate matches, collection ordering, filters, year, editions, remote focus, late sequel responses, offline behavior and return to results |
+| [Movie collections](../tests/collections.test.cjs) | Literal and approximate matches, collection ordering, combined and individual Spider-Man strips, filters, year, editions, remote focus, late sequel responses, offline behavior and return to results |
 | [Ordering](../tests/sort.test.cjs) | Per-key sort, missing scores, deduplication, delayed pages, focus and fallback suggestions |
 | [Preview frames](../tests/keyframes.test.cjs) | Decode ownership, segment offsets, cancellation, stale work and fixed fallback |
 | [Seek preview](../tests/thumbnail.test.cjs) | Both directions through 32×, moving timestamp, mute, single outstanding seek, release, cancellation, timeout, 4K fallback and separate HLS reader |

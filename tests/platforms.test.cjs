@@ -125,6 +125,9 @@ test('native catalog search uses the shared ranking, numeric aliases and typo ru
  assert.equal(results('Home Alone').length,6);
  assert.equal(results('T۲')[0],'23989');
  assert.equal(results('Termintaor')[0],results('Terminator')[0]);
+ assert.equal(results('spiderman').length,11);
+ assert.deepEqual(results('spider man'),results('Spider-Man'));
+ assert.equal(results('Spider-Man 2017')[0],'33337');
  assert.equal(results('Seven')[0],'21381');
  assert.equal(results('Rocky')[0],'16067');
  for(const term of ['dr s','dr.st','drstr','doctor st','DR STRANGE'])assert.deepEqual(results(term).slice(0,2),['33242','5677502'],term);

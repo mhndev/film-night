@@ -22,6 +22,8 @@ release(21616,'Cinema Paradiso',1988,8.5,'cinema-paradiso','14ad790b949df9ff06fe
 release(23244,'The Lives of Others',2006,8.4,'the-lives-of-others','b9e69e5f9b26f48bcdf8e75dec97f710',[8,15,19],['Das Leben der Anderen','زندگی دیگران'])
 release(33212,'A Separation',2011,8.3,'a-separation','849b304a5c7377ca81d5f118595ae467',[8],['Nader and Simin A Separation','Nader und Simin','Jodaeiye Nader az Simin'])
 Object.assign(titleAliases,{
+ 33337:['Homecoming'],2456980:['Far From Home'],5690522:['No Way Home'],5735190:['Brand New Day'],
+ 1493748:['Into the Spider-Verse'],5689275:['Across the Spider-Verse'],
  33889:['Secret of the Ooze','TMNT 2'],31788:['Out of the Shadows','TMNT Out of the Shadows'],
  4068619:['Batman vs TMNT'],5708543:['Rise of the TMNT'],5720914:['Mutant Mayhem','TMNT Mutant Mayhem'],
  5736801:['Chrome Alone 2'],5692584:['Raccoon City','RE Welcome to Raccoon City'],
@@ -157,10 +159,11 @@ showPair('Grey’s Anatomy',2005,'Station 19',2018);
 // A film points to the first installment of the related collection. The
 // current collection already has a separate strip on the details page.
 function moviePair(parent,child,label='Spin-off',reverse='Original film'){
- const a=familyById.get(String(parent)),b=familyById.get(String(child));
+ const a=mainFamily(String(parent)),b=mainFamily(String(child));
  for(const key of a.ids)addLink(movieLinks,key,{id:b.ids[0],label});
  for(const key of b.ids)addLink(movieLinks,key,{id:a.ids[0],label:reverse})
 }
+moviePair(9162,1309812,'Related films','Related films'); // Spider-Man and Venom
 moviePair(16067,29844); // Rocky and Creed
 moviePair(25509,52395); // Shrek and Puss in Boots
 moviePair(22619,25338); // Despicable Me and Minions
@@ -212,7 +215,7 @@ function relatedTitles(id,suggestions,extra=[]){
  function accept(item,badge=''){
   if(!item||item.kind!==f.kind||!item.path||seen.has(item.id)||names.has(norm(item.name)))return;
   if(films[item.id]&&films[item.id].kind!==f.kind)return;
-  const group=show?norm(item.name):familyById.get(item.id)?.name||sequelKey(numberedFilm(item).root);
+  const group=show?norm(item.name):mainFamily(item.id)?.name||sequelKey(numberedFilm(item).root);
   if((!show&&group===root)||groups.has(group))return;
   if(badge)badges.push(badge);
   if(item!==films[item.id])updates.push(item);

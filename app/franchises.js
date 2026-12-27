@@ -48,22 +48,22 @@ const moreFilmFamilies=[
   [1499828,"Captain Marvel",2019,6.7,"77924cdefdcf1a033f082a48c0ffe8c3","captain-marvel",[1,2,17]],
   [5693384,"The Marvels",2023,5.4,"7dd487d7543b08a3b2760978d96b087e","the-marvels",[1,2,10]],
  ]],
- ["Spider-Man",["Sam Raimi Spider-Man","Tobey Maguire Spider-Man","مرد عنکبوتی"],[
+ ["Spider-Man (Tobey Maguire)",["Sam Raimi Spider-Man","Tobey Maguire Spider-Man","Spider-Man Raimi","Spider-Man Tobey"],[
   [9162,"Spider-Man",2002,7.5,"cd485103f41571086eea5302e5f280fd","spider-man",[1,2,17]],
   [9171,"Spider-Man 2",2004,7.5,"077d19671f2c1a06b28d4518c619290a","spider-man-2",[1,2,17]],
   [10201,"Spider-Man 3",2007,6.3,"49f907c0c7885853eb87b39ee188d599","spider-man-3",[1,2,17]],
  ]],
- ["The Amazing Spider-Man",["Amazing Spider-Man","Andrew Garfield Spider-Man"],[
+ ["The Amazing Spider-Man",["Amazing Spider-Man","Andrew Garfield Spider-Man","Spider-Man Andrew Garfield","Spider-Man Andrew","TASM"],[
   [10734,"The Amazing Spider-Man",2012,7,"3f1a877d50e063508d2467fcbacf2baf","the-amazing-spider-man",[1,2,17]],
   [13420,"The Amazing Spider-Man 2",2014,6.6,"52cb49b2faa274c79db9d2efd1185992","the-amazing-spider-man-2",[1,2,17]],
  ]],
- ["Spider-Man (MCU)",["Tom Holland Spider-Man","MCU Spider-Man","Spider-Man Home"],[
+ ["Spider-Man (MCU)",["Tom Holland Spider-Man","MCU Spider-Man","Spider-Man Home","Spider-Man Tom Holland","Spider-Man Tom"],[
   [33337,"Spider-Man: Homecoming",2017,7.4,"2e7cd3cd02381b548e8cf812afae3ee5","spider-man-homecoming",[1,2,17]],
   [2456980,"Spider-Man: Far from Home",2019,7.3,"5d9373b8952b8e445cc5517b030b3632","spider-man-far-from-home",[1,2,5]],
   [5690522,"Spider-Man: No Way Home",2021,8.1,"6936788c5ef541dd0286ae2d4f5936ba","spider-man-no-way-home",[1,2,10]],
   [5735190,"Spider-Man: Brand New Day",2026,7.8,"c2050568502f116c25d3cc2b428c9449","spider-man-brand-new-day",[1,2,10]],
  ]],
- ["Spider-Verse",["Spider Man Spider Verse","Miles Morales"],[
+ ["Spider-Verse",["Spider Man Spider Verse","Miles Morales","Animated Spider-Man","Spider-Man Animated","Spider-Man Miles Morales"],[
   [1493748,"Spider-Man: Into the Spider-Verse",2018,8.4,"453a27bf1ea0a7e97a6794143c6f54d3","spider-man-into-the-spider-verse",[1,2,3]],
   [5689275,"Spider-Man: Across the Spider-Verse",2023,8.5,"50a1d620b935b18bc88e72115924ce87","spider-man-across-the-spider-verse",[1,2,3]],
  ]],

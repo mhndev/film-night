@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.36.0 — Spider-Man in release order
+
+- Browse 11 Spider-Man films together or pick a single series in **Movies → Collections**. The four series share watch progress and saved items with the combined collection.
+- Search for **Spider Man**, **Spiderman** or **مرد عنکبوتی**. Narrow the results with a release year, actor and title, or a shortcut such as **TASM 2**.
+- Find *Venom* under **Similar movies** from any Spider-Man film and follow the link back from any Venom film.
+
 ## 2.35.0 — Zorro in Movies and Search
 
 - Add a Zorro card under **Movies → Collections** in the TV web app. Search also understands **Zoro**, **زورو** and **Zoro 2**.

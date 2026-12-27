@@ -42,6 +42,12 @@ const url='/search/?s=better%20call%20saul';
  a.details('27997');await a.similar();assert.deepEqual(labels()[0],['recommend:29844','Spin-off']);
  assert(!labels().some(([k])=>k==='recommend:16067'));a.action(act());await a.similar();
  assert.deepEqual(labels()[0],['recommend:16067','Original film']);a.back();a.back();a.back();a.back();
+ a.details('5689275');await a.similar();
+ assert.deepEqual(labels()[0],['recommend:1309812','Related films']);
+ assert(!labels().some(([k])=>k==='recommend:9162'));a.action(act());await a.similar();
+ assert.deepEqual(labels()[0],['recommend:9162','Related films']);
+ assert.equal(labels().filter(([k])=>/Spider-Man/.test(a.films[k.split(':')[1]].name)).length,1);
+ a.back();a.back();a.back();a.back();
  for(const [key,links] of a.showLinks)for(const link of links){
   assert(a.showLinks.get(link.key).some(other=>other.key===key))
  }

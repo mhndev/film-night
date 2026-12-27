@@ -4,7 +4,7 @@ const env=new JSDOM(read('index.html'),{url:'https://example.test',runScripts:'o
 const w=env.window,d=w.document;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;
 const js=[...d.scripts].map(s=>s.getAttribute('src')).filter(x=>x!=='hls.min.js').map(read).join('\n');
 w.eval(js+`
-window.api={mock(fn){fetchCatalog=fn},adopt,films,collectionFor,filmFamilies,changePage,action,move,back,details,searchFilters,
+window.api={mock(fn){fetchCatalog=fn},adopt,films,collectionFor,filmFamilies,familyById,changePage,action,move,back,details,searchFilters,
  type(term){q=term;rescan();clearTimeout(lookupTimer);grid();position();return result.slice()},
  results(){return result.slice()},focus(i){go('grid',i)},
  async lookup(){await runLookup(searchSeq,q.trim())},
@@ -15,10 +15,10 @@ const item=(id,name,rating,year='2016',kind='film')=>({id:String(id),name,rating
 const rocky=['16067','27997','27996','27999','27995','27998'];
 (async()=>{
  a.changePage(0);
- assert.equal(a.filmFamilies.length,206);
+ assert.equal(a.filmFamilies.length,207);
  for(const family of a.filmFamilies){
   assert(family.ids.every((id,i)=>a.films[id].path.startsWith('/post/film/'+id+'/')&&(!i||a.films[id].year>=a.films[family.ids[i-1]].year)));
-  for(const id of family.ids)assert.equal(a.collectionFor(id),family)
+  for(const id of family.ids)assert.equal(family.key?a.collectionFor(id):a.familyById.get(id),family)
  }
  assert.equal(new Set(a.filmFamilies.flatMap(f=>f.ids)).size,732);
  const avengers=['9014','22321','1309123','2044987','5727718'],strange=['33242','5677502'];
@@ -78,13 +78,37 @@ const rocky=['16067','27997','27996','27999','27995','27998'];
  for(const [term,id] of [['Avengers 1998','980041'],['Dr Strange 2','5677502'],['Infinity War','1309123'],['Endgame','2044987'],['Avengers 2','22321'],['Star Wars Episode 4','21358'],['Bond 25','5634239']]){
   assert.equal(a.type(term)[0],id,term)
  }
+ const spider=['9162','9171','10201','10734','13420','33337','1493748','2456980','5690522','5689275','5735190'];
+ for(const term of ['spi','spider','spider m','spiderman','Spider-Man','Spider Man','مرد عنکبوتی','اسپایدرمن']){
+  assert.deepEqual([...a.type(term)].slice(0,11).sort(),spider.slice().sort(),term);
+  a.mock(async url=>{urlSeen=url;return {items:[item(980091,'Spider-Man',9.9,'1994','series'),item(980092,'Spider-Man documentary',9.8)]}});
+  await a.lookup();assert.equal(urlSeen,'/search/?s=spider-man',term);
+  assert.deepEqual([...a.results()].slice(0,11).sort(),spider.slice().sort(),term)
+ }
+ for(const [term,id] of [['Spider Man 2','9171'],['Amazing Spider-Man 2','13420'],['TASM 2','13420'],['Spiderman 2017','33337'],['Spider Verse 2','5689275'],['No Way Home','5690522']]){
+  assert.equal(a.type(term)[0],id,term)
+ }
+ const editions=[['Tobey Maguire Spider-Man',spider.slice(0,3)],['Spider-Man Andrew',spider.slice(3,5)],['Spider Man Tom Holland',['33337','2456980','5690522','5735190']],['Miles Morales',['1493748','5689275']]];
+ for(const [term,ids] of editions){
+  assert.deepEqual([...a.type(term)].slice(0,ids.length).sort(),ids.slice().sort(),term);
+  a.details(ids[0]);assert.deepEqual([...d.querySelectorAll('.chapter')].map(b=>b.dataset.act.split(':')[1]),spider);a.back()
+ }
  a.changePage(3);for(let n=0;n<6;n++)a.move(39);
  assert.equal(act(),'filter:6');a.action(act());
- assert.equal(a.results().length,207);assert(d.querySelectorAll('.grid .poster').length<=84);
+ assert.equal(a.results().length,208);assert(d.querySelectorAll('.grid .poster').length<=84);
+ a.focus(a.results().indexOf('spider-man'));const full=act();a.action(full);
+ assert.equal(act(),'play:9162');a.move(40);for(let n=0;n<9;n++)a.move(39);
+ assert.equal(act(),'chapter:5735190');a.action(act());assert.equal(act(),'play:5735190');
+ assert.equal(d.querySelectorAll('.chapter').length,11);a.back();assert.equal(act(),full);
+ for(const [,ids] of editions){
+  a.focus(a.results().indexOf(ids[0]));const card=act();a.action(card);
+  assert.deepEqual([...d.querySelectorAll('.chapter')].map(b=>b.dataset.act.split(':')[1]),ids);
+  a.move(40);a.action(act());assert.equal(d.querySelectorAll('.chapter').length,ids.length);a.back();assert.equal(act(),card)
+ }
  const index=a.results().indexOf('9014');a.focus(index);a.action(act());
  assert.equal(act(),'play:9014');a.move(40);a.move(39);assert.equal(act(),'chapter:1309123');
  a.action(act());assert.equal(act(),'play:1309123');a.back();assert.equal(act(),'card:'+index+':9014');
- a.focus(205);const lastCard=act();assert(lastCard.startsWith('card:205:'));
+ const lastSlot=a.results().indexOf('31059');a.focus(lastSlot);const lastCard=act();assert.equal(lastCard,'card:'+lastSlot+':31059');
  a.action(lastCard);a.back();assert.equal(act(),lastCard);a.changePage(0);
  assert.deepEqual([...a.type('rocky').slice(0,6)].sort(),rocky.slice().sort());
  a.focus(0);assert.equal(act(),'card:0:16067');
