@@ -55,7 +55,7 @@ adb -s YOUR_DEVICE_SERIAL install -r dist/fireos/FilmNight-fireos-debug.apk
 adb -s YOUR_DEVICE_SERIAL shell am start -n io.github.mhndev.filmnight.fire/io.github.mhndev.filmnight.MainActivity
 ```
 
-Disable debugging after testing. Both APKs are locally debug-signed development packages. Store distribution needs separate release signing and review. The [activity](../platforms/android/src/main/java/io/github/mhndev/filmnight/MainActivity.java) serves bundled content inside the app, keeps the top-level page local and sends it a dedicated message port. A [site client](../platforms/android/src/main/java/io/github/mhndev/filmnight/Site.java) shares the WebView cookie store and restricts page requests and redirects to the movie provider. Playback uses the device web engine, including its codec limits.
+Disable debugging after testing. Both APKs are locally debug-signed development packages. Store distribution needs separate release signing and review. The [activity](../platforms/android/src/main/java/io/github/mhndev/filmnight/MainActivity.java) serves bundled content inside the app, keeps the top-level page local and sends it a dedicated message port. A [site client](../platforms/android/src/main/java/io/github/mhndev/filmnight/Site.java) shares the WebView cookie store and restricts page requests and redirects to the movie provider. The WebView disables third-party cookies. The native client still reads and stores provider cookies for same-site requests. First-visit frames and streams that require cross-site cookies need verification on a real device. Playback uses the device web engine, including its codec limits.
 
 ### Android emulator checks
 
@@ -86,7 +86,7 @@ On the TV follow [LG Developer Mode](https://webostv.developer.lge.com/develop/g
 ```sh
 ares-setup-device
 ares-novacom --device livingroom --getkey
-ares-install -d livingroom dist/webos/io.github.mhndev.filmnight_2.31.0_all.ipk
+ares-install -d livingroom dist/webos/io.github.mhndev.filmnight_2.32.0_all.ipk
 ares-launch -d livingroom io.github.mhndev.filmnight
 ```
 

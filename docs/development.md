@@ -36,6 +36,8 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [app/index.html](../app/index.html) | Script order and containers. These classic scripts share a scope. Keep launch.js last. |
 | [app/core.js](../app/core.js) | Catalog normalization, aliases, fuzzy matching, families and ranking on web and Apple TV |
 | [app/platform.js](../app/platform.js) and [targets](../platforms/targets.json) | Adapter contract and build selection |
+| [app/viewers.js](../app/viewers.js) | Profile selection, PIN, Guest and per-viewer storage |
+| [app/watching.js](../app/watching.js) | Position migration, watched marks, Continue watching actions and Up Next |
 | [app/launch.js](../app/launch.js) | Views, focus zones, key handling, dialogs and navigation state |
 | [app/screen.css](../app/screen.css) | TV layout, focus, poster grids, player and captions |
 | [app/library.js](../app/library.js) and [art](../app/art) | Seed metadata, shelves, posters and wide backgrounds. IDs link catalog items to files. |
@@ -65,6 +67,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 
 | Suite | Main assertions |
 | --- | --- |
+| [Viewing](../tests/viewing.test.cjs) | Migration, preview, write size, profiles, logout, next episode, intro, captions, adaptive cap, deep focus and feed cancellation |
 | [Name suggestions](../tests/people-stability.test.cjs) | Short surnames, delayed and stale site replies, focus, backspacing, initials and Play/Pause |
 | [People](../tests/people.test.cjs) | Both name menus, live-style fixtures, intersection, keyboard and reset |
 | [Series sorting](../tests/ordering.test.cjs) | Five orders, Home and Shows, persistence, missing values and focus |

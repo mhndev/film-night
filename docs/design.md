@@ -72,6 +72,8 @@ The initial load saves each complete chart and the first New releases page. It t
 
 The TV reads Iranian movie pages sequentially, waiting at least 350 ms between requests. The first load saves catalog entries and the page number after pages 1, 5, every 20 pages and on completion. Restarting within a week resumes after the last saved page. A weekly refresh keeps the previous complete selection visible until it finishes. Playback pauses fetching. Movies draws at most 84 posters at once, Search draws 48, and each live Home movie row draws up to 35. The app keeps the full list of IDs and moves the visible range as the viewer scrolls.
 
+Home builds up to 35 posters per row. Shows and Movies keep a window of 84 buttons around the selection. Page merges preserve the selected ID. The background feed queue starts at most two page requests at once and prioritizes the selected row. Opening playback cancels pending feed work. Closing the panel resumes eligible feeds. Search reuses bounded, normalized title and alias entries.
+
 Checks run on startup, return to the app, opening Home, Shows or Movies and every 15 minutes while browsing. The loader uses the TV session, follows only the expected next page and drops wrong types and duplicate IDs. It retains up to 20 completed pages each for Popular and New and saves both Iranian collections separately. An interrupted refresh can resume in the same session. A failed refresh keeps the last saved selection and allows another attempt after 30 seconds. Catalog data is separate from artwork, watch progress and website favorites.
 
 ## Language practice
@@ -93,6 +95,10 @@ The TV shows the series poster immediately and keeps it under a sharper cover un
 The Home row dispatches a separate resume action for OK and Play. It reads the saved stream ID and position, resolves fresh links through the normal account session and selects that exact version. For series the season model still groups and selects the episode behind the scenes. Normal detail pages keep their season browser. The app persists no media URL. A missing stream requires a new selection. A seek that lands more than five seconds early at initial playback pauses for confirmation before replacing the bookmark.
 
 Back cancels any in-flight requests and restores focus by title ID. This matters because saving progress moves a title to the front of the row. [Regression checks](../tests/resume.test.cjs) cover both remote keys, cuts, timestamps, stale links, retry and cancellation.
+
+Each profile stores an ordered row, a pointer to the most recently played version per title and a separate position for each stream. The upgrade imports legacy positions into Home. A checkpoint usually changes a single record. An accidental preview under ten seconds leaves the pointer alone. Pause and exit flush progress. Finished versions have their own watched flags. Removing a card keeps its point record, so selecting the version again can still resume.
+
+The player offers **Up next** only for consecutive positive episode numbers or episode one of the immediately following season. It requires a unique match for the source version. The ten-second countdown is opt-in. Navigation, hiding the app or leaving the panel cancels it. A per-show intro offset applies only to **Play past intro**.
 
 ## Season and episode names
 
@@ -138,7 +144,7 @@ The QN90F returned entries for all 23 film and TV playlists. This checks the ini
 
 Opening **Similar movies** or **Similar shows** requests the site's suggestions archive for that title ID and type through the TV session. It preserves site order and shows up to twelve results of the same type from the first page. It excludes the current title and duplicate names. Movies also exclude recognized collection siblings and repeated franchises. Series use the existing show artwork cache. Repeat visits use the bounded catalog cache. No recommendation service receives watch history.
 
-After 5.5 seconds, an error or an empty result, Film Night looks for overlapping genres among available titles of the same type. Site genre tags take priority over the starter catalog's editorial genre hints. Genre overlap carries the most weight, followed by rating and release-year proximity. Without a match, the panel offers Back. A late response cannot replace the selection. The app remembers up to twelve recommendation grids in memory while browsing and clears the trail on exit.
+When fewer than twelve suggestions qualify, including after a timeout or error, Film Night looks for overlapping genres among available titles of the same type. Site genre tags take priority over the starter catalog's editorial genre hints. Genre overlap carries the most weight, followed by rating and release-year proximity. Without a match, the panel offers Back. A late response cannot replace the selection. The app remembers up to twelve recommendation grids in memory while browsing and clears the trail on exit.
 
 ## Movie collections
 
@@ -155,8 +161,9 @@ The QN90F received 30 site entries per query during testing. The six Rocky films
 | TV session | TV app cookie store | Sent with account requests to the configured site. The app can renew an expired session. |
 | Saved login | IndexedDB `FilmNightPrivate` on this TV | AES-GCM ciphertext and a non-exportable Web Crypto key. Available to the app for renewal. No default credentials in source. |
 | My List and heart | Website Watchlist and Favorites, with TV cache | Shared with other signed-in devices on refresh. The site's Watched control is left alone. |
-| Playback position | TV local storage | Last position and stream ID per title. Starting another episode can replace the prior episode's position. |
-| Player preferences | TV local storage | Subtitle label and audio choice per title, quality tier across titles. Applied when present. |
+| Playback position | TV local storage | Positions, watched marks and the Continue watching row belong to the selected profile. Guest skips history writes. |
+| Player preferences | TV local storage | Each viewer has track choices, subtitle style and timing, quality, buffer, intro and autoplay settings. Guest preferences are temporary. |
+| Profile access | TV local storage | The optional four-digit PIN uses a random salt and PBKDF2-SHA-256 in Web Crypto. It deters casual access through the UI. Local storage remains accessible to someone with device or debugging access. |
 | Search and poster data | Packaged catalog, memory, selected local caches | Live result cache is bounded. The Top 250 snapshot and some remote title metadata persist. |
 
 The site uses a toggle operation. Blindly retrying a request after a lost response could undo the intended save. Film Night serializes writes, checks the title first and reads the collection afterward. When confirmation fails, use **Refresh** before trying again. Legacy local saves are merged once into Watchlist. An unconfirmed legacy save can remain visible locally. The app does not continuously re-add titles removed on another device.
@@ -188,6 +195,7 @@ If the image decoder or source is unsupported, the fallback muted video stays ce
 ## Trust boundaries and limitations
 
 - The app needs to decrypt the stored login to renew a session. A non-exportable key does not prevent code running as the app from using it. Treat the TV, source and signing keys as trusted. Anyone with the remote may use the active account.
+- The packaged page restricts scripts to local assets and frames to the movie-site origin for first-visit setup. The account origin is `lisa.andrei-tarkovsky.net`. Public metadata and art use TVmaze, TMDB, Metahub, Amazon image hosting and Manzoom. Media hosts vary by title. The Tizen network permission remains broad to permit those CDNs. The page policy allows HTTPS media, images and network requests, plus local and blob resources. Test redirects, sign-in, posters and media on real devices before narrowing this further.
 - Account page requests check the configured origin. The widget permits network access to multiple origins because media and artwork may be hosted elsewhere. Media URLs can contain temporary access parameters. Never record them, cookies or page dumps in issues.
 - **Sign out** removes the saved login and attempts website logout. Verified sign-out clears the local list cache. **Forget login** alone can leave a session active. Viewing progress persists on the TV and is shared by people using this app installation.
 - The app does not provide DRM licenses, defeat access controls or solve verification challenges. Use the provider's supported player if the site requires one.

@@ -1,5 +1,15 @@
 # Film Night change history
 
+## 2.32.0 — Episode history, profiles and playback controls
+
+- Keep a separate bookmark and watched state per version. Import previous positions into Home. Use **Up** on Continue watching for more actions, including removal with Undo. Open the saved season directly.
+- Offer Up Next with an optional ten-second countdown. Preserve the stream version and stop at gaps, specials or ambiguous choices. Use the episode menu to set a manual intro shortcut.
+- Add five local profiles, optional PINs and Guest. Separate clearing history, forgetting a login and signing out. Website lists remain shared.
+- Add caption size, contrast, delay, rewind replay and adaptive quality up to 720p for eligible streams.
+- Limit rendered posters, prioritize visible feed pages and suspend catalog work for playback. Fill short recommendation rows with labelled genre matches.
+- Restrict page scripts and frames, disable Android third-party cookies and add shared pull request checks.
+- Passed 43 automated checks and eight build checks. Verified remote interaction on the web interfaces in Chromium and a local HLS fixture. Installed and launched on the Samsung QN90F. Online playback and sign-in on this release still need verification on hardware.
+
 ## 2.31.0 — One-click resume and Similar shows
 
 - Select a poster in **Continue watching** with OK or Play to resume the saved movie or exact episode version. Back returns to the selected poster. If the video cannot seek, the player pauses before starting over.

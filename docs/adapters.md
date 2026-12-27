@@ -23,6 +23,18 @@ Catalog, aliases, families, search and ranking             app/core.js + catalog
 
 The web app loads [platform.js](../app/platform.js) and a single local adapter before starting. The [target registry](../platforms/targets.json) selects the adapter at build time. The Samsung source tree doubles as the offline desktop preview. For other web targets, [the builder](../scripts/build.py) stages the selected file as `adapter.js`. There is no runtime plugin URL or host computer. Hosted targets still need a web server.
 
+## Shared playback rules
+
+[Core](../app/core.js) exposes three side-effect-free functions for adapters. The [viewing tests](../tests/viewing.test.cjs) exercise them through the web app. The Apple TV preview currently calls the search functions only.
+
+| Function | Inputs and return value |
+| --- | --- |
+| `progressState` | Position and duration in seconds, ended and deliberate-seek flags. Returns `ignore`, `continue` or `watched`. |
+| `nextRegular` | Ordered seasons, current season index and episode index. Seasons and episodes have numeric `number` fields. Episodes carry `selected` and `versions` with a stable `cut` key. Returns zero-based `si`, `ei`, `version` or null when ambiguous. |
+| `genreScore` | Two genre-code lists, candidate rating and absolute year gap. Returns a higher score for closer matches or null without overlap. |
+
+[Shared CI](../.github/workflows/tests.yml) runs the common tests and checks both hosted builds on pushes and pull requests.
+
 ## What we tested in 2.29.0
 
 | Environment | Result | Still needs verification |
@@ -68,7 +80,7 @@ const tvPlatform=createTVPlatform({
 | `exit(transport)` | Close the app through the supported system API. |
 | `connected()` | Enable online catalog work. The Samsung desktop preview stays offline. |
 | `connect(receive)` | Optional native transport. Return an object with `send(request, finish)`. The request carries an ID, path and optional form body. Reply by ID with `receive(json)` or directly with `finish(reply)`. The reply contains `returnValue` and page `text`. Return a cleanup function from send when needed. |
-| `hosted`, `quickTest` | Select hosted connection guidance and the direct silent test menu. |
+| `hosted` | Select hosted connection guidance. Every web build exposes the silent clip through the profile menu. |
 | `animatePreview()`, `introduceSync()` | Enable the moving preview workaround and first-run list introduction on the appropriate device. |
 
 Keep automatic timeouts, cancellation and response handling in the contract. The native transport must also enforce the allowed app identity and provider, including redirects and form destinations. Keep account data out of messages to third parties and logs. Review the [Android activity](../platforms/android/src/main/java/io/github/mhndev/filmnight/MainActivity.java) and [LG service](../platforms/webos/service/provider.js) before adding another native bridge.
@@ -106,7 +118,7 @@ Substitute your actual emulator serial. The [test driver](../scripts/emulator.py
 
 ### Apple TV simulator
 
-On a Mac with a matching Xcode installation and a tvOS 17+ simulator runtime, run `bash scripts/test-tvos.sh`. This [runner](../scripts/test-tvos.sh) builds the app from the current catalog and creates its own simulator. The [XCTest](../platforms/apple/RemoteTests.swift) uses the virtual remote to open the silent player and return. The runner deletes only the simulator it created. Inspect the captured frame in the local test results under `dist/apple-tests`.
+On a Mac with a matching Xcode installation and a tvOS 17+ simulator runtime, run `bash scripts/test-tvos.sh`. This [runner](../scripts/test-tvos.sh) builds the app from the current catalog and creates its own simulator. The [XCTest](../platforms/apple/RemoteTests.swift) uses the virtual remote to open the silent player. A test-only indicator appears after the playback clock advances past one second. Menu must dismiss the player and restore focus. The workflow retains test diagnostics on failure. The runner deletes only the simulator it created. Inspect the captured frame in the local test results under `dist/apple-tests`.
 
 The [Apple TV action](https://github.com/mhndev/film-night/actions/workflows/tvos.yml) runs on relevant changes to main. It can also be started manually. It uses a fresh GitHub-hosted Mac with read-only repository access. It never uses the viewer's login, Samsung signing keys or home network.
 

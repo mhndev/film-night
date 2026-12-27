@@ -6,7 +6,18 @@ Open **Film Night** from Apps. It runs on the TV. The Mac is only needed to inst
 
 On Home, press **Down** to reach **Continue watching** when you have saved progress. Select a poster and press **OK** or **Play** once. Film Night opens the saved movie or episode, including the version you chose, at the time shown in the heading. **Back** returns to the row.
 
-To pick a different episode, open the show through **Shows** or **Search** and select **Seasons**. If the saved version is gone, Film Night asks you to choose again. If playback cannot jump to the saved time, **OK** starts over and **Back** keeps the bookmark.
+Press **Up** on a Continue watching poster to see **More**. Choose **Episodes** for the saved season, **Start over** for the same version from the beginning, or **Details** for recommendations. **Mark watched** clears that version’s position. **Remove from row** hides the poster and keeps the bookmark. Choose **Undo** immediately to bring it back.
+
+The previous bookmark survives a preview shorter than ten seconds unless you deliberately seek. If the saved version is gone, Film Night asks you to choose again. If playback cannot jump to the saved time, **OK** starts over and **Back** keeps the bookmark.
+
+## Profiles and privacy
+
+Open the blue face in the top bar. Select **Switch profile** to choose a viewer or Guest. To create a profile, select **Add profile**, type a name, finish the TV keyboard and choose **Save**. You can have up to five profiles. Existing progress goes to Home.
+
+- **Manage profile → Set PIN** asks for four digits twice. Use the on-screen number pad. To remove the PIN, enter the current one. After five incorrect attempts, wait 30 seconds. Keep your PIN safe. There is no remote recovery service.
+- **Manage profile → Clear viewing data** removes only the current profile’s positions and watched marks. It keeps playback preferences, the website login and website lists.
+- **Movie site → Sign out** removes the saved login and checks whether the site ended the session. If the site still appears connected, retry. **Forget login** alone can leave a session active.
+- **Guest** uses temporary preferences, leaves no local viewing history and cannot change the site lists. Everyone can see the account’s Watchlist and Favorites. A profile PIN limits access to that profile on the TV. The website may still record activity for the shared account.
 
 ## Watch a movie
 
@@ -14,7 +25,7 @@ To pick a different episode, open the show through **Shows** or **Search** and s
 2. Press **OK** to open its details. Select **Play**.
 3. If prompted, sign in with your movie-site account. Highlight a field, press **OK**, type with the TV keyboard and choose **Done**. Repeat for the password, then choose **Sign in**.
 
-The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session expires, the app tries your encrypted login on this TV. It asks for new details if that sign-in fails. After a successful replacement login, it saves the new details. Anyone using this TV can watch with your account. To remove the saved login, choose the blue face in the top menu and select **Sign out**.
+The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session expires, the app tries your encrypted login on this TV. It asks for new details if that sign-in fails. After a successful replacement login, it saves the new details. Anyone using this TV can watch with your account. To remove the saved login, choose the blue face in the top menu and select **Movie site → Sign out**.
 
 ## Find a movie by another name
 
@@ -26,7 +37,7 @@ Try **Live Die Repeat** for *Edge of Tomorrow*, **Seven** for *Se7en*, **Zootrop
 2. Use the arrows to browse. The heading shows the selected title. **OK** opens its details. The remote's **Play** key starts a film or opens the seasons of a show.
 3. Press **Back** from a recommendation to return to its poster. Press **Back** again for the original title.
 
-**From the movie site** shows the site's picks. **Matching genres** shows alternatives from the TV's catalog when the site has no usable suggestions. If both are empty, use **Back**. For sequels, look for **In this collection** on the movie page.
+In mixed rows, **Site** labels the provider’s suggestions and **Genre** labels local matches. **From the movie site** shows the site's picks. **Matching genres** shows alternatives from the TV's catalog when the site has no usable suggestions. If both are empty, use **Back**. For sequels, look for **In this collection** on the movie page.
 
 ## Watch a film collection
 
@@ -81,7 +92,11 @@ To change the order, select **Sort** at the right of the Shows filters. You can 
 
 When available, names appear next to the season and episode numbers. Highlight an episode to read the title below the list. During playback, tap **OK** to pause. One line shows the series, season and episode numbers, and episode title. Longer titles end with an ellipsis. Use the episode list for the full name. Tap again to continue. Film Night uses the site’s names first. **Titles via TVmaze** means it found additional names. Unnamed seasons and unmatched episodes keep their numbers.
 
-The TV remembers one playback position per show, including which version you played. If the site leaves a stream unnumbered, look under **Other streams** or **Available episodes**. The built-in poster appears first. Film Night loads a sharper version when available. It tries other verified images if a provider fails. A new search result with no usable image gets a title card. When available, a season cover replaces it and stays beside the episode list. The TV keeps recent pictures for faster browsing. You can use the remote while pictures load. Video starts only when you choose an episode.
+The TV saves each episode version separately. In the episode list, **Play/Pause** opens **Mark watched** or **Mark unwatched**. A check mark replaces the play symbol on a watched version. For a numbered episode, select **Intro length** and use **Left/Right** to set 15 to 180 seconds for this show. **Play past intro** starts that episode at the chosen time. Normal playback and autoplay never skip the intro automatically.
+
+At the end of a regular episode, **Up next** offers **Play next**, **Episodes** and **Stop** when the next number and version match. To start automatically after ten seconds, choose the blue face and turn on **Autoplay next episode**. Any arrow cancels the countdown. **Back** stops it and exits the panel. Specials, gaps and ambiguous versions require a choice.
+
+If the site leaves a stream unnumbered, look under **Other streams** or **Available episodes**. The built-in poster appears first. Film Night loads a sharper version when available. It tries other verified images if a provider fails. A new search result with no usable image gets a title card. When available, a season cover replaces it and stays beside the episode list. The TV keeps recent pictures for faster browsing. You can use the remote while pictures load. Video starts only when you choose an episode.
 
 ## Use the remote
 
@@ -142,6 +157,8 @@ While watching, press **Down**. The video pauses while the menu is open.
 
 - Use **Left** and **Right** to move between Subtitles, Quality, Audio and Buffer.
 - Use **Up** and **Down** to highlight an option, then press **OK**. **Back** cancels the change.
+- Choose **Style, timing & replay**. Use **Up/Down** to select a setting and **Left/Right** to adjust it. Choose from three sizes and four backgrounds. **File delay** moves in half-second steps up to ten seconds early or late. Positive values show text later. The TV can apply its own style to built-in tracks.
+- **Captions on rewind** briefly shows the preferred available track, or the first available track, when you rewind with captions off. Captions turn off when playback catches up. Captions already on stay on.
 - Select **Off** to hide subtitles. Subtitle files and audio languages vary by title. The app remembers your selections for the title on this TV.
 - **Auto** adapts quality to the connection. A fixed resolution is remembered across titles when available. The switch can take a few seconds.
 
@@ -159,7 +176,7 @@ Press **Down → Left** to open **Buffer** from Subtitles. Use **Up/Down** and *
 
 Film Night continues loading supported HLS movies while playing or paused. Actual time depends on bitrate, available memory and how much of the film remains. A lower setting slows future downloads without discarding the current buffer. Direct video and native playback may say **Managed by this TV**. The app saves the setting, never an offline movie.
 
-If the number keeps falling during playback, use **Down → Right → Quality → Auto**. If Auto still stalls, try **720p** or **480p** when offered. Lower quality needs fewer bytes per second. Seeking past the light bar, switching tracks or closing the film can discard buffered video. If every title struggles, try Ethernet or stronger Wi-Fi. The Mac can stay asleep.
+If the number keeps falling during playback, use **Down → Right → Quality → Auto**. If Auto still stalls, choose **Auto up to 720p** when offered. This keeps quality adaptive below the ceiling. For a fixed limit, try **720p** or **480p**. Lower quality needs fewer bytes per second. Seeking past the light bar, switching tracks or closing the film can discard buffered video. If every title struggles, try Ethernet or stronger Wi-Fi. The Mac can stay asleep.
 
 ## Test the player
 

@@ -4,7 +4,7 @@
 
 The acceptance test was simple. Turn off the development computer, sit on the sofa, find a movie with the remote and play it with sound. Then press Back and land on the poster you chose. Several prototypes passed one part of that test and failed another.
 
-These notes cover the decisions through version 2.31.0. The physical reference was a Samsung QN90F reporting Tizen 10.0. The earliest experiments predate the first Git snapshot. For later changes the links below point to code, repeatable checks and release notes. Measurements describe individual runs.
+These notes cover the decisions through version 2.32.0. The physical reference was a Samsung QN90F reporting Tizen 10.0. The earliest experiments predate the first Git snapshot. For later changes the links below point to code, repeatable checks and release notes. Measurements describe individual runs.
 
 | What went wrong | Start here |
 | --- | --- |
@@ -240,3 +240,19 @@ With a low-bitrate local HLS fixture, pause at 1:42 with five minutes ready. Blo
 A widescreen Android emulator caught the density bug, but that run used a general Android system image. The next test installed the official Android TV API 36 image, verified `android.hardware.type.television` and `android.software.leanback_only`, resolved each TV launcher activity and sent remote keys. We verified the pictures after each step. An APK can install while its launcher or Back behavior still needs work.
 
 Both APKs passed in that environment. They share a WebView host. Amazon-specific behavior needs a separate Fire TV check. Similarly, a browser can exercise the LG menu without proving its webOS service works. These differences are the reason the [test instructions](adapters.md) name the actual system used.
+
+## Two seconds in a different episode erased the resume card
+
+A single position per show created two problems. Sampling an episode overwrote the old position, and Home hid the new position if it was less than ten seconds. Now the TV saves each stream separately and keeps one pointer for the Home card. A two-second preview leaves that pointer alone. A deliberate seek can update it immediately. Deleting a card only changes row membership. Reproduce this with [the viewing tests](../tests/viewing.test.cjs) before changing storage keys.
+
+The same test tracks storage writes. A later checkpoint inside the same episode writes one position record. With 1,000 synthetic shows the Home row creates 35 buttons and the grid creates 84. Focus can move hundreds of items without creating the whole list. The background feed scheduler queues the selected archive ahead of idle archives and cancels work when playback begins.
+
+## A safe next episode needs more than a number
+
+The next link in the page can be a different cut of the same episode. Use the original category key and require one unambiguous successor. A special, a gap or an unavailable version ends automatic playback. The optional intro shortcut uses a viewer-selected time for one show and requires an explicit press each time.
+
+## Test what the remote actually did
+
+A test once waited for the Apple TV library button to disappear. A player can cover the library while the button remains in the accessibility tree. The revised test waits for the playback clock, presses Menu and checks the restored focus. A screenshot and the simulator result bundle help separate media failures from focus issues.
+
+For the TV web player, local HLS fixtures let us test without a movie login. A synthetic three-level playlist advertised 360p, 720p and 1080p. Choosing the adaptive ceiling kept automatic selection enabled, limited the maximum index to one after reopening and returned the index to unrestricted on Auto. This tests the selection logic. The actual network, supported audio tracks and available bitrates still depend on the stream and TV.
