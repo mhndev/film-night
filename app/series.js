@@ -8,11 +8,13 @@ function seriesModel(html,id,links){
  let data;
  try{data=JSON.parse(html.match(/\b(?:var|const|let)\s+STREAM\s*=\s*(\{[\s\S]*?\})\s*;/)?.[1])}catch(_){}
  const categories=Object.keys(data||{}).sort((a,b)=>Number(b==='main')-Number(a==='main'));
- function add(n,part,link,label){
+ function add(n,part,link,label,item={},parts={}){
   if(!groups.has(n))groups.set(n,new Map());
   const group=groups.get(n);
   if(!group.has(part))group.set(part,{number:part,versions:[],selected:0});
   const ep=group.get(part);
+  ep.title=ep.title||usefulName(item.episodeTitle,item.episode_title,item.episodeName,item.episode_name,item.title,item.name);
+  group.title=group.title||usefulName(parts.seasonTitle,parts.season_title,parts.seasonName,parts.season_name,parts.title,parts.name,item.seasonTitle,item.season_title,item.seasonName,item.season_name);
   if(link.key===resume)ep.selected=ep.versions.length;
   ep.versions.push({...link,label});used.add(link.key)
  }
@@ -24,7 +26,7 @@ function seriesModel(html,id,links){
    for(const [part,item] of Object.entries(parts)){
     const key=String(item?.id),link=byKey.get(key);
     if(!link||used.has(key)||!/^\d{1,5}$/.test(digits(part)))continue;
-    add(+digits(season),+digits(part),link,label)
+    add(+digits(season),+digits(part),link,label,item,parts)
    }
   }
  }
@@ -36,9 +38,11 @@ function seriesModel(html,id,links){
   const episodes=[...parts.values()].sort((a,b)=>a.number-b.number);
   const current=episodes.findIndex(e=>e.versions[e.selected].key===resume);
   const sample=episodes[Math.floor(Math.random()*episodes.length)].versions[0];
-  return {number,sample,name:n===null?unknown:number===0?'Specials':'Season '+number,episodes,index:Math.max(0,current),current}
+  return {number,siteNumber:n,title:parts.title,sample,name:n===null?unknown:number===0?'Specials':'Season '+number,episodes,index:Math.max(0,current),current}
  });
- return {id,seasons,index:Math.max(0,seasons.findIndex(s=>s.current>=0))}
+ siteNames(html,seasons);
+ const imdb=clean(html).match(/https?:\/\/(?:www\.)?imdb\.com\/title\/(tt\d{5,12})\b/i)?.[1];
+ return {id,imdb,seasons,index:Math.max(0,seasons.findIndex(s=>s.current>=0))}
 }
 
 // Load only nearby seasons, one decoder at a time. Never play or export the frame.
@@ -145,7 +149,7 @@ function seriesFrame(content,hints){
  return '<div class="seriesView">'+seasonImage(view.index,'seasonBg')+
   '<div class="seriesContent"><div class="cap"><i></i>Film Night &nbsp; / &nbsp; Series</div>'+
   '<h1 dir="auto">'+safe(films[view.id].name)+'</h1>'+content+'</div>'+
-  '<div class="seriesFooter">'+hints+'</div></div>'
+  '<div class="seriesFooter">' +hints+'<span class="sourceCredit" hidden>Titles via TVmaze</span></div></div>'
 }
 function episodeCount(s){return s.episodes.length+(s.episodes.length===1?' episode':' episodes')}
 function showSeasons(){
@@ -153,16 +157,17 @@ function showSeasons(){
  const cards=view.seasons.map((s,i)=>{
   const resume=s.episodes.find(e=>e.versions.some(v=>v.key===p?.episode));
   const tag=resume?'<span class="resumeFlag">Resume E'+resume.number+'</span>':'';
-  return button('season:'+i,seasonImage(i,'seasonPoster')+tag+'<span class="seasonText"><strong>'+s.name+'</strong>'+episodeCount(s)+'</span>','seasonCard')
+  return button('season:'+i,seasonImage(i,'seasonPoster')+tag+'<span class="seasonText"><strong>'+safe(seasonLabel(s))+'</strong>'+episodeCount(s)+'</span>','seasonCard')
  }).join('');
- const content='<div class="seasonHeading"><h2>Choose a season</h2><span id="seasonIndex"></span></div><div class="seasonTrack">'+cards+'</div>';
+ const content='<div class="seasonHeading"><h2>Choose a season</h2><span id="seasonIndex"></span></div><div class="seasonTrack">'+cards+'</div><div id="seasonFocus" dir="auto"></div>';
  popup('seasons',seriesFrame(content,'← &nbsp; → &nbsp; Browse seasons &nbsp; &nbsp; <b>OK</b> &nbsp; View episodes &nbsp; &nbsp; <b>Back</b> &nbsp; Show details'),view.index);
- positionSeason()
+ positionSeason();refreshSeriesTitles(view);loadTitles(view)
 }
 function positionSeason(){
  const view=seriesView,n=view.seasons.length;
  view.offset=Math.min(Math.max(0,view.index-1),Math.max(0,n-3));
  $('.seasonTrack').style.transform='translateX('+(-30.75*view.offset)+'vw)';
+ showLongSeasonName(view);
  $('#seasonIndex').textContent=(view.index+1)+' / '+n;
  $('.seasonBg').dataset.season=view.index;paintSeasonArt();seasonArt();
  mx=view.index;position()
@@ -170,20 +175,22 @@ function positionSeason(){
 function episodeText(e,s){
  const v=e.versions[e.selected],p=progress[seriesView.id],resume=v.key===p?.episode&&p.at>=10;
  const label=(s.number===null?'Stream ':'Episode ')+String(e.number).padStart(2,'0');
- return ico('play')+'<strong>'+label+'</strong>'+(resume?'<span class="continue">Resume '+stamp(p.at)+'</span>':'')+
+ const text=e.title?'<span class="episodeLabel"><small>'+label+'</small><strong dir="auto">'+safe(episodeName(s,e))+'</strong></span>':'<strong>'+label+'</strong>';
+ return ico('play')+text+(resume?'<span class="continue">Resume '+stamp(p.at)+'</span>':'')+
   '<span class="cut">'+(e.versions.length>1?'‹ &nbsp; '+safe(v.label)+' &nbsp; ›':safe(v.label))+'</span>'
 }
 function showEpisodes(i){
  const view=seriesView;view.index=i;
  const s=view.seasons[i],hasCuts=s.episodes.some(e=>e.versions.length>1);
  const rows=s.episodes.map((e,j)=>button('episode:'+j,episodeText(e,s),'episodeRow')).join('');
- const content='<div class="seasonSplit"><div class="seasonAside">'+seasonImage(i,'seasonCover')+'<h2>'+s.name+'</h2><p>'+episodeCount(s)+'</p></div><div class="seasonPane"><div class="seasonHeading"><h2>Episodes</h2><span id="episodeIndex"></span></div><div class="seasonScroll">'+rows+'</div></div></div>';
+ const content='<div class="seasonSplit"><div class="seasonAside">'+seasonImage(i,'seasonCover')+'<h2>'+safe(seasonLabel(s))+'</h2><p>'+episodeCount(s)+'</p><div id="episodeFocus" dir="auto"></div></div><div class="seasonPane"><div class="seasonHeading"><h2>Episodes</h2><span id="episodeIndex"></span></div><div class="seasonScroll">'+rows+'</div></div></div>';
  popup('episodes',seriesFrame(content,'↑ &nbsp; ↓ &nbsp; Episodes &nbsp; &nbsp; '+(hasCuts?'← &nbsp; → &nbsp; Version &nbsp; &nbsp; ':'')+'<b>OK</b> &nbsp; Play &nbsp; &nbsp; <b>Back</b> &nbsp; Seasons'),s.index);
- paintSeasonArt();positionEpisode();seasonArt()
+ paintSeasonArt();positionEpisode();seasonArt();refreshSeriesTitles(view);loadTitles(view,s)
 }
 function positionEpisode(){
  const s=seriesView.seasons[seriesView.index];
  mx=s.index;position();
+ $('#episodeFocus').textContent=episodeName(s,s.episodes[mx]);
  $('#episodeIndex').textContent=(mx+1)+' / '+s.episodes.length;
  const list=$('.seasonScroll');
  list.scrollTop=list.children[Math.max(0,mx-2)].offsetTop-list.children[0].offsetTop
@@ -205,6 +212,6 @@ function moveSeries(dx,dy){
 function playEpisode(i){
  const s=seriesView.seasons[seriesView.index],e=s.episodes[i];
  s.index=i;
- const suffix=s.number===null?'Stream '+e.number:'S'+s.number+' · E'+e.number;
+ const suffix=episodeSuffix(s,e);
  return openViewer(e.versions[e.selected],suffix)
 }

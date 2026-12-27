@@ -1,5 +1,10 @@
 # Film Night change history
 
+## 2.9.0 — Season and episode titles
+
+- Display season names and episode titles in the carousel, episode list and player. Keep the site’s names and look up missing titles with TVmaze. Episode stills remain the source of season covers.
+- Verified remote navigation with a live TVmaze lookup and sample video in a desktop preview. All ten offline test files passed. The reference TV confirmed installation and launch. Live title display on the TV awaits viewer confirmation.
+
 ## 2.8.1 — Episode stills
 
 - Replaced external season artwork with a silent still from a random episode in each season. The widescreen carousel and episode list reuse that frame until you leave the show. The series poster handles missing frames.

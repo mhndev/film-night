@@ -150,7 +150,8 @@ async function openViewer(o,suffix=''){
    let flags=[/\.m3u8/i,/\.mp4/i,/<video/i,/player/i,/\.mpd/i,/iframe/i,/hls/i].map((r,i)=>r.test(s)?'HMVPDIT'[i]:'').join('');
    return problem('The site opened its player page without a compatible video link.  •  P2 '+flags);
   }
-  startVideo(src,films[detailId].name+(suffix?'  ·  '+suffix:''),detailId,o.key,captionsFromPage(s,site+o.path))
+  startVideo(src,films[detailId].name+(suffix?'  ·  '+suffix:''),detailId,o.key,captionsFromPage(s,site+o.path));
+  if(seriesView)refreshSeriesTitles(seriesView)
  }catch(e){if(t===ticket)problem(e.message)}
 }
 function stamp(n){

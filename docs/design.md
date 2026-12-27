@@ -51,6 +51,14 @@ The focused season loads first, followed by neighboring cards. A single muted, d
 
 Preview work stops on playback, leaving the series, hiding the app or a ten-second timeout. The show poster remains available when metadata is missing, a stream fails or the TV cannot provide a frame. Stills stay in memory while navigating the show. No frame or signed video URL is saved to disk by the app.
 
+## Season and episode names
+
+The site’s numbered stream records, data attributes and labeled playback buttons take priority. For missing names, the app checks [TVmaze](https://www.tvmaze.com/api) by IMDb ID. With no ID it looks for one matching catalog title and premiere year. It requests a show’s season list and gets episode names when you open a season. It matches regular episodes by the exact season and episode numbers. It skips unnumbered groups, specials and ambiguous matches. Different release orderings on the two sites can still yield different names for the same number.
+
+The title service receives public show identifiers or a catalog title, season identifiers and the network IP. Requests omit credentials and referrers. Website credentials, stream addresses and viewing positions stay out of these requests. TVmaze supplies names only. It never determines the video, thumbnail or selected version. Metadata loads asynchronously, so you can start watching immediately. Failure leaves numbered choices available.
+
+[TVmaze](https://www.tvmaze.com/) provides fallback metadata under [CC BY-SA](https://www.tvmaze.com/api#licensing). Display labels may omit a repeated season prefix.
+
 ## One search, from keypress to results
 
 1. The input changes immediately. Local search examines the 84-title bundled catalog, loaded chart data and other known titles. It normalizes case, whitespace, Persian and Arabic characters and digits. It checks prefixes, fragments, optional years and limited spelling errors including adjacent transpositions.

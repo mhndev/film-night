@@ -206,3 +206,16 @@ input:focus,.field.full input{opacity:1;background:#35353a}
 .episodeRow .cut,.episodeRow .continue{font-size:1.27vw;opacity:.86}
 .episodeRow .cut{margin-left:auto}
 .episodeRow .continue{font-variant-numeric:tabular-nums}
+/* Named seasons and episodes keep their numbers and focus positions. */
+.sourceCredit{margin-left:auto;color:#cbcad0;font-size:1.04vw}
+.seasonText strong,.seasonAside h2,.episodeLabel strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seasonText strong{font-size:1.8vw}
+.seasonAside h2{font-size:2.08vw}
+#seasonFocus{font-size:1.55vw;color:#eee;margin-top:1.85vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#episodeFocus{margin-top:1.1vw;color:#fbfbfc;font-weight:600;line-height:1.23;font-size:1.55vw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.episodeRow{gap:1vw;padding:0 1.25vw;text-align:left}
+.episodeRow svg,.episodeRow .continue,.episodeRow .cut{flex-shrink:0;white-space:nowrap}
+.episodeLabel{display:flex;flex-direction:column;min-width:0;gap:.12vw}
+.episodeLabel small{font-size:1.02vw;opacity:.8}
+.episodeLabel strong{font-size:1.35vw;text-align:start}
+#hud h2{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
