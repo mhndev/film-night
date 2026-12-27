@@ -393,7 +393,7 @@ function browseTitle(){
   const family=searchCollection;
   if(family?.ids.length>1&&family.ids.includes(result[0])){
    const name=family.group?.name||family.hint?.name||mainFamily(result[0])?.name;
-   if(name&&!activeFilters())return name+'   ·   '+family.ids.length+' films in collection'
+   if(name&&!activeFilters())return name+'   ·   '+family.ids.length+(mainFamily(result[0])?.mixed?' titles':' films')+' in collection'
   }
  }
  return !q&&!activeFilters()?'Browse titles':(n?n+(n===1?' match':' matches'):'Search')+(q.trim()&&n?'   ·   Relevance + IMDb':'')+(searchStatus?'   ·   '+searchStatus:'')
@@ -408,6 +408,38 @@ function loadPosters(){
 }
 // Verified TMDB poster paths for releases where site image sizes frequently fail.
 const collectionArt={
+ 32988:'qHVVaYYlD509eh1V4LYE0M927uw.jpg',
+ 1314390:'cRjrQjMQ0RxvK90vtitTRwDgMbR.jpg',
+ 5291086:'pdJFjI7OFcNrUuQoslGKSKtUpZU.jpg',
+ 5743627:'utlvq1mRI77yO8JZTWTTgfoIUHc.jpg',
+ 5290858:'mFQYzHQr6IpzjR3bxFYE2pHBBny.jpg',
+ 1309398:'zHgc9nTXiP77qoy14BO7WUFTwkp.jpg',
+ 1309975:'vFJAiBNUlzEVa54mXgHGumr1z1s.jpg',
+ 5633409:'gOAPfQKuaMJiSR3xt6yOmQl47eb.jpg',
+ 42194:'tiH1muonzAWzlLjPhjAcAYVAjzm.jpg',
+ 5662884:'jo3CJrs5uQSB0mPgyGA03kYgtVS.jpg',
+ 1309976:'r8MYNECZkwprDATctOc8rDFQ8at.jpg',
+ 5725687:'zZwRkkmhoGiMsrrCtxIuS9I7uvG.jpg',
+ 5725698:'axefFcfGxp3um7cDKAtZPEVwyxu.jpg',
+ 1309977:'oPdbgUOdvgw3HUKCUv4cVWantdI.jpg',
+ 5725981:'27zt1BxqeEWJnq8VE8EPiSdrqr6.jpg',
+ 5633424:'4QTKbEorKBdnrjf4K7UapqarMa2.jpg',
+ 1309978:'4QTKbEorKBdnrjf4K7UapqarMa2.jpg',
+ 5726112:'2IxSpD5ObRLmFOFtS2IL9jw53yg.jpg',
+ 5664505:'4jX2k06hM9p489ML1byyBQHEKl5.jpg',
+ 5648873:'4jX2k06hM9p489ML1byyBQHEKl5.jpg',
+ 1313338:'hUB2K3u82VAOGyLTZjhh7XIRQZN.jpg',
+ 56635:'bHWbJxybcWXgtGL5K4HKEelrXW0.jpg',
+ 1314451:'mr9qCQCwYqMpiqc30uOVhVJNSWe.jpg',
+ 5633425:'9RnJyUVcB2ddzRE5iNhfY50b4Bh.jpg',
+ 5645500:'rbTOYEesS4pLLMUuja5V8cAzTrx.jpg',
+ 5645501:'mrRMYAzYfRZCeFJl92b4ZCCkRUU.jpg',
+ 5645502:'tNrvkKp3gb3DiotXma0g1GM0omC.jpg',
+ 5654921:'22oG48YszCraRJigJw5F6qFs4sR.jpg',
+ 5673311:'7Qspx2eFX0uBSQLLlAKnYrjZgse.jpg',
+ 5687959:'tFI1gE0idyh4E1bvRbHhL3M96tz.jpg',
+ 5736846:'qcy74ZdijvhaIyiPKFVZJZZrpJt.jpg',
+
  33488:'tmclkEpjeo4Zu564gf3KrwIOuKw.jpg',
  39399:'gfdrkBZAyUUXJJ2iLQe03SAYRD3.jpg',
  33546:'9nYranPiWdNmbD5PRPPSL7VUFTS.jpg',
@@ -439,7 +471,7 @@ function reloadTitles(){
 document.addEventListener('error',e=>{
  let el=e.target;
  if(el.tagName!=='IMG'||el.dataset.retry||el.classList.contains('sharpArt'))return;
- const id=el.dataset.film;
+ const id=el.dataset.film||el.dataset.show;
  if((collectionArt[id]||(typeof actorPosters!=='undefined'&&actorPosters[id]))&&el.src.startsWith('https://image.tmdb.org/')&&films[id]?.image?.startsWith(site+'/img/')){
   el.src=films[id].image;return
  }

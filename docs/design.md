@@ -156,6 +156,10 @@ Film links apply to every installment in a collection. They lead to the first fi
 
 When fewer than twelve suggestions qualify, including after a timeout or error, Film Night looks for overlapping genres among available titles of the same type. Site genre tags take priority over the starter catalog's editorial genre hints. Genre overlap carries the most weight, followed by rating and release-year proximity. Without a match, the panel offers Back. A late response cannot replace the selection. The app remembers up to twelve recommendation grids in memory while browsing and clears the trail on exit.
 
+## Collections with movies and series
+
+[Captain Tsubasa and Digimon](collections.md#movies-and-shows) use reviewed movie-site IDs across both content types. The mixed collections share the same detail strip and search ranking as movies. The selected entry keeps its original type so the primary action can switch between Seasons and Play. Site editions have their own progress and favorites. A generic name match such as *Tsubasa* cannot add unrelated shows to the strip.
+
 ## Movie collections
 
 The [collection index](../app/collections.js) combines the original 16 groups with [247 additional groups](../app/franchises.js) and one combined Spider-Man group. [Movies → Collections](collections.md) uses one poster per group and opens its first release. The grid keeps at most 84 cards mounted at once. Search ranks collection members by IMDb score and the detail page keeps release order. Star Wars episode numbers have a separate lookup so **Star Wars 4** opens *A New Hope*.

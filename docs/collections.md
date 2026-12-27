@@ -4,6 +4,8 @@
 
 In **Movies → Collections**, choose a poster to open the first film. Press **Down** to browse the rest in release order. **OK** opens the selected film and **Back** returns to the poster you started from. Search also understands shortcuts such as **TMNT**, **Turtle Ninja**, **RE**, **RE animated**, **Dr Strange 2**, **Infinity War**, **Bond 25** and **Star Wars Episode 4**.
 
+Version 2.39.0 adds two [movie and TV collections](#movies-and-shows). The shared catalog now has 266 groups. The TV web app starts with 267 cards including Zorro.
+
 Version 2.37.0 has 264 collections covering 893 distinct indexed films. Spider-Man groups 11 films that you can also browse in four smaller collections. The TV web app adds Zorro on demand for a starting total of 265 cards. See [additional collections checked on demand](collection-coverage.md) for what the TV can discover. The Zorro links below go to Sony Pictures for identification. Other titles link to the movie site, which may require sign-in. A listing can appear before playback is available. Additional numbered sequels and live site playlists may appear on the TV.
 
 Type **parano** or **Paranormal Activities** for the [seven main releases](https://www.paramountplus.com/sneak-peak/where-to-watch-paranormal-activity-movies/) and the [Japanese sequel *Tokyo Night*](https://jfdb.jp/en/title/2248). The strip follows release order. **Paranormal Activity 3** still finds the 2011 film. *Paranormal Entity* has its own collection.
@@ -277,3 +279,50 @@ Type **parano** or **Paranormal Activities** for the [seven main releases](https
 | Zorro | [The Mask of Zorro](https://www.sonypictures.com/movies/themaskofzorro) (1998) · [The Legend of Zorro](https://www.sonypictures.com/movies/thelegendofzorro) (2005) |
 | اخراجیها | [اخراجیها](https://lisa.andrei-tarkovsky.net/post/film/51418/%D8%A7%D8%AE%D8%B1%D8%A7%D8%AC%DB%8C%D9%87%D8%A7/) (2006) · [اخراجیها 2](https://lisa.andrei-tarkovsky.net/post/film/51419/%D8%A7%D8%AE%D8%B1%D8%A7%D8%AC%DB%8C%D9%87%D8%A7-2/) (2008) · [اخراجیها 3](https://lisa.andrei-tarkovsky.net/post/film/51422/%D8%A7%D8%AE%D8%B1%D8%A7%D8%AC%DB%8C%D9%87%D8%A7-3/) (2010) |
 | فرار از کمپ | [فرار از کمپ](https://lisa.andrei-tarkovsky.net/post/film/25009/%D9%81%D8%B1%D8%A7%D8%B1-%D8%A7%D8%B2-%DA%A9%D9%85%D9%BE/) (2010) · [فرار از کمپ 2](https://lisa.andrei-tarkovsky.net/post/film/51133/%D9%81%D8%B1%D8%A7%D8%B1-%D8%A7%D8%B2-%DA%A9%D9%85%D9%BE-2/) (2013) · [فرار از کمپ 3](https://lisa.andrei-tarkovsky.net/post/film/4529/%D9%81%D8%B1%D8%A7%D8%B1-%D8%A7%D8%B2-%DA%A9%D9%85%D9%BE-3/) (2013) |
+
+## Movies and shows
+
+These collections are in both **Shows → Collections** and **Movies → Collections** in the TV web app. Each entry below points to a separate movie-site listing. The website sometimes separates releases under different names, including *Digimon Savers* and *Digimon Data Squad*. The totals count listings. A listing does not guarantee playback or a complete episode catalog.
+
+Public references include [Toei Animation’s Digimon catalog](https://lineup.toei-anim.co.jp/en/series/digimon/) and the [Captain Tsubasa series and movie list](https://en.wikipedia.org/wiki/List_of_Captain_Tsubasa_episodes). Poster paths use [TMDB](https://www.themoviedb.org/). The film and series IDs, formats and years below come from the movie site.
+
+### Captain Tsubasa
+
+| Year | Type | Website listing |
+| --- | --- | --- |
+| 1983 | Series | [Captain Tsubasa](https://lisa.andrei-tarkovsky.net/post/series/32988/captain-tsubasa/) |
+| 1985 | Film | [Captain Tsubasa: Europe Daikessen](https://lisa.andrei-tarkovsky.net/post/film/1314390/captain-tsubasa-europe-daikessen/) |
+| 1989 | Series | [New Captain Tsubasa](https://lisa.andrei-tarkovsky.net/post/series/5291086/new-captain-tsubasa/) |
+| 1994 | Series | [Captain Tsubasa J](https://lisa.andrei-tarkovsky.net/post/series/5743627/captain-tsubasa-j/) |
+| 2001 | Series | [Captain Tsubasa: Road to 2002](https://lisa.andrei-tarkovsky.net/post/series/5290858/captain-tsubasa-road-to-2002/) |
+| 2018 | Series | [Captain Tsubasa](https://lisa.andrei-tarkovsky.net/post/series/1309398/captain-tsubasa/) |
+
+### Digimon
+
+| Year | Type | Website listing |
+| --- | --- | --- |
+| 1999 | Series | [Digimon: Digital Monsters](https://lisa.andrei-tarkovsky.net/post/series/1309975/digimon-digital-monsters/) |
+| 2000 | Series | [Digimon Adventure 02](https://lisa.andrei-tarkovsky.net/post/series/5633409/digimon-adventure-02/) |
+| 2000 | Film | [Digimon: The Movie](https://lisa.andrei-tarkovsky.net/post/film/42194/digimon-the-movie/) |
+| 2001 | Film | [Dejimon adobenchâ 02: Diaboromon no gyakushû](https://lisa.andrei-tarkovsky.net/post/film/5662884/dejimon-adobench%C3%A2-02-diaboromon-no-gyakush%C3%BB/) |
+| 2001 | Series | [Digimon Tamers](https://lisa.andrei-tarkovsky.net/post/series/1309976/digimon-tamers/) |
+| 2001 | Film | [Digimon Tamers: Battle of Adventurers](https://lisa.andrei-tarkovsky.net/post/film/5725687/digimon-tamers-battle-of-adventurers/) |
+| 2002 | Film | [Digimon Tamers: Runaway Locomon](https://lisa.andrei-tarkovsky.net/post/film/5725698/digimon-tamers-runaway-locomon/) |
+| 2002 | Series | [Digimon Frontier](https://lisa.andrei-tarkovsky.net/post/series/1309977/digimon-frontier/) |
+| 2002 | Film | [Digimon Frontier: Island of the Lost Digimon](https://lisa.andrei-tarkovsky.net/post/film/5725981/digimon-frontier-island-of-the-lost-digimon/) |
+| 2006 | Series | [Digimon Savers](https://lisa.andrei-tarkovsky.net/post/series/5633424/digimon-savers/) |
+| 2006 | Series | [Digimon Data Squad](https://lisa.andrei-tarkovsky.net/post/series/1309978/digimon-data-squad/) |
+| 2006 | Film | [Digimon Savers: Ultimate Power! Activate Burst Mode!](https://lisa.andrei-tarkovsky.net/post/film/5726112/digimon-savers-ultimate-power%21-activate-burst-mode%21/) |
+| 2010 | Series | [Dejimon Kurosu Wôzu](https://lisa.andrei-tarkovsky.net/post/series/5664505/dejimon-kurosu-w%C3%B4zu/) |
+| 2013 | Series | [Digimon Fusion](https://lisa.andrei-tarkovsky.net/post/series/5648873/digimon-fusion/) |
+| 2015 | Film | [Digimon Adventure tri. Part 1: Reunion](https://lisa.andrei-tarkovsky.net/post/film/1313338/digimon-adventure-tri-part-1-reunion/) |
+| 2016 | Film | [Digimon Adventure tri. Part 2: Determination](https://lisa.andrei-tarkovsky.net/post/film/56635/digimon-adventure-tri-part-2-determination/) |
+| 2016 | Film | [Digimon Adventure Tri. Part 3: Confession](https://lisa.andrei-tarkovsky.net/post/film/1314451/digimon-adventure-tri-part-3-confession/) |
+| 2016 | Series | [Digimon Universe: App Monsters](https://lisa.andrei-tarkovsky.net/post/series/5633425/digimon-universe-app-monsters/) |
+| 2017 | Film | [Digimon Adventure tri. 4: Sôshitsu](https://lisa.andrei-tarkovsky.net/post/film/5645500/digimon-adventure-tri-4-s%C3%B4shitsu/) |
+| 2017 | Film | [Digimon Adventure tri. 5: Kyôsei](https://lisa.andrei-tarkovsky.net/post/film/5645501/digimon-adventure-tri-5-ky%C3%B4sei/) |
+| 2018 | Film | [Digimon Adventure tri. 6: Bokura no mirai](https://lisa.andrei-tarkovsky.net/post/film/5645502/digimon-adventure-tri-6-bokura-no-mirai/) |
+| 2020 | Film | [Digimon Adventure: Last Evolution Kizuna](https://lisa.andrei-tarkovsky.net/post/film/5654921/digimon-adventure-last-evolution-kizuna/) |
+| 2020 | Series | [Digimon Adventure](https://lisa.andrei-tarkovsky.net/post/series/5673311/digimon-adventure/) |
+| 2021 | Series | [Digimon Ghost Game](https://lisa.andrei-tarkovsky.net/post/series/5687959/digimon-ghost-game/) |
+| 2025 | Series | [Digimon Beatbreak](https://lisa.andrei-tarkovsky.net/post/series/5736846/digimon-beatbreak/) |

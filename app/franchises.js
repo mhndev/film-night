@@ -1314,3 +1314,44 @@ const moreFilmFamilies=[
   [51422,"اخراجیها 3",2010,0,"3b26dee0213e1b893763b2a2d53d6f2f","%D8%A7%D8%AE%D8%B1%D8%A7%D8%AC%DB%8C%D9%87%D8%A7-3",[5,20]],
  ]],
 ];
+
+// A franchise may span movies and TV shows. Keep each site edition and
+// its original path so episodes, saved items and progress stay independent.
+// [ID, kind, title, year, rating, site slug, genres, poster hash]
+const mixedReleases=[
+ ["Captain Tsubasa",["Tsubasa","Captain Tsubasa","Kyaputen Tsubasa","Captain Subasa","Subasa","فوتبالیست ها","کاپیتان سوباسا","سوباسا","کاپیتان تسوباسا","تسوباسا"],[
+  [32988,"series","Captain Tsubasa",1983,7.9,"captain-tsubasa",[3,5,8],"1861859718bcd80a04cc70819ad88101"],
+  [1314390,"film","Captain Tsubasa: Europe Daikessen",1985,6.9,"captain-tsubasa-europe-daikessen",[3],"5ec9fd4e234837c651b95686036015b0"],
+  [5291086,"series","New Captain Tsubasa",1989,7.5,"new-captain-tsubasa",[3,8],"a8a6909f5c8622b7fee7fe11f4ffb581"],
+  [5743627,"series","Captain Tsubasa J",1994,7.6,"captain-tsubasa-j",[3,8,9],"1b927badd35efd3ddec116c027eedb6a"],
+  [5290858,"series","Captain Tsubasa: Road to 2002",2001,7.7,"captain-tsubasa-road-to-2002",[2,3,8],"fed9807e10d4a368d1f2da0b253127ca"],
+  [1309398,"series","Captain Tsubasa",2018,8.1,"captain-tsubasa",[3,8,9],"74cfa9f8ae6a0ac1c70621da0d14a8ed"],
+ ]],
+ ["Digimon",["Digimon","Dejimon","Digital Monsters","دیجیمون","دیجی مون"],[
+  [1309975,"series","Digimon: Digital Monsters",1999,7.4,"digimon-digital-monsters",[1,2,3],"f430bf149d9c80b38a1ba5e55df1fd28"],
+  [5633409,"series","Digimon Adventure 02",2000,7.4,"digimon-adventure-02",[1,2,3],"76b5e7cd3d5e9469ce169b37d051cda2"],
+  [42194,"film","Digimon: The Movie",2000,6.1,"digimon-the-movie",[1,2,3],"1a0a6ad6651abc79541d6701ff3b1af3"],
+  [5662884,"film","Dejimon adobenchâ 02: Diaboromon no gyakushû",2001,6.9,"dejimon-adobench%C3%A2-02-diaboromon-no-gyakush%C3%BB",[1,3],"27963bd60eba0afb032c32158693dcae"],
+  [1309976,"series","Digimon Tamers",2001,7.6,"digimon-tamers",[1,2,3],"d630588d013c7f36f0b30e5c508270e5"],
+  [5725687,"film","Digimon Tamers: Battle of Adventurers",2001,6.4,"digimon-tamers-battle-of-adventurers",[1,2,3],"0d7d2798966309700b995042b8de5cf8"],
+  [5725698,"film","Digimon Tamers: Runaway Locomon",2002,6.7,"digimon-tamers-runaway-locomon",[1,3],"2e95eb2d47cb9e92a5b449a49ab7399d"],
+  [1309977,"series","Digimon Frontier",2002,6.8,"digimon-frontier",[1,2,3],"239b64ba5c84814362c6b440bc09da81"],
+  [5725981,"film","Digimon Frontier: Island of the Lost Digimon",2002,6.3,"digimon-frontier-island-of-the-lost-digimon",[1,2],"28e6735108c68d78d082e8352b89033b"],
+  [5633424,"series","Digimon Savers",2006,6.2,"digimon-savers",[1,2,3],"37446b2cf9beb84b1ee0c43b6f09bbc7"],
+  [1309978,"series","Digimon Data Squad",2006,6.7,"digimon-data-squad",[1,2,3],"4e9df29833fc2eea70d62c81d89aff69"],
+  [5726112,"film","Digimon Savers: Ultimate Power! Activate Burst Mode!",2006,5.9,"digimon-savers-ultimate-power%21-activate-burst-mode%21",[1,3],"2331214b02a057f60057b695e23f9576"],
+  [5664505,"series","Dejimon Kurosu Wôzu",2010,6.9,"dejimon-kurosu-w%C3%B4zu",[1,2,3],"0266b1c946c8dd1fee2967782ae0a26b"],
+  [5648873,"series","Digimon Fusion",2013,6.5,"digimon-fusion",[1,2,3],"89f886a5be461bb696984dfd68a08409"],
+  [1313338,"film","Digimon Adventure tri. Part 1: Reunion",2015,7.2,"digimon-adventure-tri-part-1-reunion",[1,2,3],"44f6083fe997facde909b450f0539eb8"],
+  [56635,"film","Digimon Adventure tri. Part 2: Determination",2016,7.1,"digimon-adventure-tri-part-2-determination",[1,2,3],"1d9f2436e6c799aa847ff9a24887b06c"],
+  [1314451,"film","Digimon Adventure Tri. Part 3: Confession",2016,7.5,"digimon-adventure-tri-part-3-confession",[1,2,3],"1f4512e224e5c7541893541a7fc83de6"],
+  [5633425,"series","Digimon Universe: App Monsters",2016,5.9,"digimon-universe-app-monsters",[1,2,3],"5edcc86d9dda9f2ceaa50668534666d7"],
+  [5645500,"film","Digimon Adventure tri. 4: Sôshitsu",2017,7,"digimon-adventure-tri-4-s%C3%B4shitsu",[1,2,3],"b073e2f4ce6f3671a2c89f55ac763e1f"],
+  [5645501,"film","Digimon Adventure tri. 5: Kyôsei",2017,6.7,"digimon-adventure-tri-5-ky%C3%B4sei",[1,2,3],"07c465c6063062fae7e2f81f65f36c7b"],
+  [5645502,"film","Digimon Adventure tri. 6: Bokura no mirai",2018,7,"digimon-adventure-tri-6-bokura-no-mirai",[1,2,3],"be63ce6ddb74085fc86ea528d8a837bd"],
+  [5654921,"film","Digimon Adventure: Last Evolution Kizuna",2020,7.5,"digimon-adventure-last-evolution-kizuna",[1,2,3],"9b384fa670d2f9ae5cfb4dd35c14a127"],
+  [5673311,"series","Digimon Adventure",2020,6.7,"digimon-adventure",[1,2,3],"b262a3b7bec213a8c3cc94a845fc6199"],
+  [5687959,"series","Digimon Ghost Game",2021,6.4,"digimon-ghost-game",[1,2,3],"b5a8f6a93697fd35bf1e82e83e56ba53"],
+  [5736846,"series","Digimon Beatbreak",2025,7,"digimon-beatbreak",[1,2,3],"b2af45989f2a93823783e175aa8897a5"],
+ ]],
+];

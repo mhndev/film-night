@@ -95,7 +95,7 @@ const rocky=['16067','27997','27996','27999','27995','27998'];
  }
  a.changePage(3);for(let n=0;n<6;n++)a.move(39);
  assert.equal(act(),'filter:6');a.action(act());
- assert.equal(a.results().length,265);assert(d.querySelectorAll('.grid .poster').length<=84);
+ assert.equal(a.results().length,267);assert(d.querySelectorAll('.grid .poster').length<=84);
  a.focus(a.results().indexOf('spider-man'));const full=act();a.action(full);
  assert.equal(act(),'play:9162');a.move(40);for(let n=0;n<9;n++)a.move(39);
  assert.equal(act(),'chapter:5735190');a.action(act());assert.equal(act(),'play:5735190');

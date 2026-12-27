@@ -6,7 +6,7 @@
 
 | Device or platform | Evidence | Recommendation |
 | --- | --- | --- |
-| Samsung GQ85QN90FATXZG, QN90F, Tizen 10.0 | The TV reported Film Night 2.38.0 running and visible after an in-place update. Earlier versions played movies with sound, synced Watchlist entries and loaded 250 chart titles. | Reference configuration. Exact regional model and runtime matter. |
+| Samsung GQ85QN90FATXZG, QN90F, Tizen 10.0 | The TV reported Film Night 2.39.0 running and visible after an in-place update. Earlier versions played movies with sound, synced Watchlist entries and loaded 250 chart titles. | Reference configuration. Exact regional model and runtime matter. |
 | Other Samsung Tizen 10 or 9 TVs, including other QN90F variants | Samsung lists Chromium M130 and M120 respectively. No other physical unit tested. | Strong candidates. Repeat the device checklist. |
 | Samsung Tizen 8 or 7, generally 2024 or 2023 | Chromium M108 or M94. | Plausible. Verify the bundled player, storage, decoding and remote repeat behavior. |
 | Samsung Tizen 6.5, generally 2022 | Chromium M85. | Experimental. Test the actual package before relying on it. |

@@ -50,6 +50,12 @@ Look for a gold **Spin-off**, **Original series**, **Prequel** or **Sequel** bad
 
 In mixed rows, **Site** labels the provider’s suggestions and **Genre** labels local matches. **From the movie site** shows the site's picks. **Matching genres** shows alternatives from the TV's catalog when the site has no usable suggestions. If both are empty, use **Back**. For sequels, look for **In this collection** on the movie page.
 
+## Browse Captain Tsubasa and Digimon
+
+Open **Shows → Collections** or **Movies → Collections**. You can also search for **tsu** or **digi** and choose any result from that franchise. Press Down from **Seasons** or **Play** to browse the timeline. Each poster shows the format and year. Press OK to open another entry. Back returns to the card you started from.
+
+Try **Tsubasa 1983** or **Tsubasa 2018** to distinguish the two shows with the same name. **Digimon Tri 4** opens the fourth tri. movie in search. Each site listing has separate playback progress.
+
 ## Watch a film collection
 
 1. Choose **Movies → Collections** to browse [265 starting cards](docs/collections.md) and any groups discovered on the TV. Each poster shows the number of films. Or search for **Avengers**, **Dr Strange**, **Rocky** or **Batman**. Open a movie with **OK**. A red border marks the current movie in **In this collection**.

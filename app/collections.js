@@ -127,6 +127,16 @@ filmFamily('Lethal Weapon',['Lethal Weapon','اسلحه مرگبار'],[
 for(const [name,aliases,items] of moreFilmFamilies){
  filmFamily(name,[name,...aliases],items.map(([id,title,year,rating,art,slug,codes,size])=>[id,title,year,rating,art,null,slug,codes,size]))
 }
+const mixedFamilies=mixedReleases.map(([name,aliases,entries])=>{
+ const family={name,mixed:true,aliases:aliases.map(words),ids:entries.map(e=>String(e[0]))};
+ for(const [number,kind,title,year,rating,slug,genres,art] of entries){
+  const id=String(number);
+  films[id]={id,kind,name:title,year:String(year),rating,genres,remote:true,category:kind==='series'?'Series':'Movie',
+   path:'/post/'+kind+'/'+id+'/'+slug+'/',image:site+'/img/236-346/'+art+'.jpg.webp'};
+  familyById.set(id,family)
+ }
+ return family
+});
 // A combined collection shares the original film IDs, so saved items and
 // progress work from either the full timeline or a particular series.
 const combinedById=new Map(),combinedByKey=new Map();
@@ -252,7 +262,7 @@ function collectionGrid(){
   if(family)liveCards.set('numbered-'+family.ids[0],family)
  }
  if(!liveCards.size)return collectionPosters;
- const cards=[...filmFamilies,...lookupCollections,...Array.from(liveCards,([key,f])=>({key,name:f.name}))];
+ const cards=[...filmFamilies,...mixedFamilies,...lookupCollections,...Array.from(liveCards,([key,f])=>({key,name:f.name}))];
  return cards.sort((a,b)=>sortName(a).localeCompare(sortName(b),'en')).map(f=>f.key||f.ids[0])
 }
 // Start with the common name, then fill nearby gaps with at most three
@@ -367,14 +377,16 @@ async function openLookupCollection(group,play=false,retry=false){
 
 // Use the first release as the entry point even when a later film supplies the cover.
 const sortName=f=>f.name.replace(/^(?:The|A|An) /,'');
-const collectionPosters=filmFamilies.concat(lookupCollections).sort((a,b)=>sortName(a).localeCompare(sortName(b),'en')).map(f=>f.key||f.ids[0]);
+const collectionPosters=filmFamilies.concat(mixedFamilies,lookupCollections).sort((a,b)=>sortName(a).localeCompare(sortName(b),'en')).map(f=>f.key||f.ids[0]);
 
 // Keep the site's word boundaries for lookup, even when the viewer skips Space.
-const familyKeys=filmFamilies.flatMap(family=>family.aliases.map(alias=>({alias,key:norm(alias),ids:family.ids})));
+const familyKeys=filmFamilies.concat(mixedFamilies).flatMap(family=>family.aliases.map(alias=>({alias,key:norm(alias),ids:family.ids})));
 familyKeys.unshift({alias:'jurassic world',key:'jurassicworld',ids:familyById.get('24579').ids.slice(3)});
 // Advertise only distinctive prefixes. Each alias can use the site's full title
 // for lookup while keeping the viewer's text and the selected film unchanged.
 const quickFamilies=[
+ ['tsubasa',{'captaintsubasa':8,'tsubasa':3,'subasa':4,'captainsubasa':8,'kyaputentsubasa':8,'فوتبالیستها':6,'سوباسا':4,'تسوباسا':4}],
+ ['digimon',{'digimon':4,'dejimon':5,'دیجیمون':4,'digitalmonsters':9}],
  ['paranormal entity',{'paranormalentity':11}],
  ['paranormal activity',{'paranormalactivity':5,'paranormalactivities':5,'paranormal':5,'فعالیتفراطبیعی':6,'فعالیتهایفراطبیعی':7}],
  ['spider-man',{'spiderman':3,'spider':6,'مردعنکبوتی':5,'اسپایدرمن':6}],
@@ -389,6 +401,13 @@ for(const [query,prefixes] of quickFamilies){
  for(const entry of familyKeys)if(Object.prototype.hasOwnProperty.call(prefixes,entry.key)){
   entry.query=query;entry.minimum=prefixes[entry.key]
  }
+}
+// The six tri. films are a subseries inside the full Digimon timeline.
+const triIDs=['1313338','56635','1314451','5645500','5645501','5645502'];
+familyKeys.push({alias:'digimon adventure',key:'digimonadventure',query:'digimon',
+ ids:['1309975','5633409','42194','5662884',...triIDs,'5654921','5673311']});
+for(const alias of ['digimon tri','digimon adventure tri']){
+ familyKeys.push({alias,key:norm(alias),query:'digimon',ids:triIDs})
 }
 // Actor aliases are local shortcuts. Send the movie title to the site.
 for(const entry of familyKeys)if(!entry.query&&combinedById.has(entry.ids[0]))entry.query=combinedById.get(entry.ids[0]).key;
@@ -528,8 +547,9 @@ function familyStrip(family,id){
  const compact=family.ids.length<=3;
  const cards=family.ids.map((v,index)=>{
   const f=films[v];
+  const kind=family.mixed?(f.kind==='series'?'Show · ':'Film · '):'';
   const art='<img src="'+safe(artFor(v))+'" alt="" data-film="'+v+'">';
-  return button('chapter:'+v,art+'<b>'+((family.offset||0)+index+1)+'</b><span>'+(compact?'<strong>'+safe(f.name)+'</strong>':'')+safe(f.year)+'</span>',
+  return button('chapter:'+v,art+'<b>'+((family.offset||0)+index+1)+'</b><span>'+(compact?'<strong>'+safe(f.name)+'</strong>':'')+kind+safe(f.year)+'</span>',
    'chapter'+(v===id?' current':''),f.name+' ('+f.year+')')
  }).join('');
  return '<section class="family'+(compact?' compact':'')+'"><h2>'+(family.playlist?'More from this list':'In this collection')+'<small data-label="'+(family.playlist?'List order':'Release order')+'"></small></h2><div class="chapterWindow"><div class="chapters">'+cards+'</div></div></section>'

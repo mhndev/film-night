@@ -86,7 +86,7 @@ On the TV follow [LG Developer Mode](https://webostv.developer.lge.com/develop/g
 ```sh
 ares-setup-device
 ares-novacom --device livingroom --getkey
-ares-install -d livingroom dist/webos/io.github.mhndev.filmnight_2.38.0_all.ipk
+ares-install -d livingroom dist/webos/io.github.mhndev.filmnight_2.39.0_all.ipk
 ares-launch -d livingroom io.github.mhndev.filmnight
 ```
 

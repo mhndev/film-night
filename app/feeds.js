@@ -4,6 +4,15 @@ const iranianMovies='Iranian movies';
 const popular='Popular series';
 // These are site IDs. Keep alternative spellings out of the display titles.
 const titleAliases={
+ '5291086':['Shin Captain Tsubasa'],
+ '5290858':['Road to 2002','Captain Tsubasa Road to Dream'],
+ '1314390':['Captain Tsubasa The Great Competition of Europe'],
+ '1309975':['Digimon Adventure 1999'],
+ '5662884':['Digimon Adventure 02 Revenge of Diaboromon','Revenge of Diaboromon'],
+ '5664505':['Digimon Xros Wars','Digimon Cross Wars'],
+ '5645500':['Digimon Adventure tri Part 4 Loss','Digimon Tri Loss'],
+ '5645501':['Digimon Adventure tri Part 5 Coexistence','Digimon Tri Coexistence'],
+ '5645502':['Digimon Adventure tri Part 6 Future','Digimon Tri Future'],
  '5663109':['Extra','Extra English','Learn English','آموزش زبان انگلیسی','اکسترا'],
  '33212':['جدایی نادر از سیمین','جدایی','Jodaei Nader az Simin'],
  '42185':['بچه های آسمان','Bachehaye Aseman'], '674993':['فروشنده','Forushande'],
@@ -89,7 +98,7 @@ function feedLabels(){
  }
  if(page===2){
   const label=$('#showCount');
-  if(label)label.textContent=feedStatus(filters[filter])||result.length+' shows'
+  if(label)label.textContent=filters[filter]==='Collections'?result.length+' collections':feedStatus(filters[filter])||result.length+' shows'
  }
 }
 function publishFeed(name){

@@ -31,7 +31,7 @@ function listButton(id){let yes=saved.includes(id);return button('save:'+id,ico(
 function poster(id,slot){
  const f=films[id],p=progress[id],pct=p&&p.duration?Math.min(100,p.at/p.duration*100):0;
  const rowName=page===1?rows[String(slot).split('-')[0]]?.name:filters[filter];
- if(page===3&&rowName==='Collections'){
+ if((page===2||page===3)&&rowName==='Collections'){
   const group=lookupCollections.find(g=>g.key===id);
   if(group){
    const cover=matchedReleases(group).find(f=>f?.image);
@@ -39,11 +39,19 @@ function poster(id,slot){
    return button('lookupCard:'+slot+':'+id,art+'<span class="score">'+group.parts.length+' films</span><strong class="caption">'+safe(group.name)+'</strong>','poster collectionCard',group.name)
   }
   const family=liveCards.get(id)||combinedByKey.get(id)||(extendable.has(id)?collectionFor(id):familyById.get(id)),cover=family.cover||family.ids.find(v=>!films[v].remote||films[v].image)||family.ids[0];
-  return button('card:'+slot+':'+family.ids[0],'<img alt="" data-film="'+cover+'" data-art="'+safe(artFor(cover))+'"><span class="score">'+family.ids.length+' films</span><strong class="caption">'+safe(family.name)+'</strong>','poster collectionCard',family.name)
+  if(page===2&&family.mixed){
+   const series=family.ids.filter(v=>films[v].kind==='series').length,movies=family.ids.length-series;
+   const years=films[family.ids[0]].year+' – '+films[family.ids.at(-1)].year;
+   const info=series+' shows  ·  '+movies+(movies===1?' movie':' movies');
+   const art='<img alt="" data-film="'+cover+'" data-art="'+safe(artFor(cover))+'">';
+   return button('card:'+slot+':'+family.ids[0],art+'<span><small>'+years+'</small><strong>'+safe(family.name)+'</strong>'+info+'</span>','poster mixedCard',family.name+' '+info)
+  }
+  return button('card:'+slot+':'+family.ids[0],'<img alt="" data-film="'+cover+'" data-art="'+safe(artFor(cover))+'"><span class="score">'+family.ids.length+(family.mixed?' titles':' films')+'</span><strong class="caption">'+safe(family.name)+'</strong>','poster collectionCard',family.name)
  }
  const byYear=(page===2||page===3&&isMovieFeed(rowName)||page===1&&liveFeeds[rowName])&&['newest','oldest'].includes(orderFor(rowName)[0]);
  const tip=page===1&&practiceRows[rowName]?practiceTips[id]:null;
- const sameTitle=page===0&&f.year&&familyById.get(id)?.ids.some(v=>v!==id&&norm(films[v].name)===norm(f.name));
+ const family=page===0&&familyById.get(id);
+ const sameTitle=family&&f.year&&(family.mixed||family.ids.some(v=>v!==id&&norm(films[v].name)===norm(f.name)));
  const badge=tip?'<span class="score practice">'+safe(tip.topic)+'</span>':byYear&&f.year?'<span class="score year">'+safe(f.year)+'</span>':f.rating?'<span class="score">★ '+f.rating+(sameTitle?' · '+safe(f.year):'')+'</span>':'';
  return button('card:'+slot+':'+id,'<img alt="" '+(page===1&&f.remote?'loading="lazy" ':'')+posterAttribute(id)+(page===1?'src':'data-art')+'="'+safe(artFor(id))+'" draggable="false">'+badge+(page===5&&selectedChart===0?'<span class="rank">'+(Number(slot)+1)+'</span>':'')+(f.remote||tip?'<strong dir="auto" class="caption">'+safe(f.name)+'</strong>':'')+badges(id)+(pct?'<span class="progress"><i style="width:'+pct+'%"></i></span>':''),'poster',f.name);
 }
@@ -72,6 +80,7 @@ function selectResults(){
  if(page===5)return chartRows.slice();
  if(page===4)return (listTab?favorites:saved).slice();
  if(page===0)return rankedIDs();
+ if(page===2&&filters[filter]==='Collections')return mixedFamilies.map(f=>f.ids[0]);
  if(page===2)return orderedTitles(filter?shelves[filters[filter]]:allShows(),filters[filter]);
  if(!filter)return allMovies();
  const name=filters[filter];
@@ -123,9 +132,10 @@ function pageGrid(){
  if(page===actorPage)return renderActors();
  if(page===4){stage.innerHTML=collectionPage();grid();return}
  if(page===5){stage.innerHTML='<div class="page">'+chartMenu()+'</div>';grid();return}
- filters=page===2?['All','Popular series','New series','Acclaimed series','Limited series','Iranian series']:['All','New releases','Movie classics','Animation',iranianMovies,'Drama','Collections'];
- const results='<div class="gridbox"><div class="grid"></div></div>';
- stage.innerHTML='<div class="page">'+(page===0?optionsBar()+'<div class="find"><div><div class="query">'+ico('search')+'<span dir="auto"></span></div><div class="keyboard"></div></div><div><h2 class="gridTitle"></h2>'+results+'</div></div>':'<h1>'+pages[page]+(page===2||page===3&&isMovieFeed(filters[filter])?'<small id="showCount"></small>':'')+'</h1>'+(page===4?'':'<div class="filters">'+filters.map((s,i)=>button('filter:'+i,safe(s),'chip'+(i===filter?' chosen':''))).join('')+(page===2?button('sortShows','Sort · '+orderLabel(filters[filter])+'  ▾','chip sortShows'):'')+'</div>')+results)+'</div>';
+ filters=page===2?['All','Popular series','New series','Acclaimed series','Limited series','Iranian series','Collections']:['All','New releases','Movie classics','Animation',iranianMovies,'Drama','Collections'];
+ const mixed=page===2&&filters[filter]==='Collections';
+ const results='<div class="gridbox"><div class="grid'+(mixed?' mixedGrid':'')+'"></div></div>';
+ stage.innerHTML='<div class="page">'+(page===0?optionsBar()+'<div class="find"><div><div class="query">'+ico('search')+'<span dir="auto"></span></div><div class="keyboard"></div></div><div><h2 class="gridTitle"></h2>'+results+'</div></div>':'<h1>'+pages[page]+(page===2||page===3&&isMovieFeed(filters[filter])?'<small id="showCount"></small>':'')+'</h1>'+(page===4?'':'<div class="filters">'+filters.map((s,i)=>button('filter:'+i,safe(s),'chip'+(i===filter?' chosen':''))).join('')+(page===2&&filters[filter]!=='Collections'?button('sortShows','Sort · '+orderLabel(filters[filter])+'  ▾','chip sortShows'):'')+'</div>')+results)+'</div>';
  if(page===0){keyboard();if(q.trim()!==matchTerm)rescan()}
  grid();
 }
@@ -316,7 +326,7 @@ function action(a){
  if(cmd==='sortShows')return sortMenu();
  if(cmd==='sortBy')return applyShowOrder(+v);
  if(cmd==='filter'){
-  if((page===2||page===3&&isMovieFeed(filters[filter]))&&filter===+v&&zone==='filter')return sortMenu();
+  if((page===2&&filters[filter]!=='Collections'||page===3&&isMovieFeed(filters[filter]))&&filter===+v&&zone==='filter')return sortMenu();
   filter=x=+v;zone='filter';render();if(filters[filter]==='Collections')go('grid');return}
  if(cmd==='key'){
   x=currentKeys.indexOf(v);zone='keys';
@@ -403,7 +413,8 @@ function move(k){
   }
   if(dy>0)return go('grid');
   if(page===2){
-   x=(x+dx+filters.length+1)%(filters.length+1);
+   const count=$$('.filters button').length;
+   x=(x+dx+count)%count;
    if(x===filters.length)return position()
   }else x=Math.max(0,Math.min(filters.length-1,x+dx));
   filter=x;render();return

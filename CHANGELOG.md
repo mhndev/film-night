@@ -1,5 +1,12 @@
 # Film Night change history
 
+## 2.39.0 — Captain Tsubasa and Digimon
+
+- Browse six Captain Tsubasa listings and 25 Digimon listings under **Shows → Collections** or **Movies → Collections**. Type **tsu** or **digi** to put these titles first.
+- Show the format and year in release order. Open a movie with Play or choose a show's seasons. Keep separate site editions and progress.
+- Verified all 31 poster images in a browser preview and passed 48 automated tests. See [the listings](docs/collections.md#movies-and-shows).
+- The Samsung QN90F returned the site listings and reported version 2.39.0 running and visible after installation. Playback of these listings remains untested.
+
 ## 2.38.0 — Browse movies by actor
 
 - Open **Actors** after **Lists** to explore [200 featured performers](docs/actors.md). Search by part of a name in English or Persian. Pick a portrait to see films by IMDb rating.
