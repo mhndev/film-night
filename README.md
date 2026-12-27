@@ -1,0 +1,81 @@
+# Film Night
+
+A private, remote-controlled movie app for Samsung TVs. Open it from **Apps**, pick a title and press **Play**. The TV signs in, loads the catalog and plays supported streams itself. The Mac can be asleep.
+
+[Screenshots](#screenshot-gallery) · [Install on Samsung](docs/samsung.md) · [Use the remote](Remote%20guide.md) · [Check a model](docs/compatibility.md) · [Troubleshoot](docs/support.md) · [Plan an Android TV port](docs/ports.md)
+
+![Film Night home screen with the Play button focused, a featured film and a row of posters](docs/home.png)
+
+*Home screen rendered from the packaged catalog in a clean desktop preview. Actual availability depends on the website and your account.*
+
+## Why this exists
+
+The original test on a Samsung QN90F could open the movie site in the TV browser. Selecting small links with a pointer, switching tabs and controlling the site's player from the sofa made a simple movie night hard. An always-on computer would have solved some integration problems but would have made watching depend on another device.
+
+Film Night packages its own interface as a Samsung Tizen web app. Every screen has a selected control reachable with the remote. The app reads supported movie pages in its own session and plays video in its own player, so the same buttons work across titles. This also makes the app dependent on the site's page structure. If that changes, a developer may need to update the integration.
+
+## What you need
+
+| Requirement | Details |
+| --- | --- |
+| TV | **Tested on Samsung GQ85QN90FATXZG**, a QN90F reporting Tizen 10.0. See the [model table](docs/compatibility.md) before trying another TV. |
+| Content | An account with playback access at [lisa.andrei-tarkovsky.net](https://lisa.andrei-tarkovsky.net/). Catalog, lists, ratings and player pages come from this site. No separate IMDb key is used. |
+| Setup | A computer, Samsung developer tools, a signing profile for the target TV and a shared local network during installation. |
+| Watching | TV remote and internet access. No casting, local server or additional streaming hardware required. |
+
+This is an independent personal client. Use it only with content you are authorized to view. This repository contains the app, artwork and a silent test clip. It contains no subscription, user login or movie library downloads.
+
+## First movie
+
+1. **Already installed?** Open Film Night. If it opens on My List or Lists, press **Back** for Home. For a fresh TV, follow [installation and signing](docs/samsung.md).
+2. Press **Up**, **Left**, **OK** from the featured movie to search. Try a short name such as `interstel`. Choose **فارسی** for Persian input.
+3. Choose a poster, then **Play**. Sign in on the TV if prompted. For a series, choose the stream when several are available.
+4. Press **Down** for subtitles, quality or audio. Tap **Left/Right** to skip 10 seconds. Hold to move the preview faster. Release to jump.
+5. Select **+ My List** for the site's Watchlist or the **heart** for Favorites. An item can belong to both. See [what syncs](docs/design.md#what-lives-where).
+
+## Screenshot gallery
+
+Select any picture to open it at full size. These captures use the actual app in a clean local browser session. The last two show the bundled silent test clip, which has no subtitle tracks.
+
+| Browse with the remote | Filter movies |
+| --- | --- |
+| [![Home rows with a series in focus](docs/browse.png)](docs/browse.png) | [![Movies filtered to new releases](docs/movies.png)](docs/movies.png) |
+| **Search as you type** | **Open a movie** |
+| [![On-screen keyboard with matching titles and IMDb sort indicator](docs/search.png)](docs/search.png) | [![Movie detail with English and Persian title, Play, My List and Favorite](docs/detail.png)](docs/detail.png) |
+| **Pause or seek** | **Choose subtitles, quality or audio** |
+| [![Video timeline and 16× seek hint](docs/player.png)](docs/player.png) | [![Playback settings showing the subtitle tab](docs/tracks.png)](docs/tracks.png) |
+
+## Everyday behavior
+
+- **Search** combines bundled titles, cached results and website matches. English and Persian partial words and many typos work. Each new batch of matches sorts by highest IMDb score first. Unrated titles come last. Filters cover score, type, genre and year.
+- **Lists** includes the site's IMDb Top 250, shows, genres, franchises and other collections. **My List** is personal. It has Watchlist, Favorites and Refresh.
+- **Continue watching** remembers the most recent stream and position per title on this TV. Use the same episode to resume.
+- **Seeking** doubles every two seconds to 2×, 4×, 8× and 16×. These numbers scale preview movement. Video resumes at normal speed.
+- **Playback** supports compatible HLS and direct video. Track choices depend on the stream. If a title fails, use the built-in test player and [diagnostic table](docs/support.md).
+
+## Start developing
+
+Run from the root of the checkout with Node 24, npm and Python 3 installed.
+
+```sh
+npm ci --ignore-scripts
+npm test
+python3 -m http.server 8080 --bind 127.0.0.1 --directory app
+```
+
+Open [the local preview](http://127.0.0.1:8080/) and use arrows, Enter and Escape. Stop the server with Ctrl+C. A desktop preview checks layout and navigation. Use a TV for real login, networking, decoder and remote tests. The TV app ships with its player library and runs without Node.
+
+| For | Read |
+| --- | --- |
+| Viewers | [Remote guide](Remote%20guide.md) and [common problems](docs/support.md) |
+| Installing, updating or moving to a new Mac | [Samsung setup](docs/samsung.md) |
+| Choosing another TV | [Compatibility and device test plan](docs/compatibility.md) |
+| Maintaining the website connection | [Architecture, account storage and sync](docs/design.md) |
+| Building for other platforms | [Android TV, Google TV, webOS, tvOS and Roku](docs/ports.md) |
+| Testing and releases | [Development handbook](docs/development.md) and [change history](CHANGELOG.md) |
+
+## Versions and privacy
+
+The [v2.7.3 tag](https://github.com/mhndev/film-night/tree/v2.7.3) preserves the app source installed on the reference TV. **2.7.4** corrects the on-screen seek hint to match the existing 16× limit and adds the portable build and test setup.
+
+Keep this repository private. Device-specific widgets, passwords, private signing keys, sessions, diagnostics and personal network settings stay outside Git. Keep a separate secure backup of the Samsung author certificate and its password. A clone alone cannot sign an update as the original author.

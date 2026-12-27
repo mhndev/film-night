@@ -1,0 +1,74 @@
+# Development and release handbook
+
+[Home](../README.md) · [Architecture](design.md) · [Samsung installation](samsung.md) · [Porting](ports.md)
+
+## Reproduce the build
+
+Use a private checkout. The reference environment used macOS, Node 24, npm 12, Python 3.13, Tizen CLI 2.5.25 and SDB 4.2.36. The CLI must have access to your Samsung signing profile. The app itself uses plain HTML, CSS and JavaScript. No server, npm runtime or transpiler is deployed to the TV.
+
+```sh
+npm ci --ignore-scripts
+npm test
+python3 scripts/tv.py build --profile FilmNightTV
+```
+
+The first command downloads pinned development dependencies. The test run uses synthetic data without a real login. The build uses a temporary staging folder and writes the signed widget to `dist/FilmNight.wgt`. Its certificate and signature data vary by signer. Compare packaged runtime files when checking reproducibility.
+
+For a quick layout test serve only the app directory. Keep the listener on loopback.
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1 --directory app
+```
+
+In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:9 viewport such as 1440 × 810. Use arrows, Enter and Escape. For screenshots of the player, open the blue face and select Test player. It is also available on the error panel when the website is offline. Close the preview and stop the server. No login is needed for these screens.
+
+## Source map
+
+| File | Ownership |
+| --- | --- |
+| [app/config.xml](../app/config.xml) | Tizen TV profile, identity, version, privileges and network permissions |
+| [app/index.html](../app/index.html) | Script order and containers. These classic scripts share a scope. Keep launch.js last. |
+| [app/launch.js](../app/launch.js) | Views, focus zones, key handling, dialogs and navigation state |
+| [app/screen.css](../app/screen.css) | TV layout, focus, poster grids, player and captions |
+| [app/library.js](../app/library.js) and [art](../app/art) | Seed metadata, shelves, posters and wide backgrounds. IDs link catalog items to files. |
+| [app/catalog.js](../app/catalog.js) | Site parsing, filters, charts, result merging, typo tolerance and score ordering |
+| [app/playback.js](../app/playback.js) | Session renewal, requesting player pages, playback, audio, progress and seek timing |
+| [app/options.js](../app/options.js) | Track menus, quality selection, subtitle parsing and timed rendering |
+| [app/sync.js](../app/sync.js) | Watchlist and Favorites, one-time migration, account readback and cache |
+| [app/vault.js](../app/vault.js) | Encrypted persistent login in IndexedDB |
+| [scripts/tv.py](../scripts/tv.py) | Check the connected model, build, sign, verify package contents, install and launch |
+
+## How to change it safely
+
+- **New runtime file** — Add it to the HTML in dependency order, to the staging list in the installer and to the package test. Add any script dependency to the test harnesses that load the classic scripts.
+- **New catalog item** — Add a unique site ID, kind, title, year and same-origin path. Add the poster under the same ID. Featured titles also require a wide image. Check the visible label in English and Persian. Do not copy signed URLs into the catalog.
+- **Site markup change** — Reduce the failure to a small invented HTML fixture. Write a parser regression test first. Preserve origin checks and the login-page distinction. Avoid logging a real response.
+- **Player update** — Pin the same hls.js version in package.json and the lockfile. Copy its full `dist/hls.min.js` and corresponding license from the installed package. The full build supports alternate audio and subtitle handling. Retest both online and local playback.
+- **Account or list change** — Test failed and expired login, an ambiguous toggle response, fast repeated presses, connection loss, sign-out and a switch to a different account. Use a disposable account for any live writes.
+
+## Test coverage
+
+| Suite | Main assertions |
+| --- | --- |
+| [Navigation](../tests/navigation.test.cjs) | D-pad transitions, login focus, player references and parsing |
+| [Search](../tests/rank.test.cjs) | 250 synthetic chart positions, score filter, Persian normalization and English spelling errors |
+| [Ordering](../tests/sort.test.cjs) | Per-key sort, missing scores, deduplication, delayed pages, focus and fallback suggestions |
+| [Player](../tests/hold.test.cjs) | Four seek keys, exact time boundaries, 16× cap, pause, reversal and losing focus |
+| [Track menu](../tests/menu.test.cjs) | Persian cues, selecting quality or audio, Off and restoring playback |
+| [Account](../tests/auth.test.cjs) | Encrypted storage, renewal coalescing, invalid login, replacement and clearing |
+| [Lists](../tests/list.test.cjs) | One-time merge, independent buttons, unknown responses and offline cache |
+| [Package](../tests/package.test.cjs) | Script order and syntax, matching player binary, consistent versions and artwork |
+
+Tests simulate browser state and playback. They do not prove a live title is playable. Run the [physical device checklist](compatibility.md) before declaring another TV supported.
+
+## Release checklist
+
+1. Preserve the widget ID, package ID and original author for in-place updates. Increment the version in config.xml, package.json and the root lockfile entries.
+2. Run the eight test files and build from a clean checkout. Confirm no extra scripts, private addresses or signing material are present in tracked files.
+3. Review the [user guide](../Remote%20guide.md) and update UI hints, tests and screenshots together. Record version-specific limitations in the [change history](../CHANGELOG.md).
+4. Follow [installation](samsung.md) on the intended TV. Record whether a release has merely been built, actually installed, or tested by a viewer.
+5. Inspect `git status --short` and `git diff --cached --stat`. Push only to the private remote after review. Tag the exact tested commit. Keep keys, device-bound widgets, diagnostic builds, local deployment settings, website captures and setup logs outside Git.
+
+## Dependencies and provenance
+
+The packaged [hls.js](https://github.com/video-dev/hls.js) full build is version 1.7.5. Its [license notice](../app/HLS-LICENSE.txt) travels with the app. jsdom and fake-indexeddb are development-only dependencies. Node and Samsung tooling are installed separately. The silent 960 × 540 H.264 sample is a local player check. The bundled catalog and poster artwork reflect the linked movie service at development time. Artwork and branding belong to their respective owners. Keep this personal project private. No general redistribution license is granted here.

@@ -1,0 +1,25 @@
+# Film Night change history
+
+## 2.7.4 — Repository build
+
+- Updated the on-screen seek hint to match the 16× cap. Seek behavior is unchanged.
+- Added a portable installer with explicit device selection, a clean staging area and package checks.
+- Added eight offline test suites, a locked development environment, screenshots and installation, compatibility, design, support and porting guides.
+- Built and signed locally. The reference TV remained on 2.7.3 during this documentation update.
+
+## 2.7.3 — Reference TV snapshot
+
+- Typed searches sort by IMDb rating as each batch arrives. The focused result follows its title.
+- The [v2.7.3 source](https://github.com/mhndev/film-night/tree/v2.7.3) matches the app installed and launched on the reference TV.
+
+## 2.7.2 — Remote seeking
+
+- Hold either direction to double preview speed every two seconds, with a 16× maximum. Taps still skip ten seconds.
+
+## 2.7.1 — Website lists
+
+- Linked My List to Watchlist and the heart to Favorites. Added one-time migration, membership checks, refresh and local caching. Watched remains separate.
+
+## Earlier development
+
+The project moved from browser experiments to a standalone TV widget. In-app playback, encrypted sign-in renewal, track selection, Persian captions, resume, collections, filters and tolerant search were added before the first Git snapshot. Temporary diagnostics and private session data are intentionally excluded.
