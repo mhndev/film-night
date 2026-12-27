@@ -419,7 +419,8 @@ const collectionArt={
 function artFor(id){
  const f=films[id];
  if(!f.remote)return 'art/'+id+'.webp';
- if(collectionArt[id])return 'https://image.tmdb.org/t/p/w500/'+collectionArt[id];
+ const poster=collectionArt[id]||(typeof actorPosters!=='undefined'&&actorPosters[id]);
+ if(poster)return 'https://image.tmdb.org/t/p/w500/'+poster;
  return f.image||fallbackTitle(id)
 }
 function rememberTitles(){
@@ -439,9 +440,10 @@ document.addEventListener('error',e=>{
  let el=e.target;
  if(el.tagName!=='IMG'||el.dataset.retry||el.classList.contains('sharpArt'))return;
  const id=el.dataset.film;
- if(collectionArt[id]&&el.src.startsWith('https://image.tmdb.org/')&&films[id]?.image?.startsWith(site+'/img/')){
+ if((collectionArt[id]||(typeof actorPosters!=='undefined'&&actorPosters[id]))&&el.src.startsWith('https://image.tmdb.org/')&&films[id]?.image?.startsWith(site+'/img/')){
   el.src=films[id].image;return
  }
+ if(el.hasAttribute('data-portrait')){el.hidden=true;return}
  // Some sizes return HTML even for a valid poster. Retry only known site variants.
  if(el.dataset.film&&el.src.startsWith(site+'/img/')&&/\/[a-f0-9]{32}\.jpg\.webp$/.test(el.src)){
   const next=el.src.replace('/354-519/','/118-173/').replace('/236-346/','/354-519/');

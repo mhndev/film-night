@@ -237,6 +237,11 @@ function matchesRole(row,role){
  if(!box)return false;
  const labels=[...box.querySelectorAll('span.rtl')].map(e=>e.textContent);
  const text=compact(labels.length?labels.join(' '):box.textContent).replace(/\u200c/g,' ');
+ if(role===2){
+  if(/\b(?:self|himself|herself|themselves|archive footage)\b/i.test(text))return false;
+  if(/بازیگر|هنرپیشه|صداپیشه|\b(?:actor|actress|voice actor)\b/i.test(text))return true;
+  return /^as\s+\S/i.test(compact(box.textContent))||/^cast$/i.test(text)
+ }
  if(!labels.length&&/^as\s/i.test(text))return false;
  return role===0?/کارگردان|\bdirector\b|directed by/i.test(text):/تهیه\s*کننده|\bproducer\b|produced by/i.test(text)
 }

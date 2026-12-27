@@ -1,7 +1,7 @@
 const fs=require('fs'),{JSDOM}=require('jsdom'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync('app/'+f,'utf8');
 const env=new JSDOM(read('index.html'),{url:'https://example.test',runScripts:'outside-only'});
-let w=env.window,d=w.document;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.cancelAnimationFrame=()=>{};const js=['library.js','vault.js','platform.js','adapter.js','core.js','playback.js','options.js','catalog.js','sync.js','titles.js','artwork.js','series.js','feeds.js','people.js','franchises.js','collection-index.js','collections.js','discovery.js','viewers.js','watching.js','launch.js'].map(read).join('\n');
+let w=env.window,d=w.document;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.cancelAnimationFrame=()=>{};const js=['library.js','vault.js','platform.js','adapter.js','core.js','playback.js','options.js','catalog.js','sync.js','titles.js','artwork.js','series.js','feeds.js','people.js','stars.js','actors.js','franchises.js','collection-index.js','collections.js','discovery.js','viewers.js','watching.js','launch.js'].map(read).join('\n');
 w.HTMLElement.prototype.scrollIntoView=()=>{};
 const data=Array.from({length:250},(_,i)=>({id:String(770000+i),name:'Mock title '+(i+1),path:'/post/film/'+(770000+i)+'/demo/',kind:'film',rating:7+(i%21)/10,remote:true,year:'1999'}));
 data[0]={id:'9217',name:'The Shawshank Redemption',rating:9.3,fa:'رستگاری در شاوشنک',year:'1994'};
@@ -10,7 +10,7 @@ w.localStorage.setItem('FN2topChart',JSON.stringify({entries:data,pages:32}));
 w.eval(js+'\nwindow.api={changePage,matchScore,parseCatalog,get:()=>({result,zone,x,searchFilters,q}),fields:searchFilters};');
 const a=w.api,keys=(...ks)=>ks.forEach(keyCode=>d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{bubbles:true,keyCode})));
 assert.equal(d.querySelectorAll('.rank').length,250);keys(39);assert.equal(a.get().zone,'grid');for(let i=0;i<49;i++)keys(40);keys(39,39,39,39);assert.equal(a.get().x,249);keys(10009);assert.equal(a.get().zone,'lists');
-keys(38,39,39,13);assert.equal(a.get().zone,'keys');keys(38,13,40,40,13);assert.equal(a.fields.rating,8.5);assert(a.get().result.includes('9217'));assert(!a.get().result.includes('770002'));
+keys(38,39,39,39,13);assert.equal(a.get().zone,'keys');keys(38,13,40,40,13);assert.equal(a.fields.rating,8.5);assert(a.get().result.includes('9217'));assert(!a.get().result.includes('770002'));
 keys(40);for(let key of 'interstel')d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{key,bubbles:true,keyCode:key.toUpperCase().charCodeAt(0)}));
 assert.equal(a.get().result[0],'19242');keys(37,13);assert.equal(d.querySelector('.panel h1').textContent,'Interstellar');
 assert(a.matchScore('interstlelar',data[1])>0);

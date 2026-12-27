@@ -108,6 +108,12 @@ The title service receives public show identifiers or a catalog title, season id
 
 [TVmaze](https://www.tvmaze.com/) provides fallback metadata under [CC BY-SA](https://www.tvmaze.com/api#licensing). Display labels may omit a repeated season prefix.
 
+## Browse by actor
+
+[Actors](actors.md) uses a separate search state so typing a name leaves title filters alone. The shared web UI mounts at most two rows of portraits, twelve while browsing and eight beside the keyboard. It filters names immediately, waits 420 ms after three characters before looking for site profiles and appends additional matches below local results. A sequence check ignores old responses.
+
+Opening a portrait adds the selected film records to the local catalog in memory. An unambiguous site profile can extend the poster grid three pages at a time. Only the acting banner counts. Credits merge by film ID and the selected ID keeps focus through a rating sort, including when a page arrives behind Details. Native tvOS reads the same starter credits from the build export.
+
 ## Director and producer search
 
 [The name pickers](../app/people.js) offer 100 shortcuts per role. We used 98 usable profiles from the movie site’s [director collection](https://lisa.andrei-tarkovsky.net/archive/playlist/show/best-movie-directors-of-all-time/) and added Asghar Farhadi and Abbas Kiarostami. The producer list is a curated selection across cinema and television. It has no official popularity ranking. Some shortcuts resolve a profile only when selected. The service may omit people or roles.

@@ -27,6 +27,15 @@ Open the blue face in the top bar. Select **Switch profile** to choose a viewer 
 
 The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session expires, the app tries your encrypted login on this TV. It asks for new details if that sign-in fails. After a successful replacement login, it saves the new details. Anyone using this TV can watch with your account. To remove the saved login, choose the blue face in the top menu and select **Movie site → Sign out**.
 
+## Find movies by actor
+
+1. Go to **Actors** at the right end of the top menu, after **My List → Lists**. Press OK on any portrait for movies, highest IMDb rating first.
+2. To find a name, press **Up** from the first row and choose **Search actors**. Use **فارسی** or **ABC** to switch alphabets. A connected keyboard also works. Try *Tom*, *SRK* or *شهاب*.
+3. Choose **Results** or press **Play/Pause**. Move left from the first column to keep typing. Press **OK** to open the actor, then select a film.
+4. **Back** from a movie returns to that film. Press it again for the same actor and search. Back from search restores the full directory.
+
+The [featured directory](docs/actors.md) opens immediately. The site can add profiles while you type. If a profile lists many films, use **More** above the posters or scroll down. **Retry** checks again after a connection problem.
+
 ## Find a movie by another name
 
 Try **Live Die Repeat** for *Edge of Tomorrow*, **Seven** for *Se7en*, **Zootropolis** or **Zoomania** for *Zootopia*, or **La vita e bella** for *Life Is Beautiful*. Accents are optional. The result uses the site's title. An exact alias can appear on the movie page under **Also known as**. The app recognizes names it has learned from the catalog and a selection of common alternatives.

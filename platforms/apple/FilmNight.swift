@@ -93,6 +93,41 @@ struct Strip: View {
     }
 }
 
+struct ActorDirectory: View {
+    let catalog: Catalog
+    @State private var query = ""
+    var body: some View {
+        let term = query.trimmingCharacters(in:.whitespacesAndNewlines)
+        let results = catalog.actors.filter { person in
+            term.isEmpty || ([person.name] + person.aliases).contains { $0.localizedStandardContains(term) }
+        }
+        ScrollView {
+            VStack(alignment:.leading,spacing:30) {
+                Text("Actors").font(.title.bold())
+                TextField("Search actors",text:$query)
+                if results.isEmpty { Text("No matches. Try a surname.") }
+                LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:30),count:6),spacing:36) {
+                    ForEach(results) { person in
+                        NavigationLink(value:person) {
+                            VStack(alignment:.leading,spacing:8) {
+                                AsyncImage(url:URL(string:"https://image.tmdb.org/t/p/w342/" + person.photo)) { phase in
+                                    if let image = phase.image { image.resizable().scaledToFill() }
+                                    else { Color(white:0.15) }
+                                }.frame(width:235,height:285).clipped()
+                                Text(person.name).font(.caption).lineLimit(1).minimumScaleFactor(0.7)
+                                Text(person.known).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                            }.frame(width:235,alignment:.leading)
+                        }.buttonStyle(.card)
+                    }
+                }
+            }.padding(52)
+        }
+        .navigationDestination(for:ActorProfile.self) { person in
+            Strip(name:person.name,items:catalog.titles(person.ids)).padding(52)
+        }
+    }
+}
+
 struct Library: View {
     let catalog: Catalog
     @FocusState private var testFocused:Bool
@@ -106,6 +141,7 @@ struct Library: View {
                     HStack {
                         Text("FILM NIGHT").font(.title.bold()).foregroundStyle(Color.red)
                         Spacer()
+                        NavigationLink("Actors") { ActorDirectory(catalog:catalog) }
                         Button("Test player") { playback=Playback(url:Catalog.resource("test.mp4")) }.focused($testFocused)
                         Button("Clear session") { Site.shared.forget() }
                     }

@@ -353,3 +353,29 @@ body.locked #overlay{background:#0b0c10}
 .captionPanel .sample{background:linear-gradient(115deg,#384e65,#926656);height:10.2vw;margin:1.2vw 0;text-align:center;display:flex;align-items:center;justify-content:center;line-height:1.35;font-weight:bold;text-shadow:0 .09vw .24vw black}
 .captionPanel p{margin:1vw 0 0}
 #viewMenu .viewerItem:focus{color:#111;background:white}
+
+/* Actors */
+.actorsHead{display:flex;align-items:center;gap:1.35vw;height:4.2vw;margin-bottom:1.45vw}
+.actorsHead h1{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actorCount,.actorNote{color:#aaaab5;font-size:1.23vw;white-space:nowrap}
+.actorNote{margin-left:auto}
+.actorSearch{background:#24242b;color:#e3e3ed;border-radius:4vw;padding:.9vw 1.65vw;font-size:1.36vw;font-weight:600;max-width:38vw}
+.actorSearch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.actorSearch:focus,.actorSearch.active{background:#fff;color:#101015}
+.actorSearch:focus{outline:.2vw solid #fff;outline-offset:.25vw}
+.actorTiles{display:grid;grid-template-columns:repeat(6,1fr);gap:1.25vw 1.15vw}
+.actorTile{display:block;width:100%;height:19.2vw;position:relative;background:linear-gradient(150deg,#343441,#1d1d25);overflow:hidden;border-radius:.68vw;text-align:left;min-width:0}
+.actorTile:focus{outline:.26vw solid #fff;outline-offset:.22vw;transform:scale(1.018)}
+.actorInitial{display:grid;position:absolute;inset:0 0 20%;place-items:center;color:#e3b2bb;font-size:3.3vw;font-weight:700}
+.actorTile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 24%}
+.actorCaption{position:absolute;bottom:0;left:0;right:0;padding:5.8vw .86vw .86vw;background:linear-gradient(transparent,#090910e8 70%,#090910fa)}
+.actorCaption strong,.actorCaption small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.actorCaption strong{font-size:1.31vw;letter-spacing:-.03vw;white-space:normal;line-height:1.12;overflow-wrap:anywhere}
+.actorCaption small{font-size:1.05vw;color:#cdced7;margin-top:.24vw}
+.actorBody.typing{display:grid;grid-template-columns:30vw minmax(0,1fr);gap:3.6vw}
+.actorBody.typing .actorTiles{grid-template-columns:repeat(4,minmax(0,1fr));align-content:start}
+.actorKeys{align-self:start;gap:.56vw}
+.actorKeys .key{min-height:4.35vw}
+.actorTiles .empty{grid-column:1/-1}
+.actorMovies .gridbox{max-height:40vw}
+.actorCaption strong.long{font-size:1.18vw}

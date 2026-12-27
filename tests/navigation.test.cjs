@@ -1,7 +1,7 @@
 const fs=require('fs'),{JSDOM}=require('jsdom'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync('app/'+f,'utf8');
 const env=new JSDOM(read('index.html'),{url:'https://example.test',runScripts:'outside-only'});
-let w=env.window,d=w.document;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.cancelAnimationFrame=()=>{};const js=['library.js','vault.js','platform.js','adapter.js','core.js','playback.js','options.js','catalog.js','sync.js','titles.js','artwork.js','series.js','feeds.js','people.js','franchises.js','collection-index.js','collections.js','discovery.js','viewers.js','watching.js','launch.js'].map(read).join('\n');
+let w=env.window,d=w.document;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.cancelAnimationFrame=()=>{};const js=['library.js','vault.js','platform.js','adapter.js','core.js','playback.js','options.js','catalog.js','sync.js','titles.js','artwork.js','series.js','feeds.js','people.js','stars.js','actors.js','franchises.js','collection-index.js','collections.js','discovery.js','viewers.js','watching.js','launch.js'].map(read).join('\n');
 w.eval(js+'\nwindow.api={catalogEntries,login,findViewers,mediaSource,action,needsCookie,needsLogin,details};');
 const act=()=>d.activeElement.dataset.act;
 const keys=(...kk)=>kk.forEach(k=>d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{bubbles:true,keyCode:k})));

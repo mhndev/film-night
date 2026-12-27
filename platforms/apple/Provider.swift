@@ -15,7 +15,15 @@ struct Row: Codable, Identifiable {
     let ids: [String]
     var id: String { name }
 }
+struct ActorProfile: Codable, Identifiable, Hashable {
+    let name, photo, known: String
+    let tmdb: Int
+    let ids, aliases: [String]
+    var id: Int { tmdb }
+}
 struct Catalog: Codable {
+    let actors: [ActorProfile]
+    let actorEntries: [Title]
     let entries: [Title]
     let rows, families: [Row]
     static func resource(_ path: String) -> URL {
@@ -23,7 +31,7 @@ struct Catalog: Codable {
     }
     static let bundled = try? JSONDecoder().decode(Catalog.self, from: Data(contentsOf: resource("catalog.json")))
     func titles(_ ids: [String]) -> [Title] {
-        ids.compactMap { id in entries.first { $0.id == id } }
+        ids.compactMap { id in entries.first { $0.id == id } ?? actorEntries.first { $0.id == id } }
     }
     // Only the immutable bundled source is evaluated. Pass the catalog and
     // search string as values, never as JavaScript source.

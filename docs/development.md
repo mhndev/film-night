@@ -46,6 +46,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [app/franchises.js](../app/franchises.js) | Reviewed film metadata for the expanded index. Check each provider ID, slug, year, release order, title and aliases. Update the [browse list](collections.md) and run the collection and playlist tests before shipping. |
 | [app/collection-index.js](../app/collection-index.js) | Generated movie series hints. See [coverage and refresh instructions](collection-coverage.md). |
 | [app/collections.js](../app/collections.js) | Verified film IDs, aliases, release order, on-demand numbered sequel lookup and detail navigation. Check the site ID, slug, year and poster for each new entry. |
+| [app/actors.js](../app/actors.js) and [app/stars.js](../app/stars.js) | Actor navigation, name matching, portraits, starter credits and movie-site IDs. See [directory maintenance](actors.md#maintaining-the-directory). |
 | [app/people.js](../app/people.js) | Featured names, person keyboard, site profile lookup and role-specific credit matching |
 | [app/feeds.js](../app/feeds.js) | Live series and movie rows, paging, refresh, saved results and focus |
 | [app/playback.js](../app/playback.js) | Session renewal, requesting player pages, playback, audio, progress and seek timing |

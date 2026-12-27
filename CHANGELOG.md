@@ -1,5 +1,12 @@
 # Film Night change history
 
+## 2.38.0 — Browse movies by actor
+
+- Open **Actors** after **Lists** to explore [200 featured performers](docs/actors.md). Search by part of a name in English or Persian. Pick a portrait to see films by IMDb rating.
+- Include 1,942 credits for 1,150 distinct movie-site listings. The TV web app checks for more matches and acting credits as you browse. Back restores your selection.
+- Add the featured directory, name search and bundled credits to Apple TV. The native preview uses the packaged profiles only.
+- Check every featured profile locally and add three [screenshots](README.md#screenshot-gallery). Live account results and TV playback for this release remain unverified.
+
 ## 2.37.0 — Short searches and automatic movie collections
 
 - Type **parano** or **Paranormal Activities** to see eight films first, including *Tokyo Night*. The collection name and count appear above the results. Numbered searches keep the main films in sequence.
