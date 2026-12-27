@@ -288,7 +288,6 @@ function startThumbnail(s,t){
  }else video.src=src
 }
 function updateThumbnail(s,t,speed){
- if(speed>4)return stopThumbnail(s);
  try{
   if(!s.tried){s.tried=true;startThumbnail(s,t);return}
   const shot=s.shot;
@@ -298,7 +297,8 @@ function updateThumbnail(s,t,speed){
    if(age>1800)stopThumbnail(s);
    return
   }
-  // Coalesce remote repeats. Allow only one outstanding preview seek.
+  // Reuse the same reader through 32×. Sample the latest target when ready
+  // instead of queuing the positions skipped while a frame was loading.
   if(age<(shot.hls&&speed<4?380:260)||Math.abs(shot.shown-s.target)<.5)return;
   shot.sent=t;shot.pending=true;shot.target=s.target;
   shot.video.currentTime=shot.target

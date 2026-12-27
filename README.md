@@ -57,9 +57,9 @@ Select any picture to open it at full size. These captures use the actual app in
 
 ### Preview a scene while seeking
 
-Hold **Left** or **Right**. On compatible streams a muted picture follows the progress bar through **4×**. At **8×** and above, or if the picture is unavailable, the moving timestamp still shows where you will land. This desktop preview uses the silent test clip repeated as a six-minute HLS stream.
+Hold **Left** or **Right**. On compatible streams a muted picture follows the progress bar at every speed through **32×**. The picture updates in steps. Use the timestamp to see where you will land when you release. This desktop preview uses the silent test clip repeated as a one-hour HLS stream.
 
-[![Small video preview above the current position at 4×](docs/seek-preview.png)](docs/seek-preview.png)
+[![Small video preview above the current position at 32×](docs/seek-preview.png)](docs/seek-preview.png)
 
 ### Find a director in two letters
 
@@ -105,6 +105,6 @@ Use `$film-night-tv` in Codex on the development Mac. Other agents can read [the
 
 ## Versions and privacy
 
-The [v2.7.3 tag](https://github.com/mhndev/film-night/tree/v2.7.3) preserves the original reference TV snapshot. **2.16.0** adds seek previews through 4×. **2.15.0** keeps name suggestions in place as website matches arrive. **2.14.0** expands Iranian series and loads Popular automatically. **2.13.0** adds show sorting and director and producer search. **2.12.0** expands both series rows with live website pages. **2.11.0** adds [reviewed series posters and offline fallbacks](docs/artwork.md). **2.10.0** replaces video previews with cached posters. **2.9.0** shows season and episode titles in the menus and player. **2.8.1** uses episode frames for season covers. **2.8.0** adds season navigation and keeps 32× seeking. **2.7.5** reaches a maximum seek speed of 32× after ten seconds in either direction.
+The [v2.7.3 tag](https://github.com/mhndev/film-night/tree/v2.7.3) preserves the original reference TV snapshot. **2.17.0** extends scene previews to 32× in both directions. **2.16.0** adds seek previews through 4×. **2.15.0** keeps name suggestions in place as website matches arrive. **2.14.0** expands Iranian series and loads Popular automatically. **2.13.0** adds show sorting and director and producer search. **2.12.0** expands both series rows with live website pages. **2.11.0** adds [reviewed series posters and offline fallbacks](docs/artwork.md). **2.10.0** replaces video previews with cached posters. **2.9.0** shows season and episode titles in the menus and player. **2.8.1** uses episode frames for season covers. **2.8.0** adds season navigation and keeps 32× seeking. **2.7.5** reaches a maximum seek speed of 32× after ten seconds in either direction.
 
 Keep this repository private. Device-specific widgets, passwords, private signing keys, sessions, diagnostics and personal network settings stay outside Git. Keep a separate secure backup of the Samsung author certificate and its password. A clone alone cannot sign an update as the original author.

@@ -1,5 +1,10 @@
 # Film Night change history
 
+## 2.17.0 — Scene previews through 32×
+
+- Keep the muted preview open at 8×, 16× and 32× in both directions. Continue sampling one position at a time and jump to the displayed target on release.
+- All 18 test files passed. A temporary QN90F check recorded preview updates at every speed and successful playback after both holds on a one-hour silent HLS test stream. The screenshot is from a desktop preview. No test server or reporting code ships in the release.
+
 ## 2.16.0 — Scene previews on the timeline
 
 - Hold either direction for half a second to see a muted video preview above the seek target on compatible streams. The box follows the playhead through 4×. Faster speeds and unsupported streams keep the time label.

@@ -67,7 +67,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [Titles](../tests/titles.test.cjs) | Site priority, Persian labels, unique matches, missing names, delayed responses, focus, player and offline behavior |
 | [Search](../tests/rank.test.cjs) | 250 synthetic chart positions, score filter, Persian normalization and English spelling errors |
 | [Ordering](../tests/sort.test.cjs) | Per-key sort, missing scores, deduplication, delayed pages, focus and fallback suggestions |
-| [Seek preview](../tests/thumbnail.test.cjs) | Moving timestamp, mute, single outstanding seek, release, cancellation, timeout, 4K fallback and separate HLS reader |
+| [Seek preview](../tests/thumbnail.test.cjs) | Both directions through 32×, moving timestamp, mute, single outstanding seek, release, cancellation, timeout, 4K fallback and separate HLS reader |
 | [Player](../tests/hold.test.cjs) | Four seek keys, exact time boundaries, 32× cap, pause, reversal and losing focus |
 | [Track menu](../tests/menu.test.cjs) | Persian cues, selecting quality or audio, Off and restoring playback |
 | [Account](../tests/auth.test.cjs) | Encrypted storage, renewal coalescing, invalid login, replacement and clearing |

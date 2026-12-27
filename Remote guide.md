@@ -43,9 +43,9 @@ The TV remembers one playback position per show, including which version you pla
 
 ### Find a scene
 
-After half a second, a small muted preview follows the progress bar through **1×**, **2×** and **4×** on compatible videos. Watch the time below the picture. The picture updates in steps and can trail the timestamp while loading. Release to jump to the indicated time. If you started paused, press **OK** to play.
+After half a second, a small muted preview follows the progress bar at **1×**, **2×**, **4×**, **8×**, **16×** and **32×** on compatible videos. Watch the time below the picture. The picture updates in steps and can trail the timestamp while loading. Release to jump to the indicated time. If you started paused, press **OK** to play.
 
-At **8×**, **16×** and **32×**, the picture closes and the timestamp keeps moving. You can also see just the time on 4K videos or when the preview cannot load. A quick tap still skips ten seconds.
+At higher speeds the preview skips more scenes between pictures. On 4K videos or when a preview cannot load, the timestamp stays visible on its own. A quick tap still skips ten seconds.
 
 ## Watchlist and Favorites
 
