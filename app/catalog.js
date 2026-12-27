@@ -278,9 +278,8 @@ async function runLookup(seq,term,more=''){
   const query=t=>'/search/?s='+encodeURIComponent(t.toLowerCase());
   const text=term.replace(/\s+(?:19|20)\d{2}$/,'').trim();
   const family=familyQuery(text);
-  // Preserve literal site titles such as Dr. No. Expand shortened collection queries.
-  const literal=family?.ids.length===1&&family.alias===films[family.ids[0]].name;
-  const primary=literal?family.alias:(family?.alias||aliasQuery(text)||compact(text)).replace(/^dr\.?\s+/i,'doctor ');
+  // Resolve remote shortcuts to the site's title. Preserve literal titles like Dr. No.
+  const primary=family?.query||family?.alias||aliasQuery(text)||compact(text).replace(/^dr\.?\s+/i,'doctor ');
   const yearOnly=/^(?:19|20)\d{2}$/.test(digits(term));
   if(yearOnly)args.year=Number(digits(term));
   const url=more||(term&&!yearOnly?query(primary):archiveQuery(args));
@@ -414,8 +413,9 @@ document.addEventListener('error',e=>{
  let el=e.target;
  if(el.tagName!=='IMG'||el.dataset.retry||el.classList.contains('sharpArt'))return;
  // Some sizes return HTML even for a valid poster. Retry only known site variants.
- if(el.dataset.film&&el.src.startsWith(site+'/img/236-346/')&&/\/[a-f0-9]{32}\.jpg\.webp$/.test(el.src)){
-  el.src=el.src.replace('/236-346/','/354-519/');return
+ if(el.dataset.film&&el.src.startsWith(site+'/img/')&&/\/[a-f0-9]{32}\.jpg\.webp$/.test(el.src)){
+  const next=el.src.replace('/354-519/','/118-173/').replace('/236-346/','/354-519/');
+  if(next!==el.src){el.src=next;return}
  }
  el.dataset.retry=1;
  if(el.dataset.film){el.src=fallbackTitle(el.dataset.film);return}

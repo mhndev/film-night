@@ -1,6 +1,6 @@
 'use strict';
 // Reviewed site listings in release order. Missing poster hashes are resolved on demand.
-// [collection, aliases, [[film ID, title, year, rating, poster hash, site slug, genres], ...]]
+// [collection, aliases, [[film ID, title, year, rating, poster hash, site slug, genres, optional poster size], ...]]
 const moreFilmFamilies=[
  ["Avengers",["The Avengers","انتقام جویان","اونجرز"],[
   [9014,"The Avengers",2012,8,"654206920ed2811ee62711eb2507ac64","the-avengers",[1,17]],
@@ -769,15 +769,30 @@ const moreFilmFamilies=[
   [1309671,"The First Purge",2018,5.2,"ea35c00aa1857d7e6d393a308b382189","the-first-purge",[1,12,17]],
   [5684703,"The Forever Purge",2021,5.4,"6baa31a12451f5021afa75fc24066066","the-forever-purge",[1,6,12]],
  ]],
- ["Resident Evil",["رزیدنت اویل"],[
+ ["Teenage Mutant Ninja Turtles",["TMNT","Ninja Turtles","Ninja Turtle","Turtle Ninja","Turtles Ninja","Turtles","Turtle","Mutant Ninja Turtles","لاک پشت های نینجا","لاکپشت نینجا"],[
+  [35711,"Teenage Mutant Ninja Turtles",1990,6.8,"3b7cef6e3183a6e2510514fd5239c211","teenage-mutant-ninja-turtles",[1,2,5],"118-173"],
+  [33889,"Teenage Mutant Ninja Turtles II: The Secret of the Ooze",1991,6.1,"e9b7749e1f5c56b42833f4e8d6abc755","teenage-mutant-ninja-turtles-ii-the-secret-of-the-ooze",[1,2,5],"118-173"],
+  [33758,"Teenage Mutant Ninja Turtles III",1993,4.8,"815bec89102f9efd184cad285dd5a0e5","teenage-mutant-ninja-turtles-iii",[1,2,5],"118-173"],
+  [33870,"TMNT",2007,6.2,"091e653a450875c74d09841ccd287e88","tmnt",[1,2,3],"118-173"],
+  [54492,"Turtles Forever",2009,7.6,"a8636336120b7896cb38c2f94badc153","turtles-forever",[1,2,3],"118-173"],
+  [20851,"Teenage Mutant Ninja Turtles",2014,5.8,"f5bb17028aea0c9c0ee8db57ee4c4d73","teenage-mutant-ninja-turtles",[1,2,5],"118-173"],
+  [31788,"Teenage Mutant Ninja Turtles: Out of the Shadows",2016,5.9,"4a649ade3059d7931f4538c10f75712c","teenage-mutant-ninja-turtles-out-of-the-shadows",[1,2,5],"354-519"],
+  [4068619,"Batman vs Teenage Mutant Ninja Turtles",2019,7.1,"54ea9d98381e63cf0a4700d003d7c425","batman-vs-teenage-mutant-ninja-turtles",[1,2,3],"354-519"],
+  [5708543,"Rise of the Teenage Mutant Ninja Turtles: The Movie",2022,6.2,"d4215d3d2cb466a3f38c710b3bd38215","rise-of-the-teenage-mutant-ninja-turtles-the-movie",[1,2,3],"354-519"],
+  [5720914,"Teenage Mutant Ninja Turtles: Mutant Mayhem",2023,7.2,"1d66bb6bf7ac70c3145acb197024f0cf","teenage-mutant-ninja-turtles-mutant-mayhem",[1,2,3]],
+  [5736801,"Teenage Mutant Ninja Turtles: Chrome Alone 2 – Lost in New Jersey (short)",2025,7.2,"39d76b986f5dcbb42be41e7cfcfdb3ed","teenage-mutant-ninja-turtles-chrome-alone-2-lost-in-new-jersey",[1,3],"118-173"],
+ ]],
+ ["Resident Evil",["RE","Res Evil","Biohazard","رزیدنت اویل","رزیدنت ایول"],[
   [23926,"Resident Evil",2002,6.6,"da29c9b304b1b64484ad4723001cef09","resident-evil",[1,12,17]],
   [23927,"Resident Evil: Apocalypse",2004,6.1,"0ea2a379ab06181cbe7aced670c50401","resident-evil-apocalypse",[1,12,17]],
   [24177,"Resident Evil: Extinction",2007,6.2,"917a17eca59479257bcdd35450c393a3","resident-evil-extinction",[1,12,17]],
   [24302,"Resident Evil: Afterlife",2010,5.8,"0aebb20909762e918d38f20413ebe4f6","resident-evil-afterlife",[1,12,17]],
   [24303,"Resident Evil: Retribution",2012,5.3,"ac107becf4a0ad5e7ad0420cafd5385d","resident-evil-retribution",[1,12,17]],
   [33341,"Resident Evil: The Final Chapter",2016,5.5,"d44458bc88bcd2b178492d0365d5d077","resident-evil-the-final-chapter",[1,12,17]],
+  [5692584,"Resident Evil: Welcome to Raccoon City",2021,5.2,"23f519ebbe6f4ffacd3b8b6eddbe12ae","resident-evil-welcome-to-raccoon-city",[1,12,17]],
+  [5741636,"Resident Evil",2026,7.4,"9e3e2caf057be29d809f49e778b9cf89","resident-evil",[12]],
  ]],
- ["Resident Evil (animated)",[],[
+ ["Resident Evil (animated)",["RE animated","Resident Evil Animation","Animated Resident Evil","Resident Evil CGI","RE CGI","Biohazard animated"],[
   [26139,"Resident Evil: Degeneration",2008,6.4,"b3f4c0e2d6dd2beed5e9aae0bea6aeac","resident-evil-degeneration",[1,3,12]],
   [26140,"Resident Evil: Damnation",2012,6.4,"c4d89b2597e6310e929a91d7b05ef1cf","resident-evil-damnation",[1,3,12]],
   [46401,"Resident Evil: Vendetta",2017,6.2,"2c2f328d15a3daaa97f6ab77813a5ead","resident-evil-vendetta",[1,2,3]],

@@ -5,11 +5,11 @@ const filmFamilies=[],familyById=new Map();
 function filmFamily(name,aliases,entries){
  const family={name,aliases:aliases.map(words),ids:entries.map(e=>String(e[0]))};
  filmFamilies.push(family);
- for(const [number,title,year,rating,art,summary,siteSlug,codes] of entries){
+ for(const [number,title,year,rating,art,summary,siteSlug,codes,size="236-346"] of entries){
   const id=String(number);
   const slug=siteSlug||words(title.replace(/'/g,'')).replace(/ /g,'-');
   if(!films[id])films[id]={id,name:title,kind:'film',year:String(year),rating,remote:true,
-   path:'/post/film/'+id+'/'+slug+'/',image:art?site+'/img/236-346/'+art+'.jpg.webp':undefined,category:'Movie'};
+   path:'/post/film/'+id+'/'+slug+'/',image:art?site+'/img/'+size+'/'+art+'.jpg.webp':undefined,category:'Movie'};
   films[id].rating ||= rating;
   if(codes?.length)films[id].genres ||= codes;
   if(summary)films[id].desc ||= summary;
@@ -125,7 +125,7 @@ filmFamily('Lethal Weapon',['Lethal Weapon','اسلحه مرگبار'],[
 ]);
 
 for(const [name,aliases,items] of moreFilmFamilies){
- filmFamily(name,[name,...aliases],items.map(([id,title,year,rating,art,slug,codes])=>[id,title,year,rating,art,null,slug,codes]))
+ filmFamily(name,[name,...aliases],items.map(([id,title,year,rating,art,slug,codes,size])=>[id,title,year,rating,art,null,slug,codes,size]))
 }
 // Use the first release as the entry point even when a later film supplies the cover.
 const sortName=f=>f.name.replace(/^(?:The|A|An) /,'');
@@ -134,6 +134,19 @@ const collectionPosters=filmFamilies.slice().sort((a,b)=>sortName(a).localeCompa
 // Keep the site's word boundaries for lookup, even when the viewer skips Space.
 const familyKeys=filmFamilies.flatMap(family=>family.aliases.map(alias=>({alias,key:norm(alias),ids:family.ids})));
 familyKeys.unshift({alias:'jurassic world',key:'jurassicworld',ids:familyById.get('24579').ids.slice(3)});
+// Advertise only distinctive prefixes. Each alias can use the site's full title
+// for lookup while keeping the viewer's text and the selected film unchanged.
+const quickFamilies=[
+ ['doctor strange',{'drstrange':3,'doctorstrange':7}],
+ ['resident evil',{'re':2,'resevil':4,'residentevil':3,'biohazard':5}],
+ ['resident evil',{'reanimated':3,'recgi':3,'residentevilanimated':13,'residentevilanimation':13,'residentevilcgi':13,'animatedresidentevil':9}],
+ ['teenage mutant ninja turtles',{'tmnt':3,'turtle':4,'turtleninja':7,'turtlesninja':8,'ninjaturtle':4,'ninjaturtles':10,'turtles':7,'teenagemutantninjaturtles':5,'mutantninjaturtles':7}]
+];
+for(const [query,prefixes] of quickFamilies){
+ for(const entry of familyKeys)if(Object.prototype.hasOwnProperty.call(prefixes,entry.key)){
+  entry.query=query;entry.minimum=prefixes[entry.key]
+ }
+}
 // Star Wars episode numbers follow story order. Its strip still follows release order.
 for(const entry of familyKeys)if(entry.ids===familyById.get('21358').ids)entry.numbers=[3,4,5,0,1,2,6,7,8];
 function familyQuery(term){return lookupFamily(term,familyKeys,filmFamilies,films,familyById.get('23988').ids)}

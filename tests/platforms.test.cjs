@@ -131,5 +131,7 @@ test('native catalog search uses the shared ranking, numeric aliases and typo ru
  assert.equal(results('dr str 2')[0],'5677502');
  assert.equal(results('dr sleep')[0],'4617907');
  assert.equal(results('doctor no')[0],'25226');
+ assert.deepEqual(results('TMNT').slice(0,11),results('turtle ninja').slice(0,11));
+ assert.equal(results('RE 2')[0],'23927');assert.equal(results('TMNT 2014')[0],'20851');
  assert.equal(results('Live Die Repeat')[0],'17629')
 });

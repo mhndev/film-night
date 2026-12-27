@@ -99,6 +99,12 @@ function lookupFamily(term,familyKeys,filmFamilies,films,terminator){
  const key=norm(term);
  if(!key)return;
  if(/^t[1-6]$/.test(key))return {alias:'terminator',ids:[terminator[Number(key[1])-1]]};
+ const dated=words(term).match(/^(.+) ((?:19|20)\d{2})$/);
+ if(dated){
+  const root=norm(dated[1]),entry=familyKeys.find(e=>e.key===root);
+  const ids=entry?.ids.filter(id=>films[id].year===dated[2]);
+  if(ids?.length)return {...entry,ids}
+ }
  const direct=familyKeys.find(entry=>entry.key===key);
  if(direct)return direct;
  for(const entry of familyKeys){
@@ -106,19 +112,16 @@ function lookupFamily(term,familyKeys,filmFamilies,films,terminator){
   const n=key.slice(entry.key.length).match(/^(?:part|chapter|episode)?([1-9]\d?)$/);
   if(!n)continue;
   const index=n[1]-1,id=entry.ids[entry.numbers?.[index]??index];
-  if(id)return {alias:entry.alias,ids:[id]}
+  if(id)return {...entry,ids:[id]}
  }
- // Recognize an abbreviated collection as soon as its next word starts.
- // Keep other matches in the results, including other films that start with Dr.
- const prefix=key.match(/^(dr|doctor)([a-z]+?)([1-9]\d?)?$/);
- if(prefix){
-  const root='doctor'+prefix[2];
-  const candidates=familyKeys.filter(entry=>entry.key.startsWith(root));
-  if(candidates.length===1){
-   const entry=candidates[0],part=prefix[3];
-   if(!part)return entry;
-   if(entry.ids[part-1])return {alias:entry.alias,ids:[entry.ids[part-1]]}
-  }
+ // Partial shortcuts must agree on one collection before outranking literal matches.
+ const part=key.match(/^(.+?)([1-9]\d?)?$/);
+ const root=part[1],number=part[2];
+ const candidates=familyKeys.filter(e=>e.minimum<=root.length&&e.key.startsWith(root));
+ if(candidates.length&&candidates.every(e=>e.query===candidates[0].query&&e.ids[0]===candidates[0].ids[0])){
+  const entry=candidates[0];
+  if(!number)return entry;
+  if(entry.ids[number-1])return {...entry,ids:[entry.ids[number-1]]}
  }
  // Specific sequel names and explicit years take precedence over a typo.
  if(/\d$/.test(key))return;

@@ -41,7 +41,7 @@ In mixed rows, **Site** labels the provider’s suggestions and **Genre** labels
 
 ## Watch a film collection
 
-1. Choose **Movies → Collections** to see [all 205 collections](docs/collections.md). Each poster shows the number of films. Or search for **Avengers**, **Dr Strange**, **Rocky** or **Batman**. Open a movie with **OK**. A red border marks the current movie in **In this collection**.
+1. Choose **Movies → Collections** to see [all 206 collections](docs/collections.md). Each poster shows the number of films. Or search for **Avengers**, **Dr Strange**, **Rocky** or **Batman**. Open a movie with **OK**. A red border marks the current movie in **In this collection**.
 2. Press **Down** to highlight the next movie in release order. On the final film, Down highlights the previous one. Move **Left** or **Right** to browse the white outline.
 3. Press **OK** for that movie’s details. **Play** or **Resume** is selected. Press **Up** from the poster row to get back to the current movie’s controls. **Back** from details returns to your original poster.
 
@@ -134,6 +134,10 @@ From the featured movie on Home, press **Up**, **Left**, then **OK** to open Sea
 A recognized collection comes first. Titles matching the typed text appear ahead of spelling suggestions. Each group uses **highest IMDb rating first**, with the IMDb Top 250 position breaking ties when available. Adding a year gives priority to matching releases.
 
 From the top row of letters, press **Up**. Select **IMDb**, type, genre or year and press **OK**. Choose a value with **Up** or **Down** and confirm with **OK**. When choosing a year, **Left** and **Right** jump by ten years. **Reset filters** keeps your title and removes all filters, including Director and Producer. When filters hide every result, look for this shortcut in place of **Results**. **Clear all** clears the title and filters together.
+
+Search **TMNT**, **Ninja Turtles** or **Turtle Ninja** for the same 11 titles. **TMNT 1990**, **TMNT 2007** and **TMNT 2014** pick specific releases. The collection includes animated features, crossovers and the [Chrome Alone 2 short](https://www.mikrosanimation.com/en/project/teenage-mutant-ninja-turtles-chrome-alone-2-lost-in-new-jersey/).
+
+Type **RE** to put the eight live-action Resident Evil titles first. **RE 2** finds *Apocalypse*. **RE 2002** and **RE 2026** distinguish the two films titled *Resident Evil*. Type **RE animated** to browse the separate four-film collection.
 
 Type **DR S** to see both live-action *Doctor Strange* films first. **DRST** works without a space. **DR STR 2** jumps to the sequel in search. To distinguish different releases, try **Dr Strange 2016**.
 

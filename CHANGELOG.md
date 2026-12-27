@@ -1,5 +1,12 @@
 # Film Night change history
 
+## 2.33.3 — Ninja Turtles and Resident Evil
+
+- Find all 11 indexed Ninja Turtles titles with **TMNT** or **Turtle Ninja**. The collection includes the 2007 animated film, crossovers and one short.
+- Find eight live-action titles with **RE** and four animated films with **RE animated**. The two additions are *Welcome to Raccoon City* and the 2026 listing.
+- Use the year to pick an edition. Search shows the year alongside the rating when two entries in the same collection share a name.
+- Use working poster sizes for the Turtles films and retry smaller site artwork before displaying a title card.
+
 ## 2.33.1 — Find Doctor Strange while typing
 
 - Recognize **Dr** and **Doctor** as whole words in title searches. Both live-action films lead from **DR S** through **DR STRANGE**, even without spaces. **Dr Str 2** selects the sequel.

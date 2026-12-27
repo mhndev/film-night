@@ -22,6 +22,10 @@ release(21616,'Cinema Paradiso',1988,8.5,'cinema-paradiso','14ad790b949df9ff06fe
 release(23244,'The Lives of Others',2006,8.4,'the-lives-of-others','b9e69e5f9b26f48bcdf8e75dec97f710',[8,15,19],['Das Leben der Anderen','زندگی دیگران'])
 release(33212,'A Separation',2011,8.3,'a-separation','849b304a5c7377ca81d5f118595ae467',[8],['Nader and Simin A Separation','Nader und Simin','Jodaeiye Nader az Simin'])
 Object.assign(titleAliases,{
+ 33889:['Secret of the Ooze','TMNT 2'],31788:['Out of the Shadows','TMNT Out of the Shadows'],
+ 4068619:['Batman vs TMNT'],5708543:['Rise of the TMNT'],5720914:['Mutant Mayhem','TMNT Mutant Mayhem'],
+ 5736801:['Chrome Alone 2'],5692584:['Raccoon City','RE Welcome to Raccoon City'],
+ 26139:['RE Degeneration'],26140:['RE Damnation'],46401:['RE Vendetta'],5720773:['RE Death Island'],
  22321:['Age of Ultron'],1309123:['Infinity War'],2044987:['Endgame','Avengers End Game'],
  5727718:['Avengers Doomsday'],5677502:['Multiverse of Madness','Dr Strange in the Multiverse of Madness','Dr Strange Multiverse of Madness'],
  13231:['Sen to Chihiro no Kamikakushi','千と千尋の神隠し','Chihiros Reise ins Zauberland','شهر اشباح'],

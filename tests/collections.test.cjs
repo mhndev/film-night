@@ -15,12 +15,12 @@ const item=(id,name,rating,year='2016',kind='film')=>({id:String(id),name,rating
 const rocky=['16067','27997','27996','27999','27995','27998'];
 (async()=>{
  a.changePage(0);
- assert.equal(a.filmFamilies.length,205);
+ assert.equal(a.filmFamilies.length,206);
  for(const family of a.filmFamilies){
   assert(family.ids.every((id,i)=>a.films[id].path.startsWith('/post/film/'+id+'/')&&(!i||a.films[id].year>=a.films[family.ids[i-1]].year)));
   for(const id of family.ids)assert.equal(a.collectionFor(id),family)
  }
- assert.equal(new Set(a.filmFamilies.flatMap(f=>f.ids)).size,719);
+ assert.equal(new Set(a.filmFamilies.flatMap(f=>f.ids)).size,732);
  const avengers=['9014','22321','1309123','2044987','5727718'],strange=['33242','5677502'];
  for(const [term,expected] of [['avengers',avengers],['The Avengers',avengers],['اونجرز',avengers],['Dr. Strange',strange],['DoctorStrange',strange]]){
   assert.deepEqual([...a.type(term)].slice(0,expected.length).sort(),expected.slice().sort(),term);
@@ -49,17 +49,42 @@ const rocky=['16067','27997','27996','27999','27995','27998'];
  assert.equal(a.type('Dr No')[0],'25226');await a.lookup();assert.equal(urlSeen,'/search/?s=dr.%20no');
  assert.equal(a.type('Dr Strange 2007')[0],'980042');
  a.searchFilters.year=2016;assert.deepEqual([...a.type('dr s')],['33242']);a.searchFilters.year=0;
+ const turtles=['35711','33889','33758','33870','54492','20851','31788','4068619','5708543','5720914','5736801'];
+ const live=['23926','23927','24177','24302','24303','33341','5692584','5741636'];
+ const animated=['26139','26140','46401','5720773'];
+ for(const [terms,expected,query] of [
+  [['tmn','tmnt','ninja turtle','ninja turtles','turt','turtle n','turtle ninja','turtles ninja'],'turtles','teenage%20mutant%20ninja%20turtles'],
+  [['RE','res','resi','res e','res evil','resident','resident evil','Biohazard'],'live','resident%20evil'],
+  [['RE animated','RE CGI','resident evil animation'],'animated','resident%20evil']
+ ]){
+  const group={turtles,live,animated}[expected];
+  for(const name of terms){
+   const initial=a.type(name);
+   assert.deepEqual([...initial].slice(0,group.length).sort(),group.slice().sort(),name);
+   a.mock(async url=>{urlSeen=url;return {items:[item(980080,'Turtle Ninja Documentary',9.9),item(980081,'Resident Evil Documentary',9.9)]}});
+   await a.lookup();assert.equal(urlSeen,'/search/?s='+query,name);
+   assert.deepEqual([...a.results()].slice(0,group.length).sort(),group.slice().sort(),name)
+  }
+  assert.deepEqual([...a.collectionFor(group[0]).ids],group)
+ }
+ for(const [term,id] of [['RE 2','23927'],['RE 2002','23926'],['Resident Evil 2026','5741636'],['RE Death Island','5720773'],['TMNT 2007','33870'],['Ninja Turtles 2014','20851'],['Turtle Ninja 1990','35711'],['TMNT 2','33889'],['Mutant Mayhem','5720914']]){
+  assert.equal(a.type(term)[0],id,term)
+ }
+ a.type('TMNT');const slot=a.results().indexOf('20851');a.focus(slot);
+ assert.match(d.activeElement.querySelector('.score').textContent,/2014/);
+ a.action(act());assert.equal(d.querySelectorAll('.chapter').length,11);
+ a.move(40);assert.equal(act(),'chapter:31788');a.back();assert.equal(act(),'card:'+slot+':20851');
  assert(!a.collectionFor('980041'));assert(!a.collectionFor('980042'));
  for(const [term,id] of [['Avengers 1998','980041'],['Dr Strange 2','5677502'],['Infinity War','1309123'],['Endgame','2044987'],['Avengers 2','22321'],['Star Wars Episode 4','21358'],['Bond 25','5634239']]){
   assert.equal(a.type(term)[0],id,term)
  }
  a.changePage(3);for(let n=0;n<6;n++)a.move(39);
  assert.equal(act(),'filter:6');a.action(act());
- assert.equal(a.results().length,205);assert(d.querySelectorAll('.grid .poster').length<=84);
+ assert.equal(a.results().length,206);assert(d.querySelectorAll('.grid .poster').length<=84);
  const index=a.results().indexOf('9014');a.focus(index);a.action(act());
  assert.equal(act(),'play:9014');a.move(40);a.move(39);assert.equal(act(),'chapter:1309123');
  a.action(act());assert.equal(act(),'play:1309123');a.back();assert.equal(act(),'card:'+index+':9014');
- a.focus(204);const lastCard=act();assert(lastCard.startsWith('card:204:'));
+ a.focus(205);const lastCard=act();assert(lastCard.startsWith('card:205:'));
  a.action(lastCard);a.back();assert.equal(act(),lastCard);a.changePage(0);
  assert.deepEqual([...a.type('rocky').slice(0,6)].sort(),rocky.slice().sort());
  a.focus(0);assert.equal(act(),'card:0:16067');
@@ -109,6 +134,7 @@ const rocky=['16067','27997','27996','27999','27995','27998'];
  assert.equal(act(),'play:33242');assert(!a.films['9011'].image);
  const cover=d.querySelector('.cover');
  cover.dispatchEvent(new w.Event('error'));assert.match(cover.src,/354-519/);
+ cover.dispatchEvent(new w.Event('error'));assert.match(cover.src,/118-173/);
  cover.dispatchEvent(new w.Event('error'));assert.match(cover.src,/^data:image/);
  delete w.tizen;a.back();
  console.log('Verified franchise results, literal vs fuzzy ranking, year and score filtering, collection navigation and ambiguous titles');
