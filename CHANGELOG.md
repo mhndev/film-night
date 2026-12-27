@@ -4,7 +4,7 @@
 
 - Select a season poster, then an episode. Use Left and Right on a row to select an available version. Back restores focus. Returning to a series highlights the saved episode.
 - Added matching [TVmaze](https://www.tvmaze.com/) posters with show artwork as a fallback. Kept playback inside Film Night.
-- Verified grouping on four series pages and tested navigation in a desktop preview. Physical TV verification is pending.
+- Verified grouping on four series pages and tested navigation in a desktop preview. Installed the signed 2.8.0 update on the reference QN90F. The TV reported Film Night running and visible with the browser closed. Season navigation and episode playback still need a viewer check on the TV.
 - Added the [Film Night TV skill](skills/film-night-tv/SKILL.md) for future development and installation.
 
 ## 2.7.5 — Faster seeking
