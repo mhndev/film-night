@@ -33,7 +33,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [app/library.js](../app/library.js) and [art](../app/art) | Seed metadata, shelves, posters and wide backgrounds. IDs link catalog items to files. |
 | [app/catalog.js](../app/catalog.js) | Site parsing, filters, charts, result merging, typo tolerance and score ordering |
 | [app/people.js](../app/people.js) | Featured names, person keyboard, site profile lookup and role-specific credit matching |
-| [app/feeds.js](../app/feeds.js) | Live series rows, paging, refresh, saved results and focus |
+| [app/feeds.js](../app/feeds.js) | Live series and movie rows, paging, refresh, saved results and focus |
 | [app/playback.js](../app/playback.js) | Session renewal, requesting player pages, playback, audio, progress and seek timing |
 | [app/series.js](../app/series.js) | Grouping by season and episode, version selection and remote focus |
 | [app/artwork.js](../app/artwork.js) | Reviewed editions, provider ranking, image validation and bounded IndexedDB storage |
@@ -58,6 +58,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [Name suggestions](../tests/people-stability.test.cjs) | Short surnames, delayed and stale site replies, focus, backspacing, initials and Play/Pause |
 | [People](../tests/people.test.cjs) | Both name menus, live-style fixtures, intersection, keyboard and reset |
 | [Series sorting](../tests/ordering.test.cjs) | Five orders, Home and Shows, persistence, missing values and focus |
+| [Iranian movies](../tests/iranian-movies.test.cjs) | Country and type filters, checkpoint recovery, sorting, bilingual lookup, deep focus, poster limits and failed refresh |
 | [Iranian series](../tests/iranian.test.cjs) | Persian vote labels, overlapping archives, bilingual lookup, independent sorting, cache, failure handling and focus |
 | [Series feeds](../tests/feeds.test.cjs) | Automatic Popular, incremental New, deduplication, navigation, cache restoration, expiry and failed page handling |
 | [Navigation](../tests/navigation.test.cjs) | D-pad transitions, login focus, player references and parsing |

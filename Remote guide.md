@@ -10,6 +10,14 @@ Open **Film Night** from Apps. It runs on the TV. The Mac is only needed to inst
 
 The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session expires, the app tries your encrypted login on this TV. It asks for new details if that sign-in fails. After a successful replacement login, it saves the new details. Anyone using this TV can watch with your account. To remove the saved login, choose the blue face in the top menu and select **Sign out**.
 
+## Find an Iranian movie
+
+1. Open **Movies** and move right to **Iranian movies**. You can also scroll down one row from **Iranian series** on Home.
+2. Press **Down** to browse the grid. Press **OK** on a poster, then choose **Play**. **Back** from details returns to that poster.
+3. To change the order, press **OK** on the active **Iranian movies** filter or **Left** on its first Home poster. Choose **Popularity** (most IMDb votes), **Highest IMDb rating**, either year order or **Title · A–Z**. This choice only affects Iranian movies.
+
+The TV loads the site's Iran listings in the background. A **+** beside the count means more pages are available. You can start watching right away. The download pauses during playback and saves progress on the TV. Try searching for **جدایی**, **A Separation** or **Children of Heaven**. The separate **Dubbed in Persian** row also features films made in other countries.
+
 ## Watch a series
 
 On Home, **Popular series**, **New series** and **Iranian series** are together. Popular automatically loads the current 100 titles. With IMDb sorting, look for *Friends* in the second row of the Shows grid under Popular. Its position can change. Hold **Right** to browse the row or use **Shows → Popular series** or **Shows → New series** and press **Down** to browse the grid. A label such as **56+ shows** means the TV has loaded 56 shows and can fetch more as you approach the end. **Saved selection** means the last refresh failed. Titles remain available to browse. Streaming still needs a working internet connection.

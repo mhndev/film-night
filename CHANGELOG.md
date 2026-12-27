@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.18.0 — Iranian movies
+
+- Find the site's Iran film archive on Home and in Movies. The TV remembers the preferred order separately from Iranian series. Search recognizes Persian and English names for selected films.
+- Save the initial sync in stages and keep the last complete list during weekly updates. Limit the number of posters on screen while preserving focus.
+- All 19 test files passed. A QN90F check confirmed 960 unique films in vote order at the first 120-page checkpoint. Desktop remote tests with 2,400 sample entries confirmed that Back restores the selected poster in the grid and on Home. These checks cover browsing. Individual streams depend on the site and the account.
+
 ## 2.17.0 — Scene previews through 32×
 
 - Keep the muted preview open at 8×, 16× and 32× in both directions. Continue sampling one position at a time and jump to the displayed target on release.

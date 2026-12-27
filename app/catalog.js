@@ -73,9 +73,9 @@ function adopt(items){
  }
  return items.map(f=>f.id)
 }
-function archiveQuery({kind='film',rating=0,genre=0,order='votes',year=0,language='all'}={}){
+function archiveQuery({kind='film',rating=0,genre=0,order='votes',year=0,language='all',country='all'}={}){
  const to=new Date().getFullYear();
- return '/archive/advancedSearch/?'+new URLSearchParams({genre:genres[genre][1],genre2:'all',country:'all',language,type:kind,imdb:rating?Math.round(rating*10):'all',subtitle:'both',dubbed:'both',quality:'all',order,from:year||1894,to:year||to})
+ return '/archive/advancedSearch/?'+new URLSearchParams({genre:genres[genre][1],genre2:'all',country,language,type:kind,imdb:rating?Math.round(rating*10):'all',subtitle:'both',dubbed:'both',quality:'all',order,from:year||1894,to:year||to})
 }
 function safePoster(f){
  const copy={...f};
@@ -120,7 +120,7 @@ function matchScore(term,f){
  const qTitle=year&&raw.length>4?raw.slice(0,-5):raw;
  if(year&&year[1]===f.year&&raw.length===4)return 1100;
  let score=Math.max(titleScore(qTitle,f.name),titleScore(qTitle,f.fa));
- for(const name of seriesAliases[f.id]||[])score=Math.max(score,titleScore(qTitle,name));
+ for(const name of titleAliases[f.id]||[])score=Math.max(score,titleScore(qTitle,name));
  if(score&&year&&year[1]===f.year)score+=160;
  return score
 }
@@ -142,7 +142,7 @@ function satisfies(f){
 function rankedIDs(){
  if(hasCredits())return creditIDs();
  const term=q.trim();
- if(!term&&!activeFilters())return [...new Set([...all,...topIDs,...feedNames.flatMap(name=>shelves[name])])];
+ if(!term&&!activeFilters())return [...new Set([...all,...topIDs,...liveNames.flatMap(name=>shelves[name])])];
  const ids=matchTerm===term?matchIDs:[];
  const pool=[...new Set([...ids,...topIDs,...all,...Object.keys(films)])].filter(id=>satisfies(films[id]));
  if(!term)return pool;
@@ -291,7 +291,7 @@ function browseTitle(){
 }
 function loadPosters(){
  const cols=page===0?4:page===5?5:7;
- const start=zone==='grid'?Math.floor(x/cols)*cols:0;
+ const start=zone==='grid'?Math.floor(x/cols)*cols-(Number($('.grid').dataset.start)||0):0;
  const imgs=$$('.grid img');
  for(let i=Math.max(0,start-cols);i<Math.min(imgs.length,start+cols*3);i++){
   if(imgs[i].dataset.art){imgs[i].src=imgs[i].dataset.art;delete imgs[i].dataset.art}
