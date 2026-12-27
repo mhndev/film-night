@@ -55,6 +55,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | --- | --- |
 | [Navigation](../tests/navigation.test.cjs) | D-pad transitions, login focus, player references and parsing |
 | [Series](../tests/series.test.cjs) | Season and episode order, alternate cuts, artwork fallback without video, resume, playback and Back |
+| [Show posters](../tests/posters.test.cjs) | Catalog coverage, provider fallback, cache reads, focus, late responses and escaped title cards |
 | [Artwork](../tests/artwork.test.cjs) | Distinct covers, trusted sources, validation, eviction, expiry and cancellation |
 | [Titles](../tests/titles.test.cjs) | Site priority, Persian labels, unique matches, missing names, delayed responses, focus, player and offline behavior |
 | [Search](../tests/rank.test.cjs) | 250 synthetic chart positions, score filter, Persian normalization and English spelling errors |

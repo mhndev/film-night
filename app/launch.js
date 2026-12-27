@@ -31,7 +31,7 @@ function title(f){let n=f.name;return '<h1 dir="auto" class="'+(f.id==='5738478'
 function listButton(id){let yes=saved.includes(id);return button('save:'+id,ico(yes?'check':'plus')+(yes?'In My List':'My List'))}
 function poster(id,slot){
  const f=films[id],p=progress[id],pct=p&&p.duration?Math.min(100,p.at/p.duration*100):0;
- return button('card:'+slot+':'+id,'<img alt="" '+(page===1?'src':'data-art')+'="'+safe(artFor(id))+'" draggable="false">'+(f.rating?'<span class="score">★ '+f.rating+'</span>':'')+(page===5&&selectedChart===0?'<span class="rank">'+(Number(slot)+1)+'</span>':'')+(f.remote?'<strong dir="auto" class="caption">'+safe(f.name)+'</strong>':'')+badges(id)+(pct?'<span class="progress"><i style="width:'+pct+'%"></i></span>':''),'poster',f.name);
+ return button('card:'+slot+':'+id,'<img alt="" '+posterAttribute(id)+(page===1?'src':'data-art')+'="'+safe(artFor(id))+'" draggable="false">'+(f.rating?'<span class="score">★ '+f.rating+'</span>':'')+(page===5&&selectedChart===0?'<span class="rank">'+(Number(slot)+1)+'</span>':'')+(f.remote?'<strong dir="auto" class="caption">'+safe(f.name)+'</strong>':'')+badges(id)+(pct?'<span class="progress"><i style="width:'+pct+'%"></i></span>':''),'poster',f.name);
 }
 function header(){
  topbar.innerHTML='<div class="brand">FILM NIGHT</div><nav>'+pages.map((t,i)=>button('page:'+i,i?safe(t):ico('search'),(i===page?'chosen ':'')+(i?'':'search'),t)).join('')+'</nav>'+button('account','<span class="avatar"></span>','user','Playback settings');
@@ -48,7 +48,7 @@ function home(){
  for(const name of ['New releases','Popular series','Recent picks','Dubbed in Persian','Movie classics','Iranian cinema','Featured movies','Acclaimed series','Animation','Drama','New series','Limited series','Iranian series','Spotlight'])push(name,shelves[name]);
  if(topIDs.length)rows.splice(rows.findIndex(r=>r.name==='New releases')+1,0,{name:'IMDb Top 250   ·   See all in Lists',ids:topIDs.slice(0,12)});
  stage.innerHTML='<div class="deckClip"><div id="deck"><section id="hero"></section>'+rows.map((r,j)=>'<section class="rail"><h2>'+safe(r.name)+'<span></span></h2><div class="track">'+r.ids.map((id,i)=>poster(id,j+'-'+i)).join('')+'</div></section>').join('')+'</div></div>';
- hero();
+ hero();showArt.watch(stage);
 }
 function selectResults(){
  if(page===5)return chartRows.slice();
@@ -62,7 +62,7 @@ function grid(){
  $('.grid').innerHTML=result.map((id,i)=>poster(id,i)).join('')||'<div class="empty">'+safe(empty)+'</div>';
  if(page===0)$('.query span').textContent=q||(fa?'جستجو':'Search by title or year');
  if(page===0||page===5)$('.gridTitle').textContent=browseTitle();
- loadPosters()
+ loadPosters();showArt.watch(stage)
 }
 function keyboard(){
  let chars=Array.from(fa?'اآبپتثجچحخدذرزژسشصضطظعغفقکگلمنوهیئؤة':'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789');
@@ -122,7 +122,7 @@ function position(){
 }
 function popup(kind,markup,i=0){
  if(kind!=='seasons'&&kind!=='episodes')stopSeasonArt();
- modal=kind;mx=i;overlay.innerHTML=markup;overlay.hidden=false;position();
+ modal=kind;mx=i;overlay.innerHTML=markup;overlay.hidden=false;position();showArt.watch(overlay);
 }
 function box(kind,heading,body,buttons){
  popup(kind,'<div class="minipanel"><h2>'+safe(heading)+'</h2><p>'+safe(body)+'</p><div class="actions">'+buttons+'</div></div>');
@@ -133,7 +133,7 @@ function closePanel(){
 }
 function details(id,i=0){
  detailId=id;const f=films[id],p=progress[id];
- popup('detail','<div class="panel"><img class="cover" alt="" src="'+safe(artFor(id))+'" ><div class="info"><div class="cap"><i></i>'+safe(f.category)+'</div>'+title(f)+meta(f)+(f.fa?'<p class="note" dir="auto">'+safe(f.fa)+'</p>':'')+(f.desc?'<p class="synopsis">'+safe(f.desc)+'</p>':'')+'<div class="actions">'+button('play:'+id,ico('play')+(f.kind==='series'?'Seasons':p&&p.at>=10?'Resume':'Play'),'btn strong')+listButton(id)+favoriteButton(id)+button('close','Back')+'</div></div></div>',i);
+ popup('detail','<div class="panel"><img class="cover" alt="" '+posterAttribute(id)+'src="'+safe(artFor(id))+'" ><div class="info"><div class="cap"><i></i>'+safe(f.category)+'</div>'+title(f)+meta(f)+(f.fa?'<p class="note" dir="auto">'+safe(f.fa)+'</p>':'')+(f.desc?'<p class="synopsis">'+safe(f.desc)+'</p>':'')+'<div class="actions">'+button('play:'+id,ico('play')+(f.kind==='series'?'Seasons':p&&p.at>=10?'Resume':'Play'),'btn strong')+listButton(id)+favoriteButton(id)+button('close','Back')+'</div></div></div>',i);
 }
 function changePage(i){
  clearTimeout(chartTimer);clearTimeout(lookupTimer);searchSeq++;searchBusy=false;

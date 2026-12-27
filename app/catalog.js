@@ -271,7 +271,11 @@ function loadPosters(){
   if(imgs[i].dataset.art){imgs[i].src=imgs[i].dataset.art;delete imgs[i].dataset.art}
  }
 }
-function artFor(id){return films[id].remote?(films[id].image||'icon.png'):'art/'+id+'.webp'}
+function artFor(id){
+ const f=films[id];
+ if(!f.remote)return 'art/'+id+'.webp';
+ return f.image||(f.kind==='series'?fallbackTitle(id):'icon.png')
+}
 function rememberTitles(){
  const extra={};
  for(let id of [...saved,...favorites,...last]){
@@ -287,5 +291,8 @@ function reloadTitles(){
 }
 document.addEventListener('error',e=>{
  let el=e.target;
- if(el.tagName==='IMG'&&!el.dataset.retry){el.dataset.retry=1;el.src='icon.png';el.classList.add('missing')}
+ if(el.tagName!=='IMG'||el.dataset.retry||el.classList.contains('sharpArt'))return;
+ el.dataset.retry=1;
+ if(el.dataset.show){el.src=fallbackTitle(el.dataset.show);return}
+ el.src='icon.png';el.classList.add('missing')
 },true);

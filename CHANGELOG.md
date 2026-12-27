@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.11.0 — Series posters and alternatives
+
+- Reviewed all 37 bundled shows. Load selected artwork for 36 and retain the clearer packaged edition of *Hatef*. See the [poster sources](docs/artwork.md).
+- Keep a local poster underneath season art. Use an on-device title card for a missing series image. Look up additional live titles on demand when opening details.
+- All 12 test files passed. An instrumented QN90F run loaded 14 grid posters and verified a cache hit, an alternate host and a local fallback for *Friends*. The release excludes the test instrumentation.
+
 ## 2.10.0 — Season artwork and local cache
 
 - Use portrait season covers and a shared backdrop in the carousel and episode list. The picker no longer opens video streams. See the [37-show comparison](docs/artwork.md).

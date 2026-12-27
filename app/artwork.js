@@ -232,6 +232,50 @@ const editions={
   }
  }
 };
+// Reviewed show posters in preference order. Only these literal URLs use direct providers.
+const showPosters={
+ "25235":["https://image.tmdb.org/t/p/original/2koX1xLkpTQM4IZebYvKysFW1Nh.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/442/1106977.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/41/104565.jpg"],
+ "20922":["https://image.tmdb.org/t/p/original/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/501/1253519.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/0/2400.jpg"],
+ "24614":["https://image.tmdb.org/t/p/original/4lbclFySvugI51fwsyxBTOm4DqK.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/504/1260189.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/152/381154.jpg"],
+ "24881":["https://static.tvmaze.com/uploads/images/original_untouched/4/11341.jpg", "https://image.tmdb.org/t/p/original/rTc7ZXdroqjkKivFPvCPX0Ru7uw.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/61/152832.jpg"],
+ "25159":["https://static.tvmaze.com/uploads/images/original_untouched/80/201679.jpg", "https://image.tmdb.org/t/p/original/pGzV187ogXzgJrvPRy2YPi29ofH.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/80/201676.jpg"],
+ "27770":["https://image.tmdb.org/t/p/original/yaGt4GIutpbXHsv48tWceWg6s56.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/79/199224.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/79/199227.jpg"],
+ "30378":["https://image.tmdb.org/t/p/original/bNcNxUtZ520d5de5s78onoiSiwQ.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/6/15320.jpg"],
+ "32813":["https://image.tmdb.org/t/p/original/5maYKYzWpE68ycxGh1luu4P2LOS.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/87/219457.jpg"],
+ "56441":["https://m.media-amazon.com/images/M/MV5BMThlYjZkYzctY2FjZS00ZjAzLTlhZTMtZWRhMWI3YTQ2NWI1XkEyXkFqcGc@._V1_.jpg"],
+ "56442":[],
+ "56450":["https://m.media-amazon.com/images/M/MV5BOWY5MTM3ZmItZWZhOC00MDU3LTg5NTQtZTFkZTYzY2IxYmQ1XkEyXkFqcGc@._V1_.jpg"],
+ "1309490":["https://cdn.manzoom.ir/media/movie_images/photo_2018-04-25_12-13-17.jpg"],
+ "1309491":["https://m.media-amazon.com/images/M/MV5BN2Q4MGQ4MGEtNjgxMi00YzA5LTg0ZmMtYzY3YzgwNjIwMjg4XkEyXkFqcGc@._V1_.jpg"],
+ "1309547":["https://cdn.manzoom.ir/media/movie_images/29093875_403151406823037_5295478707832487936_n.jpg"],
+ "3509209":["https://static.tvmaze.com/uploads/images/original_untouched/646/1615323.jpg", "https://image.tmdb.org/t/p/original/uZUtoVChBGhNj9OfrM2LYpwBm8E.jpg"],
+ "3920632":["https://image.tmdb.org/t/p/original/hlLXt2tOPT6RRnjiUmoxyG1LTFi.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/193/482599.jpg"],
+ "5653806":["https://m.media-amazon.com/images/M/MV5BNGQyYWE1OTgtYjMxNi00NzViLWE0YmItNmUzMmJkNDQzMTk4XkEyXkFqcGc@._V1_.jpg"],
+ "5686410":["https://static.tvmaze.com/uploads/images/original_untouched/471/1179670.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/532/1332106.jpg"],
+ "5699796":["https://image.tmdb.org/t/p/original/pRtJagIxpfODzzb0T0NAvZSzErC.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/621/1554646.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/403/1009460.jpg"],
+ "5733595":["https://static.tvmaze.com/uploads/images/original_untouched/649/1623432.jpg", "https://image.tmdb.org/t/p/original/o2Oyi3boT100bY5kCP4MBiTeetO.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/577/1443218.jpg"],
+ "5741274":["https://image.tmdb.org/t/p/original/zqhAvZvEQ51ocWegraztkwAEucN.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/648/1621498.jpg"],
+ "5741286":["https://m.media-amazon.com/images/M/MV5BMGExZjE0MTUtZDJhZC00ZTYwLWEyZDMtOWIzMzJmODNlNTUzXkEyXkFqcGc@._V1_.jpg"],
+ "5743430":["https://image.tmdb.org/t/p/original/d8IKBDXQvj3d6clsjqydT4xcw14.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/653/1634189.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/645/1613686.jpg"],
+ "5744593":["https://static.tvmaze.com/uploads/images/original_untouched/653/1634989.jpg", "https://image.tmdb.org/t/p/original/hWBRvMSkuSlcTwmL06EfOYcI6d8.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/641/1604172.jpg"],
+ "5744700":["https://image.tmdb.org/t/p/original/nyvXVcPnHEwVmqCdzjjCsu1jqhm.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/649/1623433.jpg"],
+ "5744721":["https://static.tvmaze.com/uploads/images/original_untouched/643/1609333.jpg", "https://image.tmdb.org/t/p/original/xG2uaXJfosfKPUzO3ZkaOgECvYy.jpg"],
+ "5744826":["https://static.tvmaze.com/uploads/images/original_untouched/649/1623577.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/647/1618115.jpg"],
+ "5744866":["https://image.tmdb.org/t/p/original/hiX70sXdvEPVE11QqmLuaX16gdh.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/652/1630040.jpg"],
+ "5744996":["https://static.tvmaze.com/uploads/images/original_untouched/658/1646265.jpg", "https://image.tmdb.org/t/p/original/9wNdTWthGpTZZaOBKlO07pK77pU.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/657/1644215.jpg"],
+ "5745242":["https://static.tvmaze.com/uploads/images/original_untouched/651/1627907.jpg"],
+ "5745247":["https://static.tvmaze.com/uploads/images/original_untouched/653/1632744.jpg"],
+ "5745706":["https://image.tmdb.org/t/p/original/3kfAjdFEwozdlU341uDnyTpqmVh.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/656/1641915.jpg"],
+ "5745858":["https://static.tvmaze.com/uploads/images/original_untouched/654/1635289.jpg"],
+ "5746251":["https://static.tvmaze.com/uploads/images/original_untouched/654/1636523.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/600/1500879.jpg"],
+ "5746353":["https://image.tmdb.org/t/p/original/7PvzBWMmLXmRIo2DhRF9hhvGele.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/596/1492002.jpg"],
+ "5746413":["https://static.tvmaze.com/uploads/images/original_untouched/657/1644767.jpg", "https://static.tvmaze.com/uploads/images/original_untouched/656/1642475.jpg"],
+ "5746479":["https://static.tvmaze.com/uploads/images/original_untouched/648/1620472.jpg"]
+};
+function showSource(url){
+ const host=new URL(url).hostname;
+ return {'static.tvmaze.com':'TVmaze','image.tmdb.org':'TMDB','m.media-amazon.com':'IMDb','cdn.manzoom.ir':'Manzoom'}[host]
+}
 function artworkCandidates(view,season){
  const wide=!season,imdb=view.imdb||view.artImdb;
  const options=[],add=(url,source,score)=>{if(url)options.push({url,source,score})};
@@ -306,7 +350,7 @@ function mountedArt(view){
  return [...new Set([view.index,...indices,-1])]
 }
 function seasonImage(i,cls){
- return '<span class="'+cls+'" data-season="'+i+'"><img class="baseArt" alt="" referrerpolicy="no-referrer" src="'+safe(artFor(seriesView.id))+'"></span>'
+ return '<span class="'+cls+'" data-season="'+i+'"><img class="baseArt" alt="" '+posterAttribute(seriesView.id)+'src="'+safe(artFor(seriesView.id))+'"></span>'
 }
 function paintSeasonArt(){
  const session=artSession;
@@ -412,3 +456,93 @@ function seasonArt(){
 }
 document.addEventListener('visibilitychange',seasonArt);
 window.addEventListener('pagehide',stopSeasonArt);
+
+// Cards and details paint the packaged/site image first. Upgrade only visible series.
+// On a live search result, make a title lookup only after the viewer opens details.
+function posterAttribute(id){
+ return films[id].kind==='series'?'data-show="'+safe(id)+'" referrerpolicy="no-referrer" ':''
+}
+function fallbackTitle(id){
+ const name=films[id]?.name||'Film Night';
+ const label=safe(Array.from(name).slice(0,32).join(''));
+ const size=Math.max(26,Math.min(68,Math.floor(740/(label.length||1))));
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="#542439"/><stop offset="1" stop-color="#131522"/></linearGradient></defs><rect width="600" height="900" fill="url(#a)"/><path fill="#ff2244" d="M266 311l84 47-84 47z"/><g text-anchor="middle" fill="white" font-family="sans-serif"><text x="300" y="489" font-size="'+size+'">'+label+'</text><text x="300" y="544" fill="#ecb7c3" font-size="24" letter-spacing="5">FILM NIGHT</text></g></svg>';
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+}
+const showArt=(()=>{
+ let observer;
+ const pending=new Set(),active=new Map();
+ function visible(el){
+  return el.isConnected&&!document.hidden&&!movie&&(modal?el.closest('#overlay')&&['detail','seasons','episodes'].includes(modal):!el.closest('#overlay'))
+ }
+ async function pick(id){
+  const key='show1/'+id;
+  let cached;
+  try{cached=await posterCache.read(key)}catch(_){}
+  if(cached?.blob?.size)return cached;
+  let options=showPosters[id];
+  if(!options&&modal==='detail'&&detailId===id){
+   const view={id};
+   try{
+    await matchedShow(view);
+    const poster=mazeImage(view.showPoster);
+    if(poster)options=[poster]
+   }catch(_){}
+  }
+  for(const url of options||[]){
+   const source=showSource(url);
+   if(!source||movie||document.hidden)break;
+   // These two public posters allow ordinary image display only.
+   if(source==='Manzoom')return {url,source};
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4500);
+   try{
+    const blob=await thumbnail(url,false,controller.signal);
+    posterCache.write(key,blob,source).catch(()=>{});
+    return {blob,source}
+   }catch(_){}finally{clearTimeout(timer)}
+  }
+ }
+ async function display(el,picture){
+  if(!picture||!visible(el))return;
+  const image=new Image(),src=picture.url||URL.createObjectURL(picture.blob);
+  try{
+   image.referrerPolicy='no-referrer';image.alt='';image.src=src;
+   await image.decode();
+   if(!visible(el)||image.naturalWidth<380||!el.parentElement)return;
+   image.className=el.className.replace(/\bmissing\b/g,'').trim();
+   image.dataset.source=picture.source;
+   image.draggable=false;
+   el.replaceWith(image)
+  }finally{if(!picture.url)URL.revokeObjectURL(src)}
+ }
+ function drain(){
+  for(const el of pending){
+   if(active.size>=2)return;
+   pending.delete(el);
+   if(!visible(el))continue;
+   const id=el.dataset.show;
+   let task=active.get(id);
+   if(!task){
+    task=pick(id).catch(()=>{}).finally(()=>{
+     active.delete(id);drain()
+    });
+    active.set(id,task)
+   }
+   task.then(picture=>display(el,picture)).catch(()=>{})
+  }
+ }
+ function watch(root){
+  if(!window.IntersectionObserver||!window.fetch||!URL.createObjectURL)return;
+  if(!observer)observer=new IntersectionObserver(entries=>{
+   for(const {target,isIntersecting} of entries){
+    if(isIntersecting&&visible(target)){
+     observer.unobserve(target);pending.add(target)
+    }else pending.delete(target)
+   }
+   drain()
+  });
+  observer.disconnect();pending.clear();
+  for(const el of root.querySelectorAll('img[data-show]'))observer.observe(el)
+ }
+ return {watch}
+})();

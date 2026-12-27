@@ -42,6 +42,8 @@ Select any picture to open it at full size. These captures use the actual app in
 | [![Home rows with a series in focus](docs/browse.png)](docs/browse.png) | [![Movies filtered to new releases](docs/movies.png)](docs/movies.png) |
 | **Search as you type** | **Open a movie** |
 | [![On-screen keyboard with matching titles and IMDb sort indicator](docs/search.png)](docs/search.png) | [![Movie detail with English and Persian title, Play, My List and Favorite](docs/detail.png)](docs/detail.png) |
+| **Browse shows** | **Open a series** |
+| [![Upgraded posters in the Shows grid](docs/shows.png)](docs/shows.png) | [![Friends details and Seasons button](docs/show-detail.png)](docs/show-detail.png) |
 | **Choose a season** | **Choose an episode and version** |
 | [![Friends seasons one to five with the red second season selected](docs/seasons.png)](docs/seasons.png) | [![Friends Season 2 with episode 3 selected beside its season cover](docs/episodes.png)](docs/episodes.png) |
 | **Pause or seek** | **Choose subtitles, quality or audio** |
@@ -83,6 +85,6 @@ Use `$film-night-tv` in Codex on the development Mac. Other agents can read [the
 
 ## Versions and privacy
 
-The [v2.7.3 tag](https://github.com/mhndev/film-night/tree/v2.7.3) preserves the original reference TV snapshot. **2.10.0** replaces video previews with cached posters. **2.9.0** shows season and episode titles in the menus and player. **2.8.1** uses episode frames for season covers. **2.8.0** adds season navigation and keeps 32× seeking. **2.7.5** reaches a maximum seek speed of 32× after ten seconds in either direction.
+The [v2.7.3 tag](https://github.com/mhndev/film-night/tree/v2.7.3) preserves the original reference TV snapshot. **2.11.0** adds [reviewed series posters and offline fallbacks](docs/artwork.md). **2.10.0** replaces video previews with cached posters. **2.9.0** shows season and episode titles in the menus and player. **2.8.1** uses episode frames for season covers. **2.8.0** adds season navigation and keeps 32× seeking. **2.7.5** reaches a maximum seek speed of 32× after ten seconds in either direction.
 
 Keep this repository private. Device-specific widgets, passwords, private signing keys, sessions, diagnostics and personal network settings stay outside Git. Keep a separate secure backup of the Samsung author certificate and its password. A clone alone cannot sign an update as the original author.

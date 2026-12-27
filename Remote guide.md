@@ -18,7 +18,7 @@ The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session 
 
 When available, names appear next to the season and episode numbers. Highlight an episode to read the title below the list. During playback, tap **OK** to pause and see the title. Tap again to continue. Film Night uses the site’s names first. **Titles via TVmaze** means it found additional names. Unnamed seasons and unmatched episodes keep their numbers.
 
-The TV remembers one playback position per show, including which version you played. If the site leaves a stream unnumbered, look under **Other streams** or **Available episodes**. The series poster appears immediately. When available, a season cover replaces it and stays beside the episode list. The TV keeps recent pictures for faster browsing. You can use the remote while pictures load. Video starts only when you choose an episode.
+The TV remembers one playback position per show, including which version you played. If the site leaves a stream unnumbered, look under **Other streams** or **Available episodes**. The built-in poster appears first. Film Night loads a sharper version when available. It tries other verified images if a provider fails. A new search result with no usable image gets a title card. When available, a season cover replaces it and stays beside the episode list. The TV keeps recent pictures for faster browsing. You can use the remote while pictures load. Video starts only when you choose an episode.
 
 ## Use the remote
 
