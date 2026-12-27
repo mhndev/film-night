@@ -69,6 +69,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [Titles](../tests/titles.test.cjs) | Site priority, Persian labels, unique matches, missing names, delayed responses, focus, player and offline behavior |
 | [Search](../tests/rank.test.cjs) | 250 synthetic chart positions, score filter, Persian normalization and English spelling errors |
 | [Ordering](../tests/sort.test.cjs) | Per-key sort, missing scores, deduplication, delayed pages, focus and fallback suggestions |
+| [Preview frames](../tests/keyframes.test.cjs) | Decode ownership, segment offsets, cancellation, stale work and fixed fallback |
 | [Seek preview](../tests/thumbnail.test.cjs) | Both directions through 32×, moving timestamp, mute, single outstanding seek, release, cancellation, timeout, 4K fallback and separate HLS reader |
 | [Player](../tests/hold.test.cjs) | Four seek keys, exact time boundaries, 32× cap, pause, reversal and losing focus |
 | [Track menu](../tests/menu.test.cjs) | Persian cues, selecting quality or audio, Off and restoring playback |
@@ -87,5 +88,7 @@ Tests simulate browser state and playback. They do not prove a live title is pla
 5. Inspect `git status --short` and `git diff --cached --stat`. Push only to the private remote after review. Tag the exact tested commit. Keep keys, device-bound widgets, diagnostic builds, local deployment settings, website captures and setup logs outside Git.
 
 ## Dependencies and provenance
+
+[Mediabunny 1.66.8](https://www.npmjs.com/package/mediabunny/v/1.66.8) is loaded on demand for seek thumbnails. Keep the unmodified browser bundle from `dist/bundles/mediabunny.min.cjs` as `app/mediabunny.min.js` with its [MPL license](../app/MEDIABUNNY-LICENSE.txt). The package test checks both files against the locked dependency. For long seek tests use a continuous timeline and distinct segment timestamps. Repeating short segments without signaling discontinuities can cause playback to stall after a jump.
 
 The packaged [hls.js](https://github.com/video-dev/hls.js) full build is version 1.7.5. Its [license notice](../app/HLS-LICENSE.txt) travels with the app. jsdom and fake-indexeddb are development-only dependencies. Node and Samsung tooling are installed separately. The silent 960 × 540 H.264 sample is a local player check. The bundled catalog and poster artwork reflect the linked movie service at development time. Artwork and branding belong to their respective owners. Keep this personal project private. No general redistribution license is granted here.

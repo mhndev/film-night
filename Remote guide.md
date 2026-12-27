@@ -21,7 +21,7 @@ The TV loads the site's Iran listings in the background. A **+** beside the coun
 ## Practice English or German
 
 1. Scroll down from **Iranian movies** to **English practice** or **German practice**. Read the label on each poster and press **OK** for a listening tip.
-2. Start with **Extr@** for English lessons or **Türkisch für Anfänger** for conversational German. The German picks are entertainment for listening practice. The catalog also includes mature shows.
+2. Start with **Extr@** for English lessons or **Maxton Hall** for conversational German. The German picks are entertainment for listening practice. The catalog also includes mature shows.
 3. Choose **Seasons**. Select **Original** when available. Tap **Left** during playback to repeat the previous ten seconds. Audio choices and subtitles vary by episode.
 4. For more shows, press **Left** on the first poster of either row. Browse with **Right** and **Down**. Press **Back** from the grid to reach the list names and **Back** again to return to the row. The same archives appear in **Lists**.
 
@@ -60,7 +60,7 @@ The TV remembers one playback position per show, including which version you pla
 
 ### Find a scene
 
-After half a second, a small muted preview follows the progress bar at **1×**, **2×**, **4×**, **8×**, **16×** and **32×** on compatible videos. Watch the time below the picture. The picture updates in steps and can trail the timestamp while loading. Release to jump to the indicated time. If you started paused, press **OK** to play.
+After half a second, a small muted preview follows the progress bar at **1×**, **2×**, **4×**, **8×**, **16×** and **32×** on compatible videos. The time appears along the bottom of the picture. The preview shows a nearby scene and updates in steps. On some streams the picture stays centered while the marker moves. Release to jump to the indicated time. If you started paused, press **OK** to play.
 
 At higher speeds the preview skips more scenes between pictures. On 4K videos or when a preview cannot load, the timestamp stays visible on its own. A quick tap still skips ten seconds.
 

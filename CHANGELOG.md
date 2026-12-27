@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.20.0 — Widescreen seek preview
+
+- Keep the picture inside a compact moving card by decoding a nearby video keyframe. Hide the catalog during playback. Center the hardware fallback and retain the target time if a picture is unavailable.
+- The QN90F produced 38 distinct forward updates and 35 reverse updates across all speeds through 32× with no measured misalignment. A repeated test clip stalled after one jump. With a continuous one-hour HLS pattern, playback resumed after both jumps. Desktop checks also covered MP4 with HTTP range support. All 21 test files passed.
+- Replace a German listing that had no episode links with *Maxton Hall*. The TV found original episode links for all 14 practice picks. This check covers links, not playback of individual episodes.
+
 ## 2.19.0 — English and German listening practice
 
 - Add two Home rows with seven picks each. Show a listening topic on every poster and a tip in details. Search for *Extra English* or *آموزش زبان انگلیسی* to find *Extr@*.

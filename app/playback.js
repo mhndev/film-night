@@ -162,6 +162,7 @@ function remember(ended=false){
  save('last',last);rememberTitles();save('progress',progress)
 }
 function cancelPlayback(){
+ document.body.classList.remove('watching');
  finishSeek(false);
  clearCaptions();captionFiles=[];menuOpen=false;manualHeight=-1;
  ticket++;if(activeRequest){activeRequest.abort();activeRequest=null}
@@ -183,6 +184,7 @@ function hud(){
 function startVideo(src,name,id,ep='',files=[]){
  cancelPlayback();captionFiles=files;currentFilm=id;currentEpisode=ep;
  popup('player','<div class="player"><video playsinline></video><div id="wait">Loading video…</div><div id="hud"><h2>'+safe(name)+'</h2><div id="sound" dir="auto"></div><div class="seek"><span id="toggle"></span><span id="elapsed"></span><div class="timeline"><div id="buffer"></div><div id="seekCard" hidden><div id="seekImage"></div><div id="seekBadge" hidden></div></div></div><span id="duration"></span></div><div class="hints">←  10s &nbsp;&nbsp;&nbsp; OK &nbsp; Play / Pause &nbsp;&nbsp;&nbsp; 10s  → &nbsp;&nbsp;&nbsp; Hold up to 32× &nbsp;&nbsp;&nbsp; Back &nbsp; Close</div></div><div id="caption" hidden><span dir="auto"></span></div><div id="viewMenu" hidden></div></div>');
+ document.body.classList.add('watching');
  let v=movie=$('video'),checkpoint=0;
  v.previewSource=src;
  function fail(s){if(v===movie){cancelPlayback();problem(s)}}
@@ -238,24 +240,142 @@ function nextAudio(){
  let name=trackLabel(stream.audioTracks[i],i);if(currentFilm)save('audio'+currentFilm,name);
  notify('Audio  ·  '+name);showTracks();
 }
-// A muted second video presents a frame directly on the TV. Its hardware video
-// plane can be black when copied to canvas. Never seek the main video here.
+// Samsung may position a hardware video layer independently of the DOM. Draw
+// a decoded keyframe into the card so its pixels and border move as one unit.
+let previewModule;
+function previewLibrary(){
+ if(window.Mediabunny)return Promise.resolve(window.Mediabunny);
+ if(!previewModule)previewModule=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.onload=()=>resolve(window.Mediabunny);script.onerror=reject;
+  script.src='mediabunny.min.js';document.head.appendChild(script)
+ });
+ return previewModule
+}
+function previewPlaylist(shot){
+ const low=shot.level;
+ if(low.details?.fragments?.length)return Promise.resolve(low.details);
+ // Parse only the lowest variant's playlist. Do not switch main playback.
+ return new Promise((resolve,reject)=>{
+  const h=shot.loader=new Hls({autoStartLoad:false,enableWorker:false,
+   xhrSetup(xhr,url){if(new URL(url,site).origin===site)xhr.withCredentials=true}});
+  h.on(Hls.Events.MANIFEST_LOADED,(_,data)=>resolve(data.levels[0]?.details));
+  h.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)reject(Error('Playlist unavailable'))});
+  h.loadSource(low.uri)
+ }).finally(()=>{shot.loader?.destroy();shot.loader=null})
+}
+async function previewBytes(frag,signal){
+ if(frag.encrypted||frag.byteRange.length)throw Error('Unsupported fragment');
+ const url=new URL(frag.url),limit=8*1024*1024;
+ if(url.protocol!=='https:'&&url.protocol!=='http:')throw Error('Unsupported URL');
+ const res=await fetch(url,{signal,referrerPolicy:'no-referrer',credentials:url.origin===site?'include':'omit'});
+ if(!res.ok||Number(res.headers.get('content-length'))>limit)throw Error('Fragment unavailable');
+ const bytes=new Uint8Array(await res.arrayBuffer());
+ if(bytes.length>limit)throw Error('Large fragment');
+ return bytes
+}
+async function previewPacket(shot,lib){
+ const {signal}=shot.controller;
+ let frag=null;
+ if(shot.level){
+  shot.playlist ||= await previewPlaylist(shot);
+  if(signal.aborted||!shot.playlist||shot.playlist.live)throw Error('Preview stopped');
+  const list=shot.playlist.fragments;
+  frag=list.find(f=>f.start+f.duration>shot.target)||list.at(-1);
+  if(!frag||frag.encrypted||frag.gap)throw Error('No preview')
+ }
+ if(!shot.input||shot.frag!==frag){
+  shot.input?.dispose();shot.input=null;
+  let source;
+  if(frag){
+   // Consult one segment at a time, even when timestamps restart between segments.
+   let bytes=await previewBytes(frag,signal);
+   if(frag.initSegment){
+    if(shot.initURL!==frag.initSegment.url){
+     shot.init=await previewBytes(frag.initSegment,signal);shot.initURL=frag.initSegment.url
+    }
+    const joined=new Uint8Array(shot.init.length+bytes.length);
+    joined.set(shot.init);joined.set(bytes,shot.init.length);bytes=joined
+   }
+   source=new lib.BufferSource(bytes)
+  }else{
+   const url=new URL(shot.src,document.baseURI);
+   source=new lib.UrlSource(url,{maxCacheSize:4*1024*1024,parallelism:1,getRetryDelay:()=>null,
+    requestInit:{referrerPolicy:'no-referrer',credentials:url.origin===site?'include':'omit'}})
+  }
+  if(signal.aborted)throw Error('Preview stopped');
+  const input=shot.input=new lib.Input({formats:[lib.MPEG_TS,lib.MP4],source});
+  const track=await input.getPrimaryVideoTrack();
+  const config=await track?.getDecoderConfig();
+  if(!config||!/^avc/i.test(config.codec))throw Error('Unsupported codec');
+  shot.config={...config,hardwareAcceleration:'prefer-software'};
+  shot.sink=new lib.EncodedPacketSink(track);
+  shot.base=await track.getFirstTimestamp();shot.frag=frag
+ }
+ const offset=shot.base-(frag?.start||0);
+ const packet=await shot.sink.getKeyPacket(shot.target+offset);
+ if(!packet)throw Error('Missing frame');
+ return {packet,at:packet.timestamp-offset}
+}
+async function paintThumbnail(s,shot){
+ try{
+  const lib=await previewLibrary();
+  if(s.shot!==shot)return;
+  const {packet,at}=await previewPacket(shot,lib);
+  if(s.shot!==shot)return;
+  if(shot.frameTime!==at){
+   const decoder=shot.decoder=new VideoDecoder({error:()=>{},output(frame){
+    try{
+     if(s.shot!==shot||shot.decoder!==decoder)return;
+     const c=shot.canvas,ctx=c.getContext('2d',{alpha:false});
+     const scale=Math.min(c.width/frame.displayWidth,c.height/frame.displayHeight);
+     const w=frame.displayWidth*scale,h=frame.displayHeight*scale;
+     ctx.fillStyle='#080809';ctx.fillRect(0,0,c.width,c.height);
+     ctx.drawImage(frame,(c.width-w)/2,(c.height-h)/2,w,h);
+     shot.frameTime=at
+    }finally{frame.close()}
+   }});
+   decoder.configure(shot.config);decoder.decode(packet.toEncodedVideoChunk());await decoder.flush();
+   if(s.shot!==shot)return;
+   decoder.close();shot.decoder=null;
+   if(shot.frameTime!==at)throw Error('Frame unavailable')
+  }
+  shot.box.classList.add('ready');shot.shown=shot.target;shot.pending=false
+ }catch(_){if(s.shot===shot)fallbackThumbnail(s)}
+}
+function fallbackThumbnail(s){
+ stopThumbnail(s);
+ if(seeking===s)try{startThumbnail(s,performance.now(),true)}catch(_){stopThumbnail(s)}
+}
 function stopThumbnail(s){
  const shot=s.shot;
  if(!shot)return;
  s.shot=null;
+ shot.box.classList.remove('ready');
+ shot.box.parentElement.classList.remove('anchored');
+ if(shot.canvas){
+  shot.controller.abort();shot.loader?.destroy();shot.loader=null;
+  if(shot.decoder&&shot.decoder.state!=='closed')shot.decoder.close();
+  shot.input?.dispose();shot.canvas.remove();return
+ }
  const v=shot.video;
  v.onloadedmetadata=v.onloadeddata=v.onseeked=v.onerror=null;
  v.pause();
  try{shot.hls?.destroy()}catch(_){}
- v.removeAttribute('src');v.load();v.remove();
- shot.box.classList.remove('ready')
+ v.removeAttribute('src');v.load();v.remove()
 }
-function startThumbnail(s,t){
+function startThumbnail(s,t,native=false){
  const box=$('#seekImage'),src=s.video.previewSource;
  if(!box||!src||s.video.videoWidth>1920||s.video.videoHeight>1080)return;
  const level=stream?.levels?.[stream.currentLevel];
  if(level&&(level.frameRate>30||level.videoCodec&&!/^avc/i.test(level.videoCodec)))return;
+ if(!native&&window.VideoDecoder&&window.EncodedVideoChunk&&(!stream||stream.levels?.[0])){
+  const canvas=document.createElement('canvas');canvas.width=320;canvas.height=180;box.appendChild(canvas);
+  const shot=s.shot={box,canvas,src,level:stream?.levels[0],controller:new AbortController(),target:s.target,sent:t,pending:true};
+  paintThumbnail(s,shot);return
+ }
+ // A hardware fallback must stay stationary while the timeline moves.
+ box.parentElement.classList.add('anchored');
  const video=document.createElement('video');
  video.muted=true;video.playsInline=true;video.preload='auto';
  const shot=s.shot={box,video,target:s.target,sent:t,pending:true};
@@ -294,14 +414,19 @@ function updateThumbnail(s,t,speed){
   if(!shot)return;
   const age=t-shot.sent;
   if(shot.pending){
-   if(age>1800)stopThumbnail(s);
+   if(age>700&&shot.canvas)shot.box.classList.remove('ready');
+   if(age>1800){
+    if(shot.canvas&&shot.shown===undefined)fallbackThumbnail(s);
+    else stopThumbnail(s)
+   }
    return
   }
   // Reuse the same reader through 32×. Sample the latest target when ready
   // instead of queuing the positions skipped while a frame was loading.
   if(age<(shot.hls&&speed<4?380:260)||Math.abs(shot.shown-s.target)<.5)return;
   shot.sent=t;shot.pending=true;shot.target=s.target;
-  shot.video.currentTime=shot.target
+  if(shot.canvas)paintThumbnail(s,shot);
+  else shot.video.currentTime=shot.target
  }catch(_){stopThumbnail(s)}
 }
 // Move the playhead preview on a monotonic clock. Commit one media seek on release

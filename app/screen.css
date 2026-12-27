@@ -136,11 +136,17 @@ input:focus,.field.full input{opacity:1;background:#35353a}
 #hud.scrubbing h2,#hud.scrubbing #sound,#hud.scrubbing~#caption{visibility:hidden}
 #hud.scrubbing #buffer{position:relative}
 #hud.scrubbing #buffer:after{content:"";position:absolute;right:0;top:50%;transform:translate(50%,-50%);width:1.04vw;height:1.04vw;border-radius:50%;background:var(--red);box-shadow:0 0 0 .16vw white}
-#seekCard{position:absolute;bottom:1.35vw;width:17vw;left:clamp(8.5vw,var(--at),calc(100% - 8.5vw));transform:translateX(-50%);border:.15vw solid #fff;border-radius:.54vw;overflow:hidden;box-shadow:0 .36vw 1.6vw #000b}
-#seekImage{height:0;overflow:hidden;visibility:hidden}
-#seekImage.ready{height:9.4vw;visibility:visible}
-#seekImage video{position:static;display:block;width:100%;height:9.4vw;object-fit:contain}
-#seekBadge{background:#101014fa;text-align:center;font-size:1.35vw;line-height:1.3;padding:.45vw 0;font-weight:bold;font-variant-numeric:tabular-nums;white-space:pre}
+#hud.scrubbing #elapsed,#hud.scrubbing #duration{min-width:5.7vw;text-align:center}
+body.watching #stage,body.watching #top{visibility:hidden}
+body.watching #overlay{background:#000}
+#seekCard{position:absolute;bottom:1.28vw;width:14.5vw;left:clamp(0px,calc(var(--at) - 7.25vw),calc(100% - 14.5vw));background:#0b0b0e;border:.14vw solid #fff;border-radius:.42vw;overflow:hidden;box-shadow:0 .32vw 1.2vw #000b}
+#seekImage{height:0;overflow:hidden;visibility:hidden;background:#080809}
+#seekImage.ready{height:8vw;visibility:visible}
+#seekImage canvas,#seekImage video{position:static;display:block;width:100%;height:8vw;object-fit:contain}
+#seekBadge{text-align:center;font-size:1.16vw;line-height:1.3;padding:.32vw 0;font-weight:bold;font-variant-numeric:tabular-nums;white-space:pre}
+#seekImage.ready+#seekBadge{position:absolute;inset:auto 0 0;padding-top:1.3vw;text-shadow:0 1px 3px #000;background:linear-gradient(transparent,#000c 50%,#000e)}
+#seekCard.anchored{left:calc(50% - 7.25vw)}
+
 .score,.rank{position:absolute;left:.42vw;top:.45vw;padding:.23vw .47vw;border-radius:.28vw;background:#0b0b10ee;color:#ffdc76;font-size:1.04vw;font-weight:700;line-height:1.3}
 .rank{top:auto;bottom:2.55vw;color:white;background:#ad1022;font-size:1.09vw}
 .filterBar{display:flex;align-items:center;gap:.9vw;margin:0 0 1.15vw}

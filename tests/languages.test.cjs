@@ -38,7 +38,7 @@ const item=(id,kind='series')=>({id,kind,remote:true,path:'/post/'+kind+'/'+id+'
   a.back();assert.equal(act(),first)
  }
  for(const term of ['Extra English','آموزش زبان انگلیسی'])assert(a.search(term).includes('5663109'));
- assert(a.search('turkisch').includes('5662670'));
+ assert(a.search('call my agent berlin').includes('5736297'));
  a.changePage(5);assert.equal(act(),'chart:0');a.back();assert(act().startsWith('play:'));
  console.log('Verified both practice rows, tip text, bilingual search, language paging, duplicate and type handling and Back');
 })().catch(err=>{console.error(err);process.exitCode=1}).finally(()=>w.close());

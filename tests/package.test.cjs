@@ -18,3 +18,5 @@ for (const id of shelves.Spotlight) assert(fs.existsSync('app/art/wide'+id+'.web
 for (const file of ['test.mp4','icon.png','screen.css','HLS-LICENSE.txt']) assert(fs.statSync('app/'+file).size);
 page.window.close();
 config.window.close();
+assert(fs.readFileSync('app/mediabunny.min.js').equals(fs.readFileSync('node_modules/mediabunny/dist/bundles/mediabunny.min.cjs')));
+assert(fs.readFileSync('app/MEDIABUNNY-LICENSE.txt').equals(fs.readFileSync('node_modules/mediabunny/LICENSE')));

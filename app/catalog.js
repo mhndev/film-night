@@ -21,7 +21,7 @@ practiceShelf('English practice',[
  ['30378','Narration','Use the images to work out new words in the English narration.']
 ]);
 practiceShelf('German practice',[
- ['5662670','Family talk','Listen for everyday German at home and at school in this family comedy.','Türkisch für Anfänger','2006','t%C3%BCrkisch-f%C3%BCr-anf%C3%A4nger','efc7f59cdfeab3cbabe34cc2fbbeed3e'],
+ ['5725491','School life','Listen for how students greet each other and speak to teachers.','Maxton Hall: The World Between Us','2024','maxton-hall-the-world-between-us','b0b2f3228872e871ce293dc79f63f71c'],
  ['5736297','Workplace','Listen for greetings and requests on phone calls. Notice when speakers use du or Sie.','Call My Agent Berlin','2025','call-my-agent-berlin','fc5d1f2fdafcc623fb9990356b0279b4'],
  ['5663462','Questions','Listen for German question words and how the answers change during an interview.','Criminal: Germany','2019','criminal-germany','a5b038510dc6adafe873c0ac6ca4c3a9'],
  ['4630898','Fast speech','Listen for slang and borrowed English words in fast German conversations.','How to Sell Drugs Online (Fast)','2019','how-to-sell-drugs-online-fast','daf72f853d59e642b977da739ce080b7'],
