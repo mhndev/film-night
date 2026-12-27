@@ -56,7 +56,9 @@ for(const [id,names] of Object.entries(titleAliases)){
  if(films[id]?.kind==='film')for(const name of names)releaseQueries.set(norm(name),id)
 }
 function aliasQuery(text){
- const id=releaseQueries.get(norm(text));
+ const key=norm(text);
+ if(key==='bettercallsal'||key==='bettercallsaul')return 'Better Call Saul';
+ const id=releaseQueries.get(key);
  return id&&films[id]?.name
 }
 
@@ -90,25 +92,141 @@ function similarGenres(f){
  if(f.kind==='series'&&showGenres[f.id])return showGenres[f.id];
  return genres.slice(1).filter(([label])=>f.genre?.includes(label)).map(g=>g[1])
 }
+// Look up shows by exact title and premiere year. Never substitute a similarly
+// named film, recap or remake. Provider IDs remain the keys for playback.
+const showLinks=new Map(),movieLinks=new Map();
+function addLink(map,key,link){
+ if(!map.has(key))map.set(key,[]);
+ map.get(key).push(link)
+}
+function showPair(parent,year,child,first,label='Spin-off',reverse='Original series'){
+ const a={name:parent,key:year+'|'+norm(parent)},b={name:child,key:first+'|'+norm(child)};
+ addLink(showLinks,a.key,{...b,label});
+ addLink(showLinks,b.key,{...a,label:reverse})
+}
+showPair('Breaking Bad',2008,'Better Call Saul',2015);
+showPair('Game of Thrones',2011,'House of the Dragon',2022,'Prequel');
+showPair('Game of Thrones',2011,'A Knight of the Seven Kingdoms',2026,'Prequel');
+showPair('The Big Bang Theory',2007,'Young Sheldon',2017,'Prequel');
+showPair('Young Sheldon',2017,"Georgie & Mandy's First Marriage",2024);
+showPair('Friends',1994,'Joey',2004);
+showPair('Cheers',1982,'Frasier',1993);
+showPair('The Boys',2019,'Gen V',2023);
+showPair('The Boys',2019,'The Boys Presents: Diabolical',2022);
+showPair('Dexter',2006,'Dexter: New Blood',2021,'Sequel');
+showPair('Dexter',2006,'Dexter: Original Sin',2024,'Prequel');
+showPair('Dexter',2006,'Dexter: Resurrection',2025,'Sequel');
+showPair('Dexter: New Blood',2021,'Dexter: Resurrection',2025,'Sequel','Previous series');
+showPair('Yellowstone',2018,'1883',2021,'Prequel');
+showPair('Yellowstone',2018,'1923',2022,'Prequel');
+showPair('The Walking Dead',2010,'Fear the Walking Dead',2015);
+showPair('The Walking Dead',2010,'The Walking Dead: Daryl Dixon',2023);
+showPair('The Walking Dead',2010,'The Walking Dead: Dead City',2023);
+showPair('The Walking Dead',2010,'The Walking Dead: The Ones Who Live',2024);
+showPair('The Walking Dead',2010,'The Walking Dead: World Beyond',2020);
+showPair('The Walking Dead',2010,'Tales of the Walking Dead',2022);
+showPair('The Vampire Diaries',2009,'The Originals',2013);
+showPair('The Originals',2013,'Legacies',2018);
+showPair('The Vampire Diaries',2009,'Legacies',2018);
+showPair('Narcos',2015,'Narcos: Mexico',2018);
+showPair('Money Heist',2017,'Berlin',2023);
+showPair('Vikings',2013,'Vikings: Valhalla',2022,'Sequel');
+showPair('Suits',2011,'Pearson',2019);
+showPair('Suits',2011,'Suits LA',2025);
+showPair('Bosch',2014,'Bosch: Legacy',2022,'Sequel');
+showPair('Bosch',2014,'Ballard',2025);
+showPair('Avatar: The Last Airbender',2005,'The Legend of Korra',2012,'Sequel');
+showPair('The Mandalorian',2019,'The Book of Boba Fett',2021);
+showPair('The Mandalorian',2019,'Ahsoka',2023);
+showPair('The Witcher',2019,'The Witcher: Blood Origin',2022,'Prequel');
+showPair('The Good Wife',2009,'The Good Fight',2017);
+showPair('The Good Wife',2009,'Elsbeth',2024);
+showPair('The Office',2005,'The Paper',2025);
+showPair('How I Met Your Mother',2005,'How I Met Your Father',2022);
+showPair('Bridgerton',2020,'Queen Charlotte: A Bridgerton Story',2023,'Prequel');
+showPair('The Fosters',2013,'Good Trouble',2019);
+showPair('Stargate SG-1',1997,'Stargate Atlantis',2004);
+showPair('Stargate SG-1',1997,'Stargate Universe',2009);
+showPair('Doctor Who',2005,'Torchwood',2006);
+showPair('Doctor Who',2005,'The Sarah Jane Adventures',2007);
+showPair('The X-Files',1993,'The Lone Gunmen',2001);
+showPair('Buffy the Vampire Slayer',1997,'Angel',1999);
+showPair('Grey’s Anatomy',2005,'Private Practice',2007);
+showPair('Grey’s Anatomy',2005,'Station 19',2018);
+
+// A film points to the first installment of the related collection. The
+// current collection already has a separate strip on the details page.
+function moviePair(parent,child,label='Spin-off',reverse='Original film'){
+ const a=familyById.get(String(parent)),b=familyById.get(String(child));
+ for(const key of a.ids)addLink(movieLinks,key,{id:b.ids[0],label});
+ for(const key of b.ids)addLink(movieLinks,key,{id:a.ids[0],label:reverse})
+}
+moviePair(16067,29844); // Rocky and Creed
+moviePair(25509,52395); // Shrek and Puss in Boots
+moviePair(22619,25338); // Despicable Me and Minions
+moviePair(13681,32786,'Prequel'); // Harry Potter and Fantastic Beasts
+moviePair(15068,9011,'Prequel'); // The Lord of the Rings and The Hobbit
+moviePair(22263,15119); // X-Men and Wolverine
+moviePair(22263,30693); // X-Men and Deadpool
+moviePair(18691,18463); // The Conjuring and Annabelle
+moviePair(18691,1309808); // The Conjuring and The Nun
+moviePair(21943,38369,'Crossover'); // Alien and Alien vs. Predator
+moviePair(13566,38369,'Crossover'); // Predator and Alien vs. Predator
+
+function showKeys(f){
+ if(f?.kind!=='series'||!f.year||!f.path?.startsWith('/post/series/'+f.id+'/'))return [];
+ return [f.name,...(f.aliases||[])].map(name=>f.year+'|'+norm(name))
+}
+function showTargets(f){
+ for(const key of showKeys(f))if(showLinks.has(key))return showLinks.get(key);
+ return []
+}
+function linkedTitles(id,extra=[]){
+ const f=films[id];
+ if(f.kind==='film')return (movieLinks.get(id)||[]).map(link=>{
+  const item=films[link.id];
+  if(!item.remote||item.image)return {...link,item};
+  const art=extra.find(row=>row.kind==='film'&&row.id===item.id&&row.image)?.image;
+  return {...link,item:art?{...item,image:art}:item,name:item.name,missing:!art}
+ });
+ const targets=showTargets(f);
+ if(!targets.length)return [];
+ const wanted=new Map(targets.map(link=>[link.key,new Map()]));
+ const years=new Set(targets.map(link=>link.key.slice(0,4)));
+ for(const item of [...Object.values(films),...extra]){
+  if(item.kind!=='series'||!years.has(String(item.year))||item.id===id||films[item.id]&&films[item.id].kind!=='series')continue;
+  for(const key of showKeys(item))wanted.get(key)?.set(item.id,item)
+ }
+ return targets.map(link=>{
+  const found=wanted.get(link.key);
+  return {...link,item:found.size===1?found.values().next().value:null,missing:found.size===0}
+ })
+}
+
 const similarTrail=[],similarColumns=6;
 let similarView;
-function relatedTitles(id,suggestions){
+function relatedTitles(id,suggestions,extra=[]){
  const f=films[id],root=sequelKey(numberedFilm(f).root),seen=new Set(collectionFor(id)?.ids||[id]);
  const names=new Set([norm(f.name)]),groups=new Set(),ids=[];
- const show=f.kind==='series';
- function accept(item){
+ const show=f.kind==='series',badges=[],updates=[];
+ function accept(item,badge=''){
   if(!item||item.kind!==f.kind||!item.path||seen.has(item.id)||names.has(norm(item.name)))return;
   if(films[item.id]&&films[item.id].kind!==f.kind)return;
   const group=show?norm(item.name):familyById.get(item.id)?.name||sequelKey(numberedFilm(item).root);
   if((!show&&group===root)||groups.has(group))return;
+  if(badge)badges.push(badge);
+  if(item!==films[item.id])updates.push(item);
   ids.push(item.id);names.add(norm(item.name));groups.add(group);seen.add(item.id)
+ }
+ for(const link of linkedTitles(id,[...suggestions,...extra])){
+  if(link.item)accept(link.item,link.label)
  }
  for(const item of suggestions){
   accept(item);
   if(ids.length===2*similarColumns)break
  }
- const live=ids.length;
- if(live)adopt(ids.map(id=>suggestions.find(item=>item.id===id&&item.kind===f.kind)));
+ const live=ids.length-badges.length;
+ if(updates.length)adopt(updates);
  if(ids.length<2*similarColumns){
   const codes=similarGenres(f),ranked=[];
   for(const item of Object.values(films)){
@@ -124,20 +242,23 @@ function relatedTitles(id,suggestions){
    if(ids.length===2*similarColumns)break
   }
  }
- return {id,ids,live,index:0}
+ return {id,ids,live,badges,index:0}
 }
 function drawSimilar(view){
  similarView=view;detailId=view.id;
- const {ids,id,index,live}=view;
- const cards=ids.map(v=>{
+ const {ids,id,index,live,badges=[]}=view;
+ const cards=ids.map((v,i)=>{
   const f=films[v],label=f.name+(f.year?' ('+f.year+')':'');
   const attr=f.kind==='series'?posterAttribute(v):'data-film="'+v+'" ';
   const img='<img alt="" '+attr+'src="'+safe(f.remote&&!f.image?fallbackTitle(v):artFor(v))+'">';
-  return button('recommend:'+v,img+(live&&live<ids.length?'<small class="matchSource">'+(ids.indexOf(v)<live?'Site':'Genre')+'</small>':'')+'<strong dir="auto">'+safe(f.name)+'</strong><span>'+safe(f.year||'')+
-   (f.rating?'<b>★ '+safe(f.rating)+'</b>':'')+'</span>','suggestion',label)
+  const mixed=badges.length>0||live>0&&live<ids.length;
+  const source=badges[i]||(mixed?(i<badges.length+live?'Site':'Genre'):'');
+  const badge=source?'<small class="matchSource'+(badges[i]?' linked':'')+'">'+safe(source)+'</small>':'';
+  return button('recommend:'+v,img+badge+'<strong dir="auto">'+safe(f.name)+'</strong><span>'+safe(f.year||'')+
+   (f.rating?'<b>★ '+safe(f.rating)+'</b>':'')+'</span>','suggestion',badges[i]?source+' · '+label:label)
  }).join('');
  const label=similarLabel(films[id]);
- const hint=ids.length?(live?(live===ids.length?'From the movie site':'Site picks + genres'):'Matching genres'):'';
+ const hint=badges.length?'Related titles first':ids.length?(live?(live===ids.length?'From the movie site':'Site picks + genres'):'Matching genres'):'';
  popup('similar','<section class="suggestions"><div class="cap"><i></i>'+label+'<span>'+hint+'</span></div><div class="suggestHeading"><h2 dir="auto">'+safe(films[id].name)+'</h2><strong dir="auto"></strong></div>'+
   (cards?'<div class="suggestGrid">'+cards+'</div>':'<p role="status">'+(view.loading?'Finding matches…':'No matches available right now.')+'</p>')+
   button('back','Back')+'</section>',index)
@@ -145,15 +266,25 @@ function drawSimilar(view){
 async function openSimilar(id){
  const pending={id,ids:[],index:0,loading:true};
  drawSimilar(pending);
- let items=[],timeout;
+ let items=[],extra=[],timeout;
+ const current=()=>modal==='similar'&&similarView===pending;
  if(tvPlatform.connected()){
-  try{
-   const url='/archive/category/suggestions/?type='+films[id].kind+'&ref='+encodeURIComponent(id);
-   const response=await Promise.race([fetchCatalog(url,true),new Promise(resolve=>{timeout=setTimeout(resolve,5500)})]);
-   items=response?.items||[]
-  }catch(_){/* Try the catalog on this TV. */}finally{clearTimeout(timeout)}
+  // Bound requests and share the existing deadline. A slow or failed lookup
+  // must not discard suggestions already returned by the site's archive.
+  let finished=false;
+  async function load(url,receive){
+   try{
+    const response=await fetchCatalog(url,true);
+    if(!finished&&current())receive(response.items)
+   }catch(_){/* Keep any other results and the local catalog. */}
+  }
+  const jobs=linkedTitles(id).filter(link=>link.missing).slice(0,2).map(link=>
+   load('/search/?s='+encodeURIComponent(link.name.toLowerCase()),rows=>extra.push(...rows)));
+  jobs.push(load('/archive/category/suggestions/?type='+films[id].kind+'&ref='+encodeURIComponent(id),rows=>{items=rows}));
+  await Promise.race([Promise.all(jobs),new Promise(resolve=>{timeout=setTimeout(resolve,5500)})]);
+  finished=true;clearTimeout(timeout)
  }
- if(modal==='similar'&&similarView===pending)drawSimilar(relatedTitles(id,items))
+ if(current())drawSimilar(relatedTitles(id,items,extra))
 }
 function positionSimilar(){
  const id=similarView.ids[mx];

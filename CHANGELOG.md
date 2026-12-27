@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.34.0 — Spin-offs and originals in Similar
+
+- Prioritize 49 TV relationships and 11 pairs of film collections. Use the same Similar button to travel in either direction. Gold badges identify spin-offs, originals, prequels, sequels and crossovers.
+- Check the current catalog and the movie site for a unique series title and premiere year. Preserve ordinary recommendations when a linked title is unavailable.
+- Recognize **Better Call Sal** as a search for **Better Call Saul**.
+
 ## 2.33.3 — Ninja Turtles and Resident Evil
 
 - Find all 11 indexed Ninja Turtles titles with **TMNT** or **Turtle Ninja**. The collection includes the 2007 animated film, crossovers and one short.

@@ -345,6 +345,7 @@ body.watching #overlay{background:#000}
 body.locked #stage,body.locked #top{visibility:hidden}
 body.locked #overlay{background:#0b0c10}
 .suggestion{position:relative}
+.matchSource.linked{background:#ffdf91;color:#211b14;font-weight:700}
 .matchSource{position:absolute;top:.42vw;left:.42vw;background:#101014de;padding:.22vw .48vw;border-radius:.28vw;color:white;font-size:1vw}
 #caption span,.sample span{background:var(--caption-bg,#000b);font-size:var(--caption-size,2.25vw);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:.14vw .45vw}
 .player video::cue{background-color:var(--caption-bg,#000b);font-size:var(--caption-size,2.25vw)}

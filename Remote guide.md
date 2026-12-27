@@ -37,6 +37,8 @@ Try **Live Die Repeat** for *Edge of Tomorrow*, **Seven** for *Se7en*, **Zootrop
 2. Use the arrows to browse. The heading shows the selected title. **OK** opens its details. The remote's **Play** key starts a film or opens the seasons of a show.
 3. Press **Back** from a recommendation to return to its poster. Press **Back** again for the original title.
 
+Look for a gold **Spin-off**, **Original series**, **Prequel** or **Sequel** badge on the first posters. Open *Breaking Bad* and choose **Similar shows** to look for [*Better Call Saul*](https://ce.amc.com/series/better-call-saul). From *Better Call Saul*, the same button leads back to *Breaking Bad*. **Similar movies** also connects collections such as *Rocky* and *Creed*. The app skips a link if it cannot identify the matching title in the catalog.
+
 In mixed rows, **Site** labels the provider’s suggestions and **Genre** labels local matches. **From the movie site** shows the site's picks. **Matching genres** shows alternatives from the TV's catalog when the site has no usable suggestions. If both are empty, use **Back**. For sequels, look for **In this collection** on the movie page.
 
 ## Watch a film collection
