@@ -382,7 +382,8 @@ const moreFilmFamilies=[
   [25503,"Rush Hour 2",2001,6.7,"","rush-hour-2",[1,5,6]],
   [25504,"Rush Hour 3",2007,6.3,"","rush-hour-3",[1,5,6]],
  ]],
- ["Ocean's",["Ocean's Eleven"],[
+ ["Ocean's",["Ocean's Eleven","Ocean","Ocean Eleven","Ocean 11","Ocean's 11","اوشن","یاران اوشن","یازده یار اوشن"],[
+  [35601,"Ocean's 11",1960,6.5,"","oceans-11",[5,6]],
   [20236,"Ocean's Eleven",2001,7.7,"","oceans-eleven",[6,19]],
   [20239,"Ocean's Twelve",2004,6.5,"","oceans-twelve",[6,19]],
   [20242,"Ocean's Thirteen",2007,6.9,"","oceans-thirteen",[6,19]],

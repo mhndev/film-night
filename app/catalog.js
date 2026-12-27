@@ -408,6 +408,12 @@ function loadPosters(){
 }
 // Verified TMDB poster paths for releases where site image sizes frequently fail.
 const collectionArt={
+ 35601:'A4R6u7SidBPVXMVzGSysCiRGTRz.jpg',
+ 20236:'hQQCdZrsHtZyR6NbKH2YyCqd2fR.jpg',
+ 20239:'pE5anFf7nf6ah7V3VRezQ1KSovi.jpg',
+ 20242:'pBsZs4zYUiUTemqbikTZ76iQRaU.jpg',
+ 1309461:'MvYpKlpFukTivnlBhizGbkAe3v.jpg',
+
  32988:'qHVVaYYlD509eh1V4LYE0M927uw.jpg',
  1314390:'cRjrQjMQ0RxvK90vtitTRwDgMbR.jpg',
  5291086:'pdJFjI7OFcNrUuQoslGKSKtUpZU.jpg',

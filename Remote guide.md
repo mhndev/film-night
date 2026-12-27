@@ -58,6 +58,8 @@ Try **Tsubasa 1983** or **Tsubasa 2018** to distinguish the two shows with the s
 
 ## Watch a film collection
 
+Search **Ocean 11**, **Occean Eleven** or **یاران اوشن** for all five films. Open any one and press Down to see the timeline. Use **Ocean 11 1960** for the original or **Ocean 11 2001** for the remake.
+
 1. Choose **Movies → Collections** to browse [265 starting cards](docs/collections.md) and any groups discovered on the TV. Each poster shows the number of films. Or search for **Avengers**, **Dr Strange**, **Rocky** or **Batman**. Open a movie with **OK**. A red border marks the current movie in **In this collection**.
 2. Press **Down** to highlight the next movie in release order. On the final film, Down highlights the previous one. Move **Left** or **Right** to browse the white outline.
 3. Press **OK** for that movie’s details. **Play** or **Resume** is selected. Press **Up** from the poster row to get back to the current movie’s controls. **Back** from details returns to your original poster.

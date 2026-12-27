@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.39.1 — The complete Ocean’s collection
+
+- Include the 1960 original alongside the trilogy and *Ocean’s Eight*. Add poster references for all five films and label the original, remake and spin-off.
+- Find all five with **Ocean 11**, **Occean Eleven** or **یاران اوشن**. Search by year to distinguish the two versions. **Ocean 8**, **Ocean 12** and **Ocean 13** prioritize the corresponding films.
+- Passed 48 automated tests. Verified all five posters, search, changing editions and Back in a browser preview. The Samsung QN90F reported 2.39.1 running and visible after installation. Playback of the five films was not tested.
+
 ## 2.39.0 — Captain Tsubasa and Digimon
 
 - Browse six Captain Tsubasa listings and 25 Digimon listings under **Shows → Collections** or **Movies → Collections**. Type **tsu** or **digi** to put these titles first.

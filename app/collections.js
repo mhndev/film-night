@@ -402,6 +402,23 @@ for(const [query,prefixes] of quickFamilies){
   entry.query=query;entry.minimum=prefixes[entry.key]
  }
 }
+// The original and remake use digits and words for the same title.
+// Keep the original in release order and the modern trilogy's part numbers intact.
+const oceanFamily=familyById.get('20236');
+oceanFamily.cover='20236';
+oceanFamily.labels=new Map([['35601','Original'],['20236','Remake'],['1309461','Spin-off']]);
+for(const entry of familyKeys)if(entry.ids===oceanFamily.ids){
+ entry.query="ocean's";entry.minimum=4;entry.numbers=[1,2,3,4,0]
+}
+for(const root of ['ocean','oceans','occean','occeans']){
+ for(const [suffix,id] of [['',''],['eleven',''],['11',''],['8','1309461'],['eight','1309461'],['12','20239'],['twelve','20239'],['13','20242'],['thirteen','20242']]){
+  const key=root+suffix;
+  if(familyKeys.some(e=>e.key===key))continue;
+  const entry={key,alias:key,query:"ocean's",ids:id?[id]:oceanFamily.ids};
+  if(!id){entry.minimum=5;entry.numbers=[1,2,3,4,0]}
+  familyKeys.push(entry)
+ }
+}
 // The six tri. films are a subseries inside the full Digimon timeline.
 const triIDs=['1313338','56635','1314451','5645500','5645501','5645502'];
 familyKeys.push({alias:'digimon adventure',key:'digimonadventure',query:'digimon',

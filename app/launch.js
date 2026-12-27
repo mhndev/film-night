@@ -51,7 +51,7 @@ function poster(id,slot){
  const byYear=(page===2||page===3&&isMovieFeed(rowName)||page===1&&liveFeeds[rowName])&&['newest','oldest'].includes(orderFor(rowName)[0]);
  const tip=page===1&&practiceRows[rowName]?practiceTips[id]:null;
  const family=page===0&&familyById.get(id);
- const sameTitle=family&&f.year&&(family.mixed||family.ids.some(v=>v!==id&&norm(films[v].name)===norm(f.name)));
+ const sameTitle=family&&f.year&&(family.mixed||family.labels?.has(id)||family.ids.some(v=>v!==id&&norm(films[v].name)===norm(f.name)));
  const badge=tip?'<span class="score practice">'+safe(tip.topic)+'</span>':byYear&&f.year?'<span class="score year">'+safe(f.year)+'</span>':f.rating?'<span class="score">★ '+f.rating+(sameTitle?' · '+safe(f.year):'')+'</span>':'';
  return button('card:'+slot+':'+id,'<img alt="" '+(page===1&&f.remote?'loading="lazy" ':'')+posterAttribute(id)+(page===1?'src':'data-art')+'="'+safe(artFor(id))+'" draggable="false">'+badge+(page===5&&selectedChart===0?'<span class="rank">'+(Number(slot)+1)+'</span>':'')+(f.remote||tip?'<strong dir="auto" class="caption">'+safe(f.name)+'</strong>':'')+badges(id)+(pct?'<span class="progress"><i style="width:'+pct+'%"></i></span>':''),'poster',f.name);
 }

@@ -20,7 +20,21 @@ const rocky=['16067','27997','27996','27999','27995','27998'];
   assert(family.ids.every((id,i)=>a.films[id].path.startsWith('/post/film/'+id+'/')&&(!i||a.films[id].year>=a.films[family.ids[i-1]].year)));
   for(const id of family.ids)assert.equal(family.key?a.collectionFor(id):a.familyById.get(id),family)
  }
- assert.equal(new Set(a.filmFamilies.flatMap(f=>f.ids)).size,893);
+ assert.equal(new Set(a.filmFamilies.flatMap(f=>f.ids)).size,894);
+ const oceans=['35601','20236','20239','20242','1309461'];
+ for(const term of ['ocea','ocean','oceans','Ocean’s Eleven','ocean 11','occean eleven','occeans 11','یاران اوشن']){
+  assert.deepEqual([...a.type(term)].slice(0,5).sort(),oceans.slice().sort(),term);
+  assert.match(d.querySelector('.gridTitle').textContent,/5 films in collection/);
+ }
+ a.type('occean eleven');await a.add([item(980050,'Ocean Waves',9.9,'1993')]);
+ assert.deepEqual([...a.results()].slice(0,5).sort(),oceans.slice().sort());
+ for(const [term,id] of [['ocean 11 1960','35601'],['oceans eleven 2001','20236'],['occean 12','20239'],['oceans 13','20242'],['Ocean Eight','1309461'],['اوشن ۱۹۶۰','35601']]){
+  assert.equal(a.type(term)[0],id,term);
+  a.focus(0);const origin=act();a.action(origin);
+  assert.deepEqual([...d.querySelectorAll('.chapter')].map(b=>b.dataset.act.slice(8)),oceans);
+  assert.equal(d.querySelector('.chapter.current').dataset.act,'chapter:'+id);
+  a.back();assert.equal(act(),origin)
+ }
  const avengers=['9014','22321','1309123','2044987','5727718'],strange=['33242','5677502'];
  for(const [term,expected] of [['avengers',avengers],['The Avengers',avengers],['اونجرز',avengers],['Dr. Strange',strange],['DoctorStrange',strange]]){
   assert.deepEqual([...a.type(term)].slice(0,expected.length).sort(),expected.slice().sort(),term);
