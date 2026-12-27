@@ -5,7 +5,8 @@
 - Open **Actors** after **Lists** to explore [200 featured performers](docs/actors.md). Search by part of a name in English or Persian. Pick a portrait to see films by IMDb rating.
 - Include 1,942 credits for 1,150 distinct movie-site listings. The TV web app checks for more matches and acting credits as you browse. Back restores your selection.
 - Add the featured directory, name search and bundled credits to Apple TV. The native preview uses the packaged profiles only.
-- Check every featured profile locally and add three [screenshots](README.md#screenshot-gallery). Live account results and TV playback for this release remain unverified.
+- All 47 automated tests passed. Checked all 200 profiles locally and added three [screenshots](README.md#screenshot-gallery).
+- Installed [v2.38.0](https://github.com/mhndev/film-night/tree/v2.38.0) in place on the Samsung QN90F. The TV reported version 2.38.0 running and visible. Live actor searches and movie playback on this release still need a TV check.
 
 ## 2.37.0 — Short searches and automatic movie collections
 
