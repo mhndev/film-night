@@ -1,6 +1,6 @@
 # Troubleshooting Film Night
 
-[Home](../README.md) · [Remote controls](../Remote%20guide.md) · [Installation](samsung.md)
+[Home](../README.md) · [Engineering field notes](lessons.md) · [Remote controls](../Remote%20guide.md) · [Installation](samsung.md)
 
 ## Start with the local test
 

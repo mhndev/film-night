@@ -4,7 +4,7 @@
 
 ## Reproduce the build
 
-Use a private checkout. The reference environment used macOS, Node 24, npm 12, Python 3.13, Tizen CLI 2.5.25 and SDB 4.2.36. The CLI must have access to your Samsung signing profile. The app itself uses plain HTML, CSS and JavaScript. No server, npm runtime or transpiler is deployed to the TV.
+Clone the repository locally. See the [engineering field notes](lessons.md) for the failures behind the regression tests. The reference environment used macOS, Node 24, npm 12, Python 3.13, Tizen CLI 2.5.25 and SDB 4.2.36. The CLI must have access to your Samsung signing profile. The app itself uses plain HTML, CSS and JavaScript. No server, npm runtime or transpiler is deployed to the TV.
 
 ```sh
 npm ci --ignore-scripts
@@ -91,10 +91,10 @@ Tests simulate browser state and playback. They do not prove a live title is pla
 2. Run all test files and build from a clean checkout. Confirm no extra scripts, private addresses or signing material are present in tracked files.
 3. Review the [user guide](../Remote%20guide.md) and update UI hints, tests and screenshots together. Record version-specific limitations in the [change history](../CHANGELOG.md).
 4. Follow [installation](samsung.md) on the intended TV. Record whether a release has merely been built, actually installed, or tested by a viewer.
-5. Inspect `git status --short` and `git diff --cached --stat`. Push only to the private remote after review. Tag the exact tested commit. Keep keys, device-bound widgets, diagnostic builds, local deployment settings, website captures and setup logs outside Git.
+5. Inspect `git status --short` and `git diff --cached --stat`. Review the full diff and every screenshot before pushing to the public repository. Tag the exact tested commit. Keep keys, device-bound widgets, diagnostic builds, local deployment settings, website captures and setup logs outside Git.
 
 ## Dependencies and provenance
 
 [Mediabunny 1.66.8](https://www.npmjs.com/package/mediabunny/v/1.66.8) is loaded on demand for seek thumbnails. Keep the unmodified browser bundle from `dist/bundles/mediabunny.min.cjs` as `app/mediabunny.min.js` with its [MPL license](../app/MEDIABUNNY-LICENSE.txt). The package test checks both files against the locked dependency. For long seek tests use a continuous timeline and distinct segment timestamps. Repeating short segments without signaling discontinuities can cause playback to stall after a jump.
 
-The packaged [hls.js](https://github.com/video-dev/hls.js) full build is version 1.7.5. Its [license notice](../app/HLS-LICENSE.txt) travels with the app. jsdom and fake-indexeddb are development-only dependencies. Node and Samsung tooling are installed separately. The silent 960 × 540 H.264 sample is a local player check. The bundled catalog and poster artwork reflect the linked movie service at development time. Artwork and branding belong to their respective owners. Keep this personal project private. No general redistribution license is granted here.
+The packaged [hls.js](https://github.com/video-dev/hls.js) full build is version 1.7.5. Its [license notice](../app/HLS-LICENSE.txt) travels with the app. jsdom and fake-indexeddb are development-only dependencies. Node and Samsung tooling are installed separately. The silent 960 × 540 H.264 sample is a local player check. The bundled catalog and poster artwork reflect the linked movie service at development time. Artwork and branding belong to their respective owners. No general redistribution license is granted here.

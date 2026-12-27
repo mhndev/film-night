@@ -1,6 +1,6 @@
 # How Film Night works
 
-[Home](../README.md) · [Development](development.md) · [Troubleshooting](support.md)
+[Home](../README.md) · [Engineering field notes](lessons.md) · [Development](development.md) · [Troubleshooting](support.md)
 
 ## Why the TV owns playback
 

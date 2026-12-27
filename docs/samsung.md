@@ -8,7 +8,7 @@ The computer signs and transfers a widget. After launch the TV talks directly to
 
 1. On a Mac, install the [Samsung TV SDK](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html). In Package Manager include the TV extension, web development CLI, device tools and Samsung Certificate Extension. Use releases compatible with your computer and TV.
 2. Install Python 3.9 or newer. The installer uses only the standard library. Node is optional for building and is used by the automated tests.
-3. Clone the private repository with an authorized GitHub account. Run all commands from its root.
+3. Clone the public repository. Run all commands from its root.
 
 ```sh
 git clone https://github.com/mhndev/film-night.git

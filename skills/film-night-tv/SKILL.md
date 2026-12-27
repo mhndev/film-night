@@ -1,17 +1,17 @@
 ---
 name: film-night-tv
-description: Maintain the private Film Night Samsung Tizen app, check the Mac-to-TV developer connection, troubleshoot an unreachable QN90F, or build, sign, install and verify a requested update. Use for Film Night development and deployment on the user's Samsung TV.
+description: Maintain the Film Night Samsung Tizen app, check the Mac-to-TV developer connection, troubleshoot an unreachable QN90F, or build, sign, install and verify a requested update. Use for Film Night development and deployment on the user's Samsung TV.
 ---
 
 # Film Night TV
 
-Work from the private `mhndev/film-night` checkout. Look for `scripts/tv.py`, `app/config.xml` and `tests/` in the current repository or under `$HOME/Documents/Codex/*/*/outputs/FilmNight` on this Mac. Check the origin and `git status -sb`. Preserve existing changes. If multiple checkouts disagree, resolve the intended checkout before editing. A new computer can clone the private repository with an authorized GitHub account. Historical `work/` experiments are obsolete.
+Work from a local checkout of `mhndev/film-night`. Look for `scripts/tv.py`, `app/config.xml` and `tests/` in the current repository or under `$HOME/Documents/Codex/*/*/outputs/FilmNight` on this Mac. Check the origin and `git status -sb`. Preserve existing changes. If multiple checkouts disagree, resolve the intended checkout before editing. A new computer can clone the public source but still needs a local signing profile for deployment. Historical `work/` experiments are obsolete.
 
 ## Change and test
 
 - Read `docs/development.md` for the file map and `docs/design.md` for site, sign-in and local progress behavior. Keep the player on the TV, usable with the D-pad and Back while the Mac sleeps.
 - Use Node 24 or later. Run `npm ci --ignore-scripts` when dependencies are absent or stale, then `npm test`. For visual changes preview only `app/` with `python3 -m http.server 8080 --bind 127.0.0.1 --directory app`. Check focus, Enter, arrows and Escape at 16:9. Stop the preview when done.
-- For a release, align the versions in `app/config.xml`, `package.json` and `package-lock.json`. Update tests, remote guide and release notes as appropriate. Never add passwords, login responses, network addresses, certificates, session data or widgets to Git. Use the existing TV login vault and synthetic test fixtures. Keep publishing limited to requested changes in the private repository.
+- For a release, align the versions in `app/config.xml`, `package.json` and `package-lock.json`. Update tests, remote guide and release notes as appropriate. Never add passwords, login responses, network addresses, certificates, session data or widgets to Git. Use the existing TV login vault and synthetic test fixtures. This repository is public. Review the full diff and screenshots for private data before publishing requested changes.
 
 ## Identify this TV
 

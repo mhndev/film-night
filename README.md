@@ -1,8 +1,8 @@
 # Film Night
 
-A private, remote-controlled movie app for Samsung TVs. Open it from **Apps**, pick a title and press **Play**. The TV signs in, loads the catalog and plays supported streams itself. The Mac can be asleep.
+A remote-controlled movie app for Samsung TVs. Open it from **Apps**, pick a title and press **Play**. The TV signs in, loads the catalog and plays supported streams itself. The Mac can be asleep.
 
-[Screenshots](#screenshot-gallery) · [Install on Samsung](docs/samsung.md) · [Use the remote](Remote%20guide.md) · [Check a model](docs/compatibility.md) · [Troubleshoot](docs/support.md) · [Plan an Android TV port](docs/ports.md)
+[Engineering lessons](docs/lessons.md) · [Screenshots](#screenshot-gallery) · [Install on Samsung](docs/samsung.md) · [Use the remote](Remote%20guide.md) · [Check a model](docs/compatibility.md) · [Troubleshoot](docs/support.md) · [Plan an Android TV port](docs/ports.md)
 
 ![Film Night home screen with the Play button focused, a featured film and a row of posters](docs/home.png)
 
@@ -13,6 +13,10 @@ A private, remote-controlled movie app for Samsung TVs. Open it from **Apps**, p
 The original test on a Samsung QN90F could open the movie site in the TV browser. Selecting small links with a pointer, switching tabs and controlling the site's player from the sofa made a simple movie night hard. An always-on computer would have solved some integration problems but would have made watching depend on another device.
 
 Film Night packages its own interface as a Samsung Tizen web app. Every screen has a selected control reachable with the remote. The app reads supported movie pages in its own session and plays video in its own player, so the same buttons work across titles. This also makes the app dependent on the site's page structure. If that changes, a developer may need to update the integration.
+
+### What took us from a browser tab to a TV app
+
+Read the [engineering field notes](docs/lessons.md) for the experiments, fixes and tests behind Film Night. Three good places to start are [the login page that returned success](docs/lessons.md#when-http-200-meant-sign-in), [the preview that showed the app instead of the movie](docs/lessons.md#when-the-preview-showed-the-app) and [the disappearing search result](docs/lessons.md#keeping-the-selected-name-still).
 
 ## What you need
 
@@ -125,10 +129,10 @@ Open [the local preview](http://127.0.0.1:8080/) and use arrows, Enter and Escap
 
 ## Work with another agent
 
-Use `$film-night-tv` in Codex on the development Mac. Other agents can read [the same skill](skills/film-night-tv/SKILL.md) from this private checkout. For example, ask “Use $film-night-tv to check the Samsung TV connection, test my changes and install the update.” The agent must have access to the project, a computer on the TV network and the correct local signing profile. The skill contains no credentials.
+Use `$film-night-tv` in Codex on the development Mac. Other agents can read [the same skill](skills/film-night-tv/SKILL.md) from this repository. For example, ask “Use $film-night-tv to check the Samsung TV connection, test my changes and install the update.” The agent must have access to the project, a computer on the TV network and the correct local signing profile. The skill contains no credentials.
 
 ## Versions and privacy
 
 The [v2.7.3 tag](https://github.com/mhndev/film-night/tree/v2.7.3) preserves the original reference TV snapshot. **2.26.0** adds alternate movie names and a Similar movies grid. **2.25.0** handles spacing and minor typos in collection searches, adds playlist search and makes empty filtered results easier to fix. **2.24.0** adds eight collections and looks up other numbered sequels on demand. **2.23.0** prioritizes matching films and adds a collection row in movie details. **2.22.0** adds live Drama and New releases collections. **2.21.1** removes the Dubbed in Persian row and filter while keeping the films and audio choices. **2.21.0** expands Movie classics and Animation on Home, in Movies and in Search. **2.20.0** keeps movie frames inside a smaller widescreen preview and updates the German picks. **2.19.0** adds English and German practice rows and links to the language archives. **2.18.0** adds the Iranian movie archive and saves the download in stages. **2.17.0** extends scene previews to 32× in both directions. **2.16.0** adds seek previews through 4×. **2.15.0** keeps name suggestions in place as website matches arrive. **2.14.0** expands Iranian series and loads Popular automatically. **2.13.0** adds show sorting and director and producer search. **2.12.0** expands both series rows with live website pages. **2.11.0** adds [reviewed series posters and offline fallbacks](docs/artwork.md). **2.10.0** replaces video previews with cached posters. **2.9.0** shows season and episode titles in the menus and player. **2.8.1** uses episode frames for season covers. **2.8.0** adds season navigation and keeps 32× seeking. **2.7.5** reaches a maximum seek speed of 32× after ten seconds in either direction.
 
-Keep this repository private. Device-specific widgets, passwords, private signing keys, sessions, diagnostics and personal network settings stay outside Git. Keep a separate secure backup of the Samsung author certificate and its password. A clone alone cannot sign an update as the original author.
+The source and its history are public. Build and sign locally for your own TV. Device-specific widgets, passwords, private signing keys, sessions, diagnostics and personal network settings stay outside Git. Keep a separate secure backup of the Samsung author certificate and its password. A clone alone cannot sign an update as the original author.
