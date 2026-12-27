@@ -5,9 +5,9 @@ const filmFamilies=[],familyById=new Map();
 function filmFamily(name,aliases,entries){
  const family={name,aliases:aliases.map(words),ids:entries.map(e=>String(e[0]))};
  filmFamilies.push(family);
- for(const [number,title,year,rating,art,summary] of entries){
+ for(const [number,title,year,rating,art,summary,siteSlug] of entries){
   const id=String(number);
-  const slug=words(title.replace(/'/g,'')).replace(/ /g,'-');
+  const slug=siteSlug||words(title.replace(/'/g,'')).replace(/ /g,'-');
   if(!films[id])films[id]={id,name:title,kind:'film',year:String(year),rating,remote:true,
    path:'/post/film/'+id+'/'+slug+'/',image:site+'/img/236-346/'+art+'.jpg.webp',category:'Movie'};
   films[id].rating ||= rating;
@@ -66,10 +66,72 @@ filmFamily('Harry Potter',['Harry Potter','هری پاتر'],[
  [22336,'Harry Potter and the Deathly Hallows: Part 2',2011,8.1,'8ae8ca6ccc07d25f0af68e98372d0b76']
 ]);
 
+filmFamily('Terminator',['Terminator','The Terminator','ترمیناتور','نابودگر'],[
+ [23988,'The Terminator',1984,8.1,'03f538e06214a98218813949cf046a04'],
+ [23989,'Terminator 2: Judgment Day',1991,8.6,'terminator-2-judgment-day'],
+ [9970,'Terminator 3: Rise of the Machines',2003,6.3,'be297a6c0ee520cbc8ae542a21d71183'],
+ [24876,'Terminator Salvation',2009,6.5,'2b6dbc847b26ece046728de9c55a7272'],
+ [25176,'Terminator Genisys',2015,6.3,'10ad15aa6fd3895c97094fd58e4e7eb0'],
+ [4231697,'Terminator: Dark Fate',2019,6.2,'d978ab3b68c91081bee78a571a3eb55b']
+]);
+filmFamily('Home Alone',['Home Alone','تنها در خانه'],[
+ [22873,'Home Alone',1990,7.8,'0e77de703af05927fd46c0f191eb4f82'],
+ [22923,'Home Alone 2: Lost in New York',1992,6.9,'bb0bcb8780218b10588de913bc2dfc58'],
+ [22980,'Home Alone 3',1997,4.6,'f8282ef82c478654bd8e7d3806dcb230'],
+ [43392,'Home Alone 4',2002,2.6,'bcc9962204f64c876a7f345294560021',null,'the-wonderful-world-of-disney-home-alone-4'],
+ [25133,'Home Alone: The Holiday Heist',2012,3.5,'4c11e081d95f81d0c465d342339c38a2'],
+ [5689154,'Home Sweet Home Alone',2021,3.6,'aec7945ba1ad1f922068280940569d5e']
+]);
+filmFamily('Back to the Future',['Back to the Future','بازگشت به آینده'],[
+ [15329,'Back to the Future',1985,8.5,'28f98bc51c5b25355adc5d7d2d3b59d9'],
+ [15521,'Back to the Future Part II',1989,7.8,'57abf5171bd96cf5a8ba363813bc32d5'],
+ [16103,'Back to the Future Part III',1990,7.5,'4e76da2b0c5835e8c3920f21470eb058']
+]);
+filmFamily('Die Hard',['Die Hard','جان سخت'],[
+ [27218,'Die Hard',1988,8.2,'eeef69d9e27f7cabc427c5ee4bff8626'],
+ [37508,'Die Hard 2',1990,7.2,'e48a81dca89a42b1f96015ea8dcc1a85'],
+ [29109,'Die Hard with a Vengeance',1995,7.6,'2f15a6b301834091959a31a0f599cc57'],
+ [31966,'Live Free or Die Hard',2007,7.1,'79c985950ee9518286adc5000c9fe46f'],
+ [20626,'A Good Day to Die Hard',2013,5.2,'3cc5ddeca40a496a7ed95590980bcfa0']
+]);
+filmFamily('Indiana Jones',['Indiana Jones','ایندیانا جونز'],[
+ [21482,'Indiana Jones and the Raiders of the Lost Ark',1981,8.4,'982b839d5af86bb8b9179e27b52290a8'],
+ [27188,'Indiana Jones and the Temple of Doom',1984,7.5,'ea8a040ba7566e64c60435d1e6fad3b2'],
+ [27190,'Indiana Jones and the Last Crusade',1989,8.2,'8508c7dca7bc32bd7c6f8311db15683f'],
+ [27191,'Indiana Jones and the Kingdom of the Crystal Skull',2008,6.2,'acadeee7338ae78296b63f69e096b5a1'],
+ [5689399,'Indiana Jones and the Dial of Destiny',2023,6.5,'db39648bf86eecd2d882d806de30ab23']
+]);
+filmFamily('Shrek',['Shrek','شرک'],[
+ [25509,'Shrek',2001,7.9,'5a859f259c3a848d9733b4eee67d842c'],
+ [25510,'Shrek 2',2004,7.4,'7a0931eed057f6c2264c8f4a018a726e'],
+ [25514,'Shrek the Third',2007,6.1,'0ef35024c85ba943a0a070b535be3bdf'],
+ [25515,'Shrek Forever After',2010,6.4,'5b9d3d7dc6c33d7a12de2d020e209c9f']
+]);
+filmFamily('Jurassic Park',['Jurassic','Jurassic Park','پارک ژوراسیک'],[
+ [22173,'Jurassic Park',1993,8.2,'b885dc689699516c4b38ab0b75d14d5f'],
+ [22670,'The Lost World: Jurassic Park',1997,6.6,'97f57589b1cd20e205e4241775c8f88d'],
+ [22995,'Jurassic Park III',2001,6,'6b9958bce6e5edd18aa8001280756572'],
+ [24579,'Jurassic World',2015,6.9,'d18381590862b5784adee6520a956819'],
+ [1309446,'Jurassic World: Fallen Kingdom',2018,6.2,'c99e58216da5b72aaacfa193bc1da439'],
+ [5689327,'Jurassic World Dominion',2022,5.6,'50ed1f9714eba1ece3876f603a1d4c22'],
+ [5732234,'Jurassic World: Rebirth',2025,5.8,'28e58644c2e7619bd6be04656b0b081a']
+]);
+filmFamily('Lethal Weapon',['Lethal Weapon','اسلحه مرگبار'],[
+ [17272,'Lethal Weapon',1987,7.6,'cb63f19682acce83c9a8807b84e5fc32'],
+ [28626,'Lethal Weapon 2',1989,7.3,'3c6edf61d24ade606db23b601bed4b31'],
+ [28627,'Lethal Weapon 3',1992,6.7,'7ccb8173ec1c7e90e7a85e9ec24343a1'],
+ [28628,'Lethal Weapon 4',1998,6.6,'ba006e5130d18065199d2cc465a2b4ef']
+]);
+
 // A direct collection query also finds installments with different names.
 // Use exact aliases for this promotion so longer, specific queries still work.
 function familyHits(term){
  const key=words(term);
+ if(/^t[1-6]$/.test(key))return [familyById.get('23988').ids[Number(key[1])-1]];
+ if(/^jurassic world(?: [1-4])?$/.test(key)){
+  const world=familyById.get('24579').ids.slice(3);
+  return key==='jurassic world'?world:[world[Number(key.slice(-1))-1]]
+ }
  for(const family of filmFamilies){
   for(const alias of family.aliases){
    if(key===alias)return family.ids;
@@ -91,22 +153,49 @@ function numberedFilm(f){
  const n=Number(match[2])||['','','II','III','IV','V','VI','VII','VIII','IX','X'].indexOf(match[2].toUpperCase());
  return {root:match[1].replace(/:$/,''),n}
 }
-function collectionFor(id){
+function collectionFor(id,extra=[]){
  if(familyById.has(id))return familyById.get(id);
  const film=films[id];
  if(film.kind!=='film'||!film.year)return;
- const {root}=numberedFilm(film),key=words(root);
+ const {root}=numberedFilm(film),key=sequelKey(root);
  if(key.length<3)return;
  const parts=[];
+ const candidates=new Map(extra.map(item=>[item.id,item]));
  for(const item of Object.values(films)){
-  if(item.kind!=='film'||!item.year||familyById.has(item.id)||!item.name.toLowerCase().startsWith(root.toLowerCase()))continue;
+  if(item.kind!=='film'||!item.year||familyById.has(item.id))continue;
+  if(sequelKey(item.name).startsWith(key))candidates.set(item.id,item)
+ }
+ for(const item of candidates.values()){
   const {root:title,n}=numberedFilm(item);
-  if(words(title)!==key)continue;
+  if(sequelKey(title)!==key)continue;
   if(parts[n])return;
   parts[n]=item.id
  }
  const ids=parts.filter(Boolean);
- if(parts[1]&&parts[2]&&ids.length>=2&&ids.includes(id)&&ids.every((v,i)=>!i||+films[v].year>=+films[ids[i-1]].year))return {name:root,ids}
+ if(parts[1]&&parts[2]&&ids.includes(id)&&ids.every((v,i)=>parts[i+1]===v&&(!i||+candidates.get(v).year>=+candidates.get(ids[i-1]).year))){
+  return {name:candidates.get(parts[1]).name,ids}
+ }
+}
+
+// Look up just the original title, without navigating away or delaying Play.
+// Reuse the search cache. Only adopt matching films, never the suggestions.
+function sequelKey(root){return words(root).replace(/^the /,'')}
+async function findSequels(id,panel,previous){
+ const film=films[id];
+ if(!window.tizen||film.kind!=='film'||!film.year||familyById.has(id)||document.hidden)return;
+ const root=numberedFilm(film).root,key=sequelKey(root);
+ if(key.length<3||key.length>80||/^\d+$/.test(key))return;
+ const stillOpen=()=>modal==='detail'&&detailId===id&&panel===overlay.firstElementChild&&!movie;
+ try{
+  const {items}=await fetchCatalog('/search/?s='+encodeURIComponent(root.toLowerCase()),true);
+  if(!stillOpen())return;
+  const related=items.filter(f=>f.kind==='film'&&f.year&&!familyById.has(f.id)&&sequelKey(numberedFilm(f).root)===key);
+  const family=collectionFor(id,related);
+  if(!family||previous&&previous.ids.length>=family.ids.length)return;
+  adopt(related.filter(f=>f.id!==id&&family.ids.includes(f.id)));
+  // Never move the highlighted button or replace a panel the viewer left.
+  if(stillOpen()&&!document.activeElement?.classList.contains('chapter'))details(id,mx,true)
+ }catch(_){/* The original details and actions remain usable offline. */}
 }
 
 function familyStrip(family,id){

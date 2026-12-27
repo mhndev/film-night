@@ -181,7 +181,7 @@ function closePanel(){
  if(liveFeeds[iranianMovies].pending)loadFeed(iranianMovies);
  for(const name of Object.keys(collectionOrders))loadFeed(name);
 }
-function details(id,i=0){
+function details(id,i=0,checked=false){
  detailId=id;const f=films[id],p=progress[id];
  const practice=page===1&&zone==='rail'&&practiceRows[rows[y]?.name]?practiceTips[id]:null;
  const family=collectionFor(id);
@@ -195,6 +195,7 @@ function details(id,i=0){
   (practice||f.desc?'<p class="synopsis">'+safe(practice?.hint||f.desc)+'</p>':'')+
   '<div class="actions">'+actions+'</div></div>';
  popup('detail',family?'<div class="panel saga"><div class="feature">'+body+'</div>'+familyStrip(family,id)+'</div>':'<div class="panel">'+body+'</div>',i);
+ if(!checked)findSequels(id,overlay.firstElementChild,family);
 }
 function changePage(i,collection=0){
  backState=null;

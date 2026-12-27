@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.24.0 — More collections and sequel discovery
+
+- Add Terminator, Home Alone, Back to the Future, Die Hard, Indiana Jones, Shrek, Jurassic Park and Lethal Weapon. Try T2, Terminator 5 or Home Alone 6.
+- Check the movie site for numbered sequels in the background when opening other films. Leave playback available during the lookup. Ignore responses after the viewer has moved on.
+- All 23 automated test files passed. The QN90F displayed all 40 new posters. The six movies in each of Terminator and Home Alone led the local and live results. The TV checks confirmed switching films and returning to search. They covered browsing only.
+
 ## 2.23.0 — Movie collections and title relevance
 
 - Keep recognized collections and literal title matches ahead of spelling suggestions. Rank each group by IMDb rating. Search for Rocky, Rocky 4 or Batman.

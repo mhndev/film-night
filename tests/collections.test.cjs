@@ -4,7 +4,7 @@ const env=new JSDOM(read('index.html'),{url:'https://example.test',runScripts:'o
 const w=env.window,d=w.document;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;
 const js=[...d.scripts].map(s=>s.getAttribute('src')).filter(x=>x!=='hls.min.js').map(read).join('\n');
 w.eval(js+`
-window.api={adopt,films,collectionFor,filmFamilies,changePage,action,move,back,details,searchFilters,
+window.api={mock(fn){fetchCatalog=fn},adopt,films,collectionFor,filmFamilies,changePage,action,move,back,details,searchFilters,
  type(term){q=term;rescan();clearTimeout(lookupTimer);grid();position();return result.slice()},
  results(){return result.slice()},focus(i){go('grid',i)},
  async add(items){fetchCatalog=async()=>({items,next:''});await runLookup(searchSeq,q.trim())}}
@@ -14,7 +14,7 @@ const item=(id,name,rating,year='2016',kind='film')=>({id:String(id),name,rating
 const rocky=['16067','27997','27996','27999','27995','27998'];
 (async()=>{
  a.changePage(0);
- assert.equal(a.filmFamilies.length,8);
+ assert.equal(a.filmFamilies.length,16);
  for(const family of a.filmFamilies){
   assert(family.ids.every((id,i)=>a.films[id].path.startsWith('/post/film/'+id+'/')&&(!i||a.films[id].year>=a.films[family.ids[i-1]].year)));
   for(const id of family.ids)assert.equal(a.collectionFor(id),family)
@@ -39,5 +39,24 @@ const rocky=['16067','27997','27996','27999','27995','27998'];
  a.adopt([item(980010,'The Journey',6),item(980011,'The Journey II',6,'2018'),item(980012,'The Journey 3',6,'2020'),item(980013,'The Journey',6,'2019','series')]);
  assert.deepEqual([...a.collectionFor('980012').ids],['980010','980011','980012']);
  assert(!a.collectionFor('980013'));a.adopt([item(980014,'The Journey',4,'1999')]);assert(!a.collectionFor('980011'));
+ const term=['23988','23989','9970','24876','25176','4231697'],home=['22873','22923','22980','43392','25133','5689154'];
+ for(const [query,expected] of [['terminator',term],['home alone',home],['تنها در خانه',home]]){
+  const ids=a.type(query);assert.deepEqual([...ids.slice(0,6)].sort(),[...expected].sort());
+  a.details(ids[0]);assert.deepEqual([...d.querySelectorAll('.chapter')].map(b=>b.dataset.act.split(':')[1]),expected);a.back()
+ }
+ assert.equal(a.type('terminator 5')[0],'25176');assert.equal(a.type('T2')[0],'23989');
+ assert.equal(a.type('home alone 6')[0],'5689154');assert.equal(a.type('jurassic world 2')[0],'1309446');
+ assert.equal(a.films['43392'].path,'/post/film/43392/the-wonderful-world-of-disney-home-alone-4/');
+ const tick=()=>new Promise(resolve=>setImmediate(resolve));
+ a.adopt([item(981001,'The Sample',7),item(981003,'Other Title',6)]);
+ let complete,url,independent;
+ a.mock((path,quiet)=>{url=path;independent=quiet;return new Promise(done=>{complete=done})});
+ w.tizen={};a.details('981001');assert.equal(url,'/search/?s=the%20sample');assert(independent);a.move(39);
+ complete({items:[item(981002,'Sample 2: Winter',8,'2017'),item(981004,'Other Film',5)]});await tick();
+ assert.equal(d.querySelectorAll('.chapter').length,2);assert.equal(act(),'save:981001');assert(!a.films['981004']);
+ a.details('981003');a.details('23989');complete({items:[item(981005,'Other Title II',7,'2018')]});await tick();
+ assert.equal(act(),'play:23989');assert(!a.films['981005']);
+ a.mock(async()=>{throw Error('offline')});a.details('981003');await tick();assert.equal(act(),'play:981003');
+ delete w.tizen;a.back();
  console.log('Verified franchise results, literal vs fuzzy ranking, year and score filtering, collection navigation and ambiguous titles');
 })().catch(err=>{console.error(err);process.exitCode=1}).finally(()=>w.close());

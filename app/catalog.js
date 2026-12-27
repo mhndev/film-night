@@ -191,9 +191,9 @@ function rankedIDs(){
  visible.sort((a,b)=>b.tier-a.tier||b.rating-a.rating||a.rank-b.rank||b.match-a.match||Number(remote.has(b.id))-Number(remote.has(a.id)));
  return (matches.length?visible:visible.slice(0,8)).map(item=>item.id)
 }
-async function fetchCatalog(url){
+async function fetchCatalog(url,independent=false){
  if(searchCache.has(url))return searchCache.get(url);
- const html=await memberPage(url);
+ const html=await memberPage(url,independent);
  if(needsLogin(html))throw Error('Sign in from your profile to search the site');
  const data=parseCatalog(html,url);
  if(searchCache.size>=45)searchCache.delete(searchCache.keys().next().value);
