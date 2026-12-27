@@ -18,6 +18,15 @@ The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session 
 
 The TV loads the site's Iran listings in the background. A **+** beside the count means more pages are available. You can start watching right away. The download pauses during playback and saves progress on the TV. Try searching for **جدایی**, **A Separation** or **Children of Heaven**. The separate **Dubbed in Persian** row also features films made in other countries.
 
+## Practice English or German
+
+1. Scroll down from **Iranian movies** to **English practice** or **German practice**. Read the label on each poster and press **OK** for a listening tip.
+2. Start with **Extr@** for English lessons or **Türkisch für Anfänger** for conversational German. The German picks are entertainment for listening practice. The catalog also includes mature shows.
+3. Choose **Seasons**. Select **Original** when available. Tap **Left** during playback to repeat the previous ten seconds. Audio choices and subtitles vary by episode.
+4. For more shows, press **Left** on the first poster of either row. Browse with **Right** and **Down**. Press **Back** from the grid to reach the list names and **Back** again to return to the row. The same archives appear in **Lists**.
+
+A language tag can refer to one of several languages in a series. Some listings only offer downloads. Film Night requires an online player link for in-app playback.
+
 ## Watch a series
 
 On Home, **Popular series**, **New series** and **Iranian series** are together. Popular automatically loads the current 100 titles. With IMDb sorting, look for *Friends* in the second row of the Shows grid under Popular. Its position can change. Hold **Right** to browse the row or use **Shows → Popular series** or **Shows → New series** and press **Down** to browse the grid. A label such as **56+ shows** means the TV has loaded 56 shows and can fetch more as you approach the end. **Saved selection** means the last refresh failed. Titles remain available to browse. Streaming still needs a working internet connection.

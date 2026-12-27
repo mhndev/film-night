@@ -1,6 +1,37 @@
 'use strict';
+// Home keeps the teaching and listening picks in a deliberate order. The
+// matching Lists entries below open the site's broader language archives.
+const practiceRows={'English practice':'English','German practice':'German'};
+const practiceTips={};
+function practiceShelf(row,picks){
+ shelves[row]=picks.map(([id,topic,hint,name,year,slug,image])=>{
+  practiceTips[id]={topic,hint};
+  if(!films[id])films[id]={id,kind:'series',name,year,category:row,remote:true,
+   path:'/post/series/'+id+'/'+slug+'/',image:site+'/img/762-1142/'+image+'.jpg.webp'};
+  return id
+ })
+}
+practiceShelf('English practice',[
+ ['5663109','Learner series','An English-learning sitcom. Listen once, then replay a short exchange and repeat each line.','Extr@','2002','extr%40','a6f66d8dc9658ce71a8a6c93e765f86c'],
+ ['1307876','First words','Listen for the names of familiar objects and actions in each short story.','Peppa Pig','2004','peppa-pig','599d2d4a6c4bdbeb51b6583d7d62639b'],
+ ['5695274','Family talk','Listen for Australian English as the family explains the rules of a game.','Bluey','2018','bluey','a4b01ecbd40d7a16053ca3388a797c07'],
+ ['3762247','Classroom','A vintage comedy set in an English class. Listen for questions and corrections.','Mind Your Language','1977','mind-your-language','cffc6e9eee45c9cb93f1da51e3116ef7'],
+ ['25235','Conversation','Listen for informal greetings, invitations and quick replies between friends.'],
+ ['24998','Everyday life','Compare how family members tell the same story in their own words.','Modern Family','2009','modern-family','1435f43f06cce8dd6a9110da0915ad53'],
+ ['30378','Narration','Use the images to work out new words in the English narration.']
+]);
+practiceShelf('German practice',[
+ ['5662670','Family talk','Listen for everyday German at home and at school in this family comedy.','Türkisch für Anfänger','2006','t%C3%BCrkisch-f%C3%BCr-anf%C3%A4nger','efc7f59cdfeab3cbabe34cc2fbbeed3e'],
+ ['5736297','Workplace','Listen for greetings and requests on phone calls. Notice when speakers use du or Sie.','Call My Agent Berlin','2025','call-my-agent-berlin','fc5d1f2fdafcc623fb9990356b0279b4'],
+ ['5663462','Questions','Listen for German question words and how the answers change during an interview.','Criminal: Germany','2019','criminal-germany','a5b038510dc6adafe873c0ac6ca4c3a9'],
+ ['4630898','Fast speech','Listen for slang and borrowed English words in fast German conversations.','How to Sell Drugs Online (Fast)','2019','how-to-sell-drugs-online-fast','daf72f853d59e642b977da739ce080b7'],
+ ['112508','Storytelling','Listen for dates, family relationships and expressions of time.','Dark','2017','dark','3c6c0fcff84d34a644b24bbf426cc5b4'],
+ ['5732194','Medical','Listen to how the hospital staff describe symptoms and give instructions.','Krank: Berlin','2025','krank-berlin','076d99a7da254b500ad50b592072d9c8'],
+ ['5739126','Suspense','Follow the German dialogue for clues about identities and relationships.','Unfamiliar','2026','unfamiliar','c07138ed53046d04711a83d957757846']
+]);
 const charts=[
  ['IMDb Top 250','imdb-top-250'],['Top TV shows','imdb-top-250-tv-series'],['Popular shows','most-popular-tv-shows'],
+ ['English series','/archive/series/language/english/'],['German series','/archive/series/language/german/'],
  ['Classic films','top-100-classic-movies'],['Drama','top-100-drama-movies'],['Action','top-100-action-movies'],['Comedy','top-100-comedy-movies'],['Horror','top-100-horror-movies'],['Animation','top-100-animation-movies'],['Sci-Fi','top-100-sci-fi-movies'],['Psychological','top-200-psychological-movies'],['Romance','top-50-romantic-movies'],['Documentaries','top-500-documentary-movies'],['International','top-foreign-movies'],['Criterion','criterion-collection-films'],['Sight and Sound','sight-and-sound'],['James Bond','the-james-bond-films'],['Marvel','marvel-cinematic-universe'],['DC','all-dc-movies'],['Star Wars','star-wars-movies'],
  ['Persian dubs','/archive/category/dubbed-films/'],['Iranian movies','/archive/film/country/iran/'],['New releases','/archive/category/new-films/'],['Kids','/archive/category/safe-for-children/'],['Anime','/archive/category/anime/?type=film']
 ];
@@ -225,10 +256,12 @@ async function pullChart(i=selectedChart){
  try{
   let data=await fetchCatalog(url);
   if(i!==selectedChart||page!==5||url!==chartBusy)return;
-  if(!data.items.length)throw Error('No titles');
+  const language=charts[i][1].startsWith('/archive/series/language/');
+  const items=language?data.items.filter(f=>f.kind==='series'):data.items;
+  if(!items.length)throw Error('No titles');
   chartPage++;
-  chartRows=[...new Set(chartRows.concat(adopt(data.items)))];
-  chartMore=data.next&&data.next!==url?data.next:'';
+  chartRows=[...new Set(chartRows.concat(adopt(items)))];
+  chartMore=language?(data.next===chartPath(i)+(chartPage+1)+'/'?data.next:''):data.next&&data.next!==url?data.next:'';
   if(i===0){
    if(chartPage<32&&!chartMore)chartMore=chartPath(0)+(chartPage+1)+'/';
    if(chartPage>=32)chartMore='';

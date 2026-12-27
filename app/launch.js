@@ -33,8 +33,9 @@ function poster(id,slot){
  const f=films[id],p=progress[id],pct=p&&p.duration?Math.min(100,p.at/p.duration*100):0;
  const rowName=page===1?rows[String(slot).split('-')[0]]?.name:filters[filter];
  const byYear=(page===2||page===3&&rowName===iranianMovies||page===1&&liveFeeds[rowName])&&['newest','oldest'].includes(orderFor(rowName)[0]);
- const badge=byYear&&f.year?'<span class="score year">'+safe(f.year)+'</span>':f.rating?'<span class="score">★ '+f.rating+'</span>':'';
- return button('card:'+slot+':'+id,'<img alt="" '+(page===1&&f.remote?'loading="lazy" ':'')+posterAttribute(id)+(page===1?'src':'data-art')+'="'+safe(artFor(id))+'" draggable="false">'+badge+(page===5&&selectedChart===0?'<span class="rank">'+(Number(slot)+1)+'</span>':'')+(f.remote?'<strong dir="auto" class="caption">'+safe(f.name)+'</strong>':'')+badges(id)+(pct?'<span class="progress"><i style="width:'+pct+'%"></i></span>':''),'poster',f.name);
+ const tip=page===1&&practiceRows[rowName]?practiceTips[id]:null;
+ const badge=tip?'<span class="score practice">'+safe(tip.topic)+'</span>':byYear&&f.year?'<span class="score year">'+safe(f.year)+'</span>':f.rating?'<span class="score">★ '+f.rating+'</span>':'';
+ return button('card:'+slot+':'+id,'<img alt="" '+(page===1&&f.remote?'loading="lazy" ':'')+posterAttribute(id)+(page===1?'src':'data-art')+'="'+safe(artFor(id))+'" draggable="false">'+badge+(page===5&&selectedChart===0?'<span class="rank">'+(Number(slot)+1)+'</span>':'')+(f.remote||tip?'<strong dir="auto" class="caption">'+safe(f.name)+'</strong>':'')+badges(id)+(pct?'<span class="progress"><i style="width:'+pct+'%"></i></span>':''),'poster',f.name);
 }
 function header(){
  topbar.innerHTML='<div class="brand">FILM NIGHT</div><nav>'+pages.map((t,i)=>button('page:'+i,i?safe(t):ico('search'),(i===page?'chosen ':'')+(i?'':'search'),t)).join('')+'</nav>'+button('account','<span class="avatar"></span>','user','Playback settings');
@@ -48,9 +49,9 @@ function home(){
  function push(name,ids){if(ids.length)rows.push({name,ids})}
  push('Continue watching',last.filter(id=>progress[id]&&progress[id].at>=10));
  push('My List',saved);push('Favorites',favorites);
- for(const name of ['New releases','Popular series','New series','Iranian series',iranianMovies,'Recent picks','Dubbed in Persian','Movie classics','Featured movies','Acclaimed series','Animation','Drama','Limited series','Spotlight'])push(name,liveFeeds[name]?orderedTitles(shelves[name],name):shelves[name]);
+ for(const name of ['New releases','Popular series','New series','Iranian series',iranianMovies,...Object.keys(practiceRows),'Recent picks','Dubbed in Persian','Movie classics','Featured movies','Acclaimed series','Animation','Drama','Limited series','Spotlight'])push(name,liveFeeds[name]?orderedTitles(shelves[name],name):shelves[name]);
  if(topIDs.length)rows.splice(rows.findIndex(r=>r.name==='New releases')+1,0,{name:'IMDb Top 250   ·   See all in Lists',ids:topIDs.slice(0,12)});
- stage.innerHTML='<div class="deckClip"><div id="deck"><section id="hero"></section>'+rows.map((r,j)=>'<section class="rail"><h2>'+safe(r.name)+'<span></span>'+(liveFeeds[r.name]?'<small class="feedCount" data-feed="'+safe(r.name)+'"></small>':'')+'</h2><div class="track">'+(r.name===iranianMovies?'':r.ids.map((id,i)=>poster(id,j+'-'+i)).join(''))+'</div></section>').join('')+'</div></div>';
+ stage.innerHTML='<div class="deckClip"><div id="deck"><section id="hero"></section>'+rows.map((r,j)=>'<section class="rail"><h2>'+safe(r.name)+'<span></span>'+(liveFeeds[r.name]?'<small class="feedCount" data-feed="'+safe(r.name)+'"></small>':practiceRows[r.name]?'<small class="practiceHint">← More '+practiceRows[r.name]+' series</small>':'')+'</h2><div class="track">'+(r.name===iranianMovies?'':r.ids.map((id,i)=>poster(id,j+'-'+i)).join(''))+'</div></section>').join('')+'</div></div>';
  hero();showArt.watch(stage);
 }
 function selectResults(){
@@ -181,11 +182,13 @@ function closePanel(){
 }
 function details(id,i=0){
  detailId=id;const f=films[id],p=progress[id];
- popup('detail','<div class="panel"><img class="cover" alt="" '+posterAttribute(id)+'src="'+safe(artFor(id))+'" ><div class="info"><div class="cap"><i></i>'+safe(f.category)+'</div>'+title(f)+meta(f)+(f.fa?'<p class="note" dir="auto">'+safe(f.fa)+'</p>':'')+(f.desc?'<p class="synopsis">'+safe(f.desc)+'</p>':'')+'<div class="actions">'+button('play:'+id,ico('play')+(f.kind==='series'?'Seasons':p&&p.at>=10?'Resume':'Play'),'btn strong')+listButton(id)+favoriteButton(id)+button('close','Back')+'</div></div></div>',i);
+ const practice=page===1&&zone==='rail'&&practiceRows[rows[y]?.name]?practiceTips[id]:null;
+ popup('detail','<div class="panel"><img class="cover" alt="" '+posterAttribute(id)+'src="'+safe(artFor(id))+'" ><div class="info"><div class="cap"><i></i>'+safe(practice?rows[y].name:f.category)+'</div>'+title(f)+meta(practice?{...f,genre:practice.topic}:f)+(f.fa?'<p class="note" dir="auto">'+safe(f.fa)+'</p>':'')+(practice||f.desc?'<p class="synopsis">'+safe(practice?.hint||f.desc)+'</p>':'')+'<div class="actions">'+button('play:'+id,ico('play')+(f.kind==='series'?'Seasons':p&&p.at>=10?'Resume':'Play'),'btn strong')+listButton(id)+favoriteButton(id)+button('close','Back')+'</div></div></div>',i);
 }
-function changePage(i){
+function changePage(i,collection=0){
+ backState=null;
  clearTimeout(chartTimer);clearTimeout(lookupTimer);searchSeq++;searchBusy=false;
- page=i;if(i===4)listTab=0;if(i===5)openChart(0);if(i===0)rescan();filter=0;x=y=0;offsets={};zone=['keys','hero','filter','filter','filter','lists'][page];render();if(i===4&&window.tizen)syncLists();if([1,2,3].includes(i))refreshFeeds();
+ page=i;if(i===4)listTab=0;if(i===5)openChart(collection);if(i===0)rescan();filter=0;y=0;x=collection;offsets={};zone=['keys','hero','filter','filter','filter','lists'][page];render();if(i===4&&window.tizen)syncLists();if([1,2,3].includes(i))refreshFeeds();
 }
 function go(z,i=0,j=0){zone=z;x=i;y=j;position()}
 function back(){
@@ -204,6 +207,11 @@ function back(){
  if(page===5&&zone==='grid'){go('lists',selectedChart);return}
  if(zone==='grid'&&!page){go('keys');return}
  if(!page&&q){q='';rescan();grid();go('keys');return}
+ if(page===5&&backState){
+  const row=backState;
+  changePage(1);
+  return go('rail',0,rows.findIndex(r=>r.name===row))
+ }
  if(page!==1){changePage(1);return}
  box('exit','Leave Film Night?','Lists sync with the website. Viewing progress stays on this TV.',button('close','Stay')+button('exit','Exit'));
 }
@@ -274,6 +282,11 @@ function move(k){
   if(dy>0)return go('rail');
   x+=dx;if(x<0||x>3){slide=(slide+dx+shelves.Spotlight.length)%shelves.Spotlight.length;x=dx<0?3:0;hero()}
  }else if(zone==='rail'){
+  if(dx<0&&x===0&&practiceRows[rows[y].name]){
+   const row=rows[y].name;
+   changePage(5,charts.findIndex(c=>c[0]===practiceRows[row]+' series'));
+   backState=row;return
+  }
   if(dx<0&&x===0&&liveFeeds[rows[y].name])return sortMenu();
   if(dy<0&&y===0)return go('hero');
   y=Math.min(rows.length-1,y+dy);x=Math.max(0,x+dx);

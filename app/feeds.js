@@ -4,6 +4,8 @@ const iranianMovies='Iranian movies';
 const popular='Popular series';
 // These are site IDs. Keep alternative spellings out of the display titles.
 const titleAliases={
+ '5663109':['Extra','Extra English','Learn English','آموزش زبان انگلیسی','اکسترا'],
+ '5662670':['Turkisch fur Anfanger','Turkish for Beginners'],
  '33212':['جدایی نادر از سیمین','جدایی','Jodaei Nader az Simin'],
  '42185':['بچه های آسمان','Bachehaye Aseman'], '674993':['فروشنده','Forushande'],
  '6464':['درباره الی','Darbareye Elly'], '26262':['طعم گیلاس','Taame Gilas'],

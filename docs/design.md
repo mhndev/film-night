@@ -64,6 +64,14 @@ The TV reads movie pages sequentially, waiting at least 350 ms between requests.
 
 Checks run on startup, return to the app, opening Home, Shows or Movies and every 15 minutes while browsing. The loader uses the TV session, follows only the expected next page and drops wrong types and duplicate IDs. It retains up to 20 completed pages each for Popular and New and both Iranian collections. An interrupted refresh can resume in the same session. A failed refresh keeps the last saved selection and allows another attempt after 30 seconds. Catalog data is separate from artwork, watch progress and website favorites.
 
+## Language practice
+
+The [catalog](../app/catalog.js) pairs two curated Home rows with the website’s [English](https://lisa.andrei-tarkovsky.net/archive/series/language/english/) and [German](https://lisa.andrei-tarkovsky.net/archive/series/language/german/) series archives. The site uses language tags for multilingual productions too. Searching “learn English” returned unrelated titles such as *The English Patient*. The [Extr@ listing](https://lisa.andrei-tarkovsky.net/post/series/5663109/extr%40/) specifically describes a language-learning sitcom. Searches for a German course including *Nicos Weg* produced no clear match. The German row instead offers listening practice, starting with [Türkisch für Anfänger](https://lisa.andrei-tarkovsky.net/post/series/5662670/t%C3%BCrkisch-f%C3%BCr-anf%C3%A4nger/).
+
+Each Home pick has a site ID, a topic and a listening prompt. The app reuses bundled entries where possible and loads the other posters from stable site image paths. Only the Home practice rows show the prompts. The broader Lists views use the site’s current order and load additional pages as the viewer scrolls. A page must stay in the selected language archive and advance by one page. Film Night filters out films and duplicate IDs and returns to the originating row on Back.
+
+The user still chooses an episode and audio version. A listing does not guarantee in-app streaming, any particular subtitle language or original audio on every episode. Review the site listing, image and available player links when changing a pick.
+
 ## From the series page to the remote
 
 The app parses the JSON assigned to `STREAM` without executing the website script. It matches IDs to the current title’s player links, combines duplicate resolutions and sorts seasons and episodes numerically. Multiple cuts become Left and Right choices on a single row. A lone season numbered zero appears as Season 1. Unmatched links stay accessible in a separate group. Playback and resume still use the site stream ID.

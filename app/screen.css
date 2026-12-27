@@ -228,12 +228,14 @@ input:focus,.field.full input{opacity:1;background:#35353a}
 #hud h2{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 /* A plus means the website still has another page. */
 .feedCount,#showCount{font-size:1.13vw;letter-spacing:0;font-weight:400;color:#bbbcc3;white-space:nowrap}
-.feedCount{margin-left:auto;margin-right:var(--left)}
+.feedCount,.practiceHint{margin-left:auto;margin-right:var(--left)}
+.practiceHint{font-size:1.13vw;letter-spacing:0;font-weight:400;color:#ccc;white-space:nowrap}
 .rail h2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #showCount{margin-left:1.35vw}
 .sortShows{margin-left:auto;white-space:nowrap}
 .filters:has(.sortShows) .chip{padding:.74vw 1.08vw;font-size:1.19vw}
 .score.year{color:#fff}
+.score.practice{color:#fff;background:#101014eb;letter-spacing:0;font-size:.98vw;padding:.32vw .55vw}
 .filterBar .chip{padding:.7vw 1vw;font-size:1.2vw;white-space:nowrap}
 .filterBar .personChip{min-width:0}
 .filterBar .personChip span{max-width:18vw;overflow:hidden;text-overflow:ellipsis}

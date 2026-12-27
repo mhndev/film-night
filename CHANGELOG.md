@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.19.0 — English and German listening practice
+
+- Add two Home rows with seven picks each. Show a listening topic on every poster and a tip in details. Search for *Extra English* or *آموزش زبان انگلیسی* to find *Extr@*.
+- Press Left on the first poster to browse the site's English or German series archive. Both are also in Lists.
+- All 20 test files passed. Desktop keyboard checks covered both rows, poster loading, details, navigation to Lists and return focus. The catalog checks verified listings and language labels. Playback availability depends on each episode.
+
 ## 2.18.0 — Iranian movies
 
 - Find the site's Iran film archive on Home and in Movies. The TV remembers the preferred order separately from Iranian series. Search recognizes Persian and English names for selected films.

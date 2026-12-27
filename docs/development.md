@@ -58,6 +58,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [Name suggestions](../tests/people-stability.test.cjs) | Short surnames, delayed and stale site replies, focus, backspacing, initials and Play/Pause |
 | [People](../tests/people.test.cjs) | Both name menus, live-style fixtures, intersection, keyboard and reset |
 | [Series sorting](../tests/ordering.test.cjs) | Five orders, Home and Shows, persistence, missing values and focus |
+| [Language rows](../tests/languages.test.cjs) | Practice tips, site IDs, bilingual queries, both archive shortcuts, pagination, type filters and Back |
 | [Iranian movies](../tests/iranian-movies.test.cjs) | Country and type filters, checkpoint recovery, sorting, bilingual lookup, deep focus, poster limits and failed refresh |
 | [Iranian series](../tests/iranian.test.cjs) | Persian vote labels, overlapping archives, bilingual lookup, independent sorting, cache, failure handling and focus |
 | [Series feeds](../tests/feeds.test.cjs) | Automatic Popular, incremental New, deduplication, navigation, cache restoration, expiry and failed page handling |
