@@ -121,13 +121,14 @@ function position(){
  }
 }
 function popup(kind,markup,i=0){
+ if(kind!=='seasons'&&kind!=='episodes')stopSeasonArt();
  modal=kind;mx=i;overlay.innerHTML=markup;overlay.hidden=false;position();
 }
 function box(kind,heading,body,buttons){
  popup(kind,'<div class="minipanel"><h2>'+safe(heading)+'</h2><p>'+safe(body)+'</p><div class="actions">'+buttons+'</div></div>');
 }
 function closePanel(){
- seriesView=null;
+ stopSeasonArt();seriesView=null;
  cancelPlayback();modal='';overlay.hidden=true;overlay.innerHTML='';render();
 }
 function details(id,i=0){

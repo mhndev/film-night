@@ -1,7 +1,7 @@
 'use strict';
 const site='https://lisa.andrei-tarkovsky.net',signPath='/user/login/';
 let ticket=0,movie=null,stream=null,hideTimer,waitTimer,activeRequest,choices=[],currentEpisode='',currentFilm='',initializing=null;
-function request(path,body,independent=false){
+function request(path,body,independent=false,signal){
  return new Promise((ok,fail)=>{
   let url=new URL(path,site);
   if(url.origin!==site||body&&url.pathname!==signPath)return fail(Error('Address unavailable'));
@@ -10,6 +10,7 @@ function request(path,body,independent=false){
   if(body)xhr.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
   xhr.onload=()=>{if(xhr.status!==200||new URL(xhr.responseURL||url.href).origin!==site)return fail(Error('The site returned '+xhr.status+'.'));ok(xhr.responseText)};
   xhr.onerror=xhr.ontimeout=xhr.onabort=()=>fail(Error('The movie site did not respond. Check the TV connection and try again.'));
+  if(signal)signal.addEventListener('abort',()=>xhr.abort(),{once:true});
   xhr.send(body||null);
  });
 }
@@ -104,7 +105,13 @@ function findViewers(s,id){
  for(const m of plain.matchAll(/\/stream\/(\d+)\/(\d+)\/?(?:\?[\w=&%.-]+)?/g)){
   if(m[2]!==id)continue;
   const url=new URL(m[0],site),h=Number(url.searchParams.get('h')||0),key=m[1];
-  if(!options.has(key)||h===1080)options.set(key,{path:m[0],key,h});
+  const previous=options.get(key);
+  const option=!previous||h===1080?{path:m[0],key,h}:previous;
+  // Keep the normal playback link separate from the smallest offered preview.
+  option.previewPath=previous?.previewPath||option.path;
+  option.previewHeight=previous?.previewHeight||Infinity;
+  if(h>0&&h<option.previewHeight){option.previewPath=m[0];option.previewHeight=h}
+  options.set(key,option);
  }
  if(!options.size&&id==='5744773')options.set('382860',{key:'382860',h:1080,path:'/stream/382860/5744773/?lang=original&h=1080'});
  return [...options.values()];
@@ -128,7 +135,7 @@ async function connectFilm(id){
   choices=findViewers(s,id);
   if(!choices.length)return problem('This title did not provide a player link. '+(/پخش آنلاین|playTheStream/.test(s)?'The site builds its controls dynamically.':'Check that online playback is available for this title.')+'  •  C1');
   if(films[id].kind==='series'){
-   seriesView=seriesModel(s,id,choices);showSeasons();seasonArt(seriesView);return
+   seriesView=seriesModel(s,id,choices);showSeasons();return
   }
   openViewer(choices.find(o=>o.h===1080&&o.path.includes('original'))||choices.find(o=>o.h===1080)||choices[0]);
  }catch(e){if(t===ticket)problem(e.message)}

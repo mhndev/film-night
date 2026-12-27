@@ -1,5 +1,10 @@
 # Film Night change history
 
+## 2.8.1 — Episode stills
+
+- Replaced external season artwork with a silent still from a random episode in each season. The widescreen carousel and episode list reuse that frame until you leave the show. The series poster handles missing frames.
+- Tested preview loading with MP4 and HLS clips locally, including no playback or progress changes during browsing. Installed and launched on the reference QN90F. Live episode artwork still needs a viewer check.
+
 ## 2.8.0 — Series navigation
 
 - Select a season poster, then an episode. Use Left and Right on a row to select an available version. Back restores focus. Returning to a series highlights the saved episode.

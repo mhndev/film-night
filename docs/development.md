@@ -33,7 +33,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [app/library.js](../app/library.js) and [art](../app/art) | Seed metadata, shelves, posters and wide backgrounds. IDs link catalog items to files. |
 | [app/catalog.js](../app/catalog.js) | Site parsing, filters, charts, result merging, typo tolerance and score ordering |
 | [app/playback.js](../app/playback.js) | Session renewal, requesting player pages, playback, audio, progress and seek timing |
-| [app/series.js](../app/series.js) | Grouping by season and episode, version selection, TVmaze artwork and remote focus |
+| [app/series.js](../app/series.js) | Grouping by season and episode, version selection, random episode stills and remote focus |
 | [app/options.js](../app/options.js) | Track menus, quality selection, subtitle parsing and timed rendering |
 | [app/sync.js](../app/sync.js) | Watchlist and Favorites, one-time migration, account readback and cache |
 | [app/vault.js](../app/vault.js) | Encrypted persistent login in IndexedDB |
@@ -52,7 +52,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | Suite | Main assertions |
 | --- | --- |
 | [Navigation](../tests/navigation.test.cjs) | D-pad transitions, login focus, player references and parsing |
-| [Series](../tests/series.test.cjs) | Season and episode order, alternate cuts, artwork fallback, resume, playback and Back |
+| [Series](../tests/series.test.cjs) | Season and episode order, alternate cuts, random sampling, preview cancellation, artwork fallback, resume, playback and Back |
 | [Search](../tests/rank.test.cjs) | 250 synthetic chart positions, score filter, Persian normalization and English spelling errors |
 | [Ordering](../tests/sort.test.cjs) | Per-key sort, missing scores, deduplication, delayed pages, focus and fallback suggestions |
 | [Player](../tests/hold.test.cjs) | Four seek keys, exact time boundaries, 32× cap, pause, reversal and losing focus |

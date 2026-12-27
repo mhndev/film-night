@@ -12,11 +12,11 @@ The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session 
 
 ## Watch a series
 
-1. Open a show and select **Seasons**. Use **Left** and **Right** to browse the posters. The app highlights the season with your saved position.
+1. Open a show and select **Seasons**. Use **Left** and **Right** to browse the season covers. The app highlights the season with your saved position.
 2. Press **OK** to see just that season. Use **Up** and **Down** to choose an episode. When arrows appear beside a version, use **Left** and **Right** to switch between Original, Dubbed or Uncut.
 3. Press **OK** to play. **Back** returns to the episode, then the season, then the show details.
 
-The TV remembers one playback position per show, including which version you played. If the site leaves a stream unnumbered, look under **Other streams** or **Available episodes**. A missing season poster falls back to the show artwork.
+The TV remembers one playback position per show, including which version you played. If the site leaves a stream unnumbered, look under **Other streams** or **Available episodes**. Film Night selects a random episode in each season and silently loads a still. The picture stays the same as you move between seasons and episodes. Reopening the show can change it. The show poster stays visible if the TV cannot load the frame.
 
 ## Use the remote
 

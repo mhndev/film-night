@@ -6,7 +6,8 @@ const js=[...d.scripts].map(s=>s.getAttribute('src')).filter(x=>x!=='hls.min.js'
 w.eval(js+`
 window.api={seriesModel,findViewers,action,details,progress,seasonArt,
  get view(){return seriesView},get screen(){return modal},
- get current(){return currentEpisode},mock(fn){memberPage=fn}
+ get current(){return currentEpisode},mock(fn){memberPage=fn},
+ mockPreview(fn,grab){request=fn;grabFrame=grab}
 };`);
 Object.assign(w.HTMLMediaElement.prototype,{play:async()=>{},pause(){},load(){}});
 const a=w.api,id='20922',act=()=>d.activeElement.dataset.act;
@@ -24,19 +25,33 @@ const model=s=>a.seriesModel(s,id,a.findViewers(s,id));
  assert.equal(model(page({main:{1:{1:{id:1}}}},[1,2])).seasons[1].name,'Other streams');
  const bad=model('var STREAM={bad:window.oops=true}; /stream/1/20922/ /stream/2/88/');
  assert.equal(bad.seasons[0].episodes.length,1);assert.equal(w.oops,undefined);
- let requests=0;
- w.fetch=async(url,options)=>{
-  assert.equal(options.credentials,'omit');assert.equal(options.referrerPolicy,'no-referrer');requests++;
-  return {ok:true,json:async()=>url.endsWith('tt0903747')?{id:10,externals:{imdb:'tt0903747'}}:
-   [{number:1,image:{medium:'https://invalid.test/a.jpg'}},{number:2,image:{medium:'https://static.tvmaze.com/uploads/images/example/2.jpg'}}]}
- };
+ const requested=[],draws=[];
+ const realRandom=w.Math.random;
+ w.Math.random=()=>.9999;
+ assert.equal(model(html).seasons[1].sample.key,'3');
+ w.Math.random=()=>0;
+ assert.equal(model(html).seasons[1].sample.key,'2');
+ w.HTMLCanvasElement.prototype.getContext=()=>({drawImage:src=>draws.push(src)});
+ w.api.mockPreview(async(path,body,independent,signal)=>{
+  assert(independent&&signal&&!signal.aborted);requested.push(path);
+  return '<video src="/preview.mp4"></video>'
+ },async(src,job)=>{
+  assert.equal(src,'https://lisa.andrei-tarkovsky.net/preview.mp4');
+  if(job.season.number===1)throw Error('offline');
+  return d.createElement('canvas')
+ });
  a.progress[id]={at:42,duration:2800,episode:'5'};
  a.mock(async path=>path.startsWith('/stream/')?'<video src="/episode.mp4"></video>':html);
  a.details(id);await a.action('play:'+id);
  await new Promise(resolve=>setImmediate(resolve));
- assert.equal(requests,2);assert.equal(act(),'season:1');assert.equal(a.view.seasons[0].image,undefined);
- assert(d.querySelectorAll('.seasonPoster')[1].src.endsWith('/2.jpg'));
- const img=d.querySelectorAll('.seasonPoster')[1];img.dispatchEvent(new w.Event('error'));assert(img.src.endsWith('/20922.webp'));
+ assert.equal(requested.length,3);assert.equal(act(),'season:1');
+ assert.deepEqual(requested.map(v=>v.split('/')[2]),['2','1','4']);
+ assert(requested.every(v=>v.endsWith('h=720')));
+ assert.equal(a.view.seasons[0].frame,undefined);
+ assert.equal(d.querySelectorAll('.seasonPoster canvas').length,2);
+ assert(draws.includes(a.view.seasons[1].frame));
+ assert.equal(a.progress[id].episode,'5');assert.equal(a.progress[id].at,42);
+ w.Math.random=realRandom;
  keys(39,39);assert.equal(act(),'season:2');keys(37,13);
  assert.equal(act(),'episode:1');assert.equal(d.querySelectorAll('.episodeRow').length,2);
  assert.match(d.activeElement.textContent,/Episode 03.*Resume 00:42.*Dubbed/);
@@ -47,9 +62,15 @@ const model=s=>a.seriesModel(s,id,a.findViewers(s,id));
  assert.equal(a.current,'5');assert(d.querySelector('#hud h2').textContent.endsWith('S2 · E3'));
  keys(10009);assert.equal(act(),'episode:1');keys(10009);assert.equal(act(),'season:1');
  keys(13);assert.equal(act(),'episode:1');keys(10009,10009);assert.equal(act(),'play:'+id);assert.equal(a.view,null);
- w.fetch=async()=>{throw Error('offline')};
+ assert.equal(requested.length,3);
+ let pending,finish;
+ a.mockPreview((path,b,independent,signal)=>new Promise(resolve=>{pending=signal;finish=resolve}),()=>assert.fail('stale preview'));
  a.mock(async()=>page({main:{0:{1:{id:8}}}},[8]));await a.action('play:'+id);
  assert.equal(act(),'season:0');keys(13);assert.equal(act(),'episode:0');
- assert.equal(d.querySelector('.seasonCover').getAttribute('src'),'art/20922.webp');
+ assert.equal(d.querySelector('.seasonCover img').getAttribute('src'),'art/20922.webp');
+ assert(!pending.aborted);keys(13);assert(pending.aborted);
+ finish('<video src="/stale.mp4"></video>');
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(a.view.seasons[0].frame,undefined);
  console.log('Passed season grouping, artwork fallback, versions, episode playback, resume and remote Back');
 })().catch(err=>{console.error(err);process.exitCode=1}).finally(()=>w.close());

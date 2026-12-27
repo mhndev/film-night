@@ -181,17 +181,22 @@ input:focus,.field.full input{opacity:1;background:#35353a}
 .seasonHeading span{color:#dddde2;font-size:1.38vw;font-variant-numeric:tabular-nums}
 .seriesFooter{bottom:3.3vw;color:#dddddf;justify-content:flex-start;font-size:1.26vw;white-space:pre}
 .seriesFooter b{color:#fff}
-.artCredit{margin-left:auto;color:#b1b1b8;font-size:1.08vw}
-.seasonTrack{display:flex;gap:1.65vw;margin-top:1.7vw;transition:transform .23s ease-out;width:max-content}
-.seasonCard{width:16.8vw;height:27.5vw;display:block;flex:none;text-align:left;border-radius:.72vw;overflow:hidden;background:#1a1b20;transition:transform .19s ease-out,opacity .19s;opacity:.76}
+[data-season]{overflow:hidden;display:block}
+[data-season] img,[data-season] canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+[data-season] img{object-position:center 17%}
+.seasonAside{width:37.5vw}
+.seasonAside h2{margin-top:1.6vw;font-size:2.55vw;letter-spacing:-.08vw}
+.seasonAside p{color:#d0d0d5;font-size:1.45vw;margin-top:.35vw}
+.seasonTrack{display:flex;gap:1.65vw;margin-top:2.45vw;transition:transform .23s ease-out;width:max-content}
+.seasonCard{width:29.1vw;height:23.4vw;display:block;flex:none;text-align:left;border-radius:.72vw;overflow:hidden;background:#1a1b20;transition:transform .19s ease-out,opacity .19s;opacity:.76}
 .seasonCard:focus{opacity:1;transform:scale(1.035);box-shadow:0 0 0 .16vw #111,0 0 0 .42vw white,0 1vw 3vw #0009}
-.seasonPoster{position:absolute;inset:0;width:100%;height:88%;object-fit:cover;object-position:top}
-.seasonText{display:flex;position:absolute;inset:0;flex-direction:column;justify-content:flex-end;padding:1.15vw;background:linear-gradient(0deg,#131317 14%,#131317bc 24%,transparent 44%);font-size:1.23vw;color:#d4d4da}
-.seasonText strong{font-size:1.78vw;margin-bottom:.24vw;letter-spacing:-.035vw;color:#fff}
-.seasonCard:focus .seasonText{border-bottom:.32vw solid var(--red);padding-bottom:.83vw}
+.seasonPoster{position:absolute;inset:0;width:100%;height:16.37vw}
+.seasonText{display:flex;position:absolute;inset:0;flex-direction:column;justify-content:flex-end;padding:1.25vw 1.5vw;background:linear-gradient(0deg,#151519 29%,transparent 42%);font-size:1.32vw;color:#d4d4da}
+.seasonText strong{font-size:1.96vw;margin-bottom:.34vw;letter-spacing:-.035vw;color:#fff}
+.seasonCard:focus .seasonText{border-bottom:.32vw solid var(--red);padding-bottom:.93vw}
 .resumeFlag{position:absolute;top:.85vw;left:.85vw;background:#c9102d;padding:.42vw .65vw;font-size:1.02vw;font-weight:bold;border-radius:.3vw}
 .seasonSplit{display:flex;gap:4.35vw;align-items:flex-start}
-.seasonCover{width:21.9vw;height:32.85vw;object-fit:cover;border-radius:.72vw;box-shadow:0 1vw 3vw #0008}
+.seasonCover{position:relative;width:100%;height:21.1vw;border-radius:.72vw;box-shadow:0 1vw 3vw #0008}
 .seasonPane{flex:1}
 .seasonScroll{position:relative;margin:1.1vw -.45vw 0;overflow:hidden;height:29.5vw;padding:.32vw .45vw}
 .episodeRow{display:flex;width:100%;height:4.28vw;margin-bottom:.62vw;padding:0 1.65vw;justify-content:flex-start;gap:1.3vw;border-radius:.5vw;background:#ffffff13;font-size:1.55vw}

@@ -287,6 +287,5 @@ function reloadTitles(){
 }
 document.addEventListener('error',e=>{
  let el=e.target;
- if(el.tagName==='IMG'&&el.dataset.fallback){el.src=el.dataset.fallback;delete el.dataset.fallback;return}
  if(el.tagName==='IMG'&&!el.dataset.retry){el.dataset.retry=1;el.src='icon.png';el.classList.add('missing')}
 },true);

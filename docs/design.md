@@ -45,7 +45,11 @@ If the website changes domains, review ownership and authorization before any mi
 
 The app parses the JSON assigned to `STREAM` without executing the website script. It matches IDs to the current title’s player links, combines duplicate resolutions and sorts seasons and episodes numerically. Multiple cuts become Left and Right choices on a single row. A lone season numbered zero appears as Season 1. Unmatched links stay accessible in a separate group. Playback and resume still use the site stream ID.
 
-The first paint uses the series poster. The TV can look up the public IMDb title ID through [TVmaze](https://www.tvmaze.com/api) and request matching season posters from its image host. TVmaze receives the public title identifier and network IP. The app sends no site credentials, episode history or playback links with the lookup. The lookup is optional for playback and times out after seven seconds. The movie site determines episode availability and numbering. The art lookup supplies images only.
+Season covers use the existing series poster while the TV samples an episode. Each season selects one episode uniformly from its numbered rows, regardless of how many versions it has. The normal player link is preserved. The preview prefers the smallest advertised resolution of that episode's first version.
+
+The focused season loads first, followed by neighboring cards. A single muted, detached video element seeks to an early frame and draws it onto an in-memory canvas. HLS uses the bundled player where supported. The preview never calls play or writes Film Night progress. Opening an episode page and fetching video segments can still use bandwidth and appear in the provider’s access logs. No separate artwork provider is queried.
+
+Preview work stops on playback, leaving the series, hiding the app or a ten-second timeout. The show poster remains available when metadata is missing, a stream fails or the TV cannot provide a frame. Stills stay in memory while navigating the show. No frame or signed video URL is saved to disk by the app.
 
 ## One search, from keypress to results
 
