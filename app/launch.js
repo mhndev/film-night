@@ -283,6 +283,9 @@ function move(k){
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(b&&!b.disabled)action(b.dataset.act)});
 document.addEventListener('keydown',e=>{
  const k=e.keyCode;
+ if(modal==='person'&&(k===415||k===10252)){
+  e.preventDefault();if(!e.repeat)jumpToNames();return
+ }
  if(modal==='person'&&e.key&&e.key.length===1&&k!==13&&/^[a-zA-Z0-9 .'-]|[\u0600-\u06ff]/.test(e.key)){
   e.preventDefault();personPicker.key=0;editName(personPicker.text+e.key);return
  }

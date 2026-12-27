@@ -60,9 +60,10 @@ From the top row of letters, press **Up**. Select **IMDb**, type, genre or year 
 To find films or shows by a person, start with an empty title.
 
 1. Press **Up** from the top row of letters. Choose **Director** or **Producer** and press **OK**.
-2. Browse 100 featured names with **Up** and **Down**. **Right** jumps ten names. **Left** takes you to the keyboard. Type a surname or another name, then select **Names** or move past the right edge to choose from the matches.
-3. Press **OK** on the name. You can add the other role to see work they did together, or narrow the results by title, score, year, genre or type. Try Christopher Nolan and Emma Thomas together.
-4. Move down near the end of the grid to load more credits. If there are no matches yet and more pages remain, choose **Results** to continue. Reopen a role to clear it or choose **Reset filters** to clear both.
+2. Browse 100 featured names with **Up** and **Down**. **Right** jumps ten names. **Left** takes you to the keyboard and remembers the last key. Try **MI** for **Hayao Miyazaki**. The first names appear immediately. More matches arrive below them.
+3. Press **Play/Pause** to jump to the first match from any letter. You can also select **Names** or move past the right edge of the keyboard. Use **Up** and **Down** to choose another match.
+4. Press **OK** on the name. You can add the other role to see work they did together, or narrow the results by title, score, year, genre or type. Try Christopher Nolan and Emma Thomas together.
+5. Move down near the end of the grid to load more credits. If there are no matches yet and more pages remain, choose **Results** to continue. Reopen a role to clear it or choose **Reset filters** to clear both.
 
 The lists are shortcuts. Results depend on the website’s profile and role information. A cast appearance alone does not count. A show may match for work on individual episodes.
 

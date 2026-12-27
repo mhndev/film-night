@@ -55,6 +55,12 @@ Select any picture to open it at full size. These captures use the actual app in
 | **Pause or seek** | **Choose subtitles, quality or audio** |
 | [![Video timeline and 32× seek hint](docs/player.png)](docs/player.png) | [![Playback settings showing the subtitle tab](docs/tracks.png)](docs/tracks.png) |
 
+### Find a director in two letters
+
+In **Search → Director**, press **Left** and enter **MI**. Press **Play/Pause** to highlight Hayao Miyazaki and **OK** to open his films and shows. The screenshot shows the instant featured matches. More names from the website appear below them.
+
+[![Hayao Miyazaki selected first for MI](docs/miyazaki.png)](docs/miyazaki.png)
+
 ## Everyday behavior
 
 - **Search** combines bundled titles, cached results and website matches. English and Persian partial words and many typos work. Each new batch of matches sorts by highest IMDb score first. Unrated titles come last. Filters cover score, type, genre, year, director and producer. Each people menu includes 100 featured names. Press Left to type another name. Combine both roles to see shared credits. See [credit search](docs/design.md#director-and-producer-search).
@@ -93,6 +99,6 @@ Use `$film-night-tv` in Codex on the development Mac. Other agents can read [the
 
 ## Versions and privacy
 
-The [v2.7.3 tag](https://github.com/mhndev/film-night/tree/v2.7.3) preserves the original reference TV snapshot. **2.14.0** expands Iranian series and loads Popular automatically. **2.13.0** adds show sorting and director and producer search. **2.12.0** expands both series rows with live website pages. **2.11.0** adds [reviewed series posters and offline fallbacks](docs/artwork.md). **2.10.0** replaces video previews with cached posters. **2.9.0** shows season and episode titles in the menus and player. **2.8.1** uses episode frames for season covers. **2.8.0** adds season navigation and keeps 32× seeking. **2.7.5** reaches a maximum seek speed of 32× after ten seconds in either direction.
+The [v2.7.3 tag](https://github.com/mhndev/film-night/tree/v2.7.3) preserves the original reference TV snapshot. **2.15.0** keeps name suggestions in place as website matches arrive. **2.14.0** expands Iranian series and loads Popular automatically. **2.13.0** adds show sorting and director and producer search. **2.12.0** expands both series rows with live website pages. **2.11.0** adds [reviewed series posters and offline fallbacks](docs/artwork.md). **2.10.0** replaces video previews with cached posters. **2.9.0** shows season and episode titles in the menus and player. **2.8.1** uses episode frames for season covers. **2.8.0** adds season navigation and keeps 32× seeking. **2.7.5** reaches a maximum seek speed of 32× after ten seconds in either direction.
 
 Keep this repository private. Device-specific widgets, passwords, private signing keys, sessions, diagnostics and personal network settings stay outside Git. Keep a separate secure backup of the Samsung author certificate and its password. A clone alone cannot sign an update as the original author.

@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.15.0 — Stable director and producer search
+
+- Prioritize featured surname prefixes, recognize initials and append website suggestions below existing names. Reuse matching suggestions as the viewer types or deletes letters.
+- Press Play/Pause to highlight the first suggestion. Press Left to continue typing from the last key.
+- All 17 test files passed. With simulated remote input on the QN90F, MI put Hayao Miyazaki first and kept the same button focused as six matches became twelve. Selecting him returned 19 directing credits in the first five pages, including *Spirited Away*. The release excludes the diagnostic code.
+
 ## 2.14.0 — Iranian series and Popular loading
 
 - Combine the Persian-language and Iran archives, save a weekly copy and sort by vote count by default. Keep this order independent of the other Shows filters.

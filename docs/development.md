@@ -55,6 +55,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 
 | Suite | Main assertions |
 | --- | --- |
+| [Name suggestions](../tests/people-stability.test.cjs) | Short surnames, delayed and stale site replies, focus, backspacing, initials and Play/Pause |
 | [People](../tests/people.test.cjs) | Both name menus, live-style fixtures, intersection, keyboard and reset |
 | [Series sorting](../tests/ordering.test.cjs) | Five orders, Home and Shows, persistence, missing values and focus |
 | [Iranian series](../tests/iranian.test.cjs) | Persian vote labels, overlapping archives, bilingual lookup, independent sorting, cache, failure handling and focus |

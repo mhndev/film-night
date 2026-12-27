@@ -39,6 +39,7 @@ const personLists=[
   ["Robert Zemeckis", "/archive/person/4753/robert-zemeckis/"],
   ["Ang Lee", "/archive/person/4693/ang-lee/"],
   ["Howard Hawks", "/archive/person/4723/howard-hawks/"],
+  ["Hayao Miyazaki", "/archive/person/4718/hayao-miyazaki/"],
   ["George Lucas", "/archive/person/4860/george-lucas/"],
   ["Mel Brooks", "/archive/person/4941/mel-brooks/"],
   ["Terry Gilliam", "/archive/person/4788/terry-gilliam/"],
@@ -62,7 +63,6 @@ const personLists=[
   ["Elia Kazan", "/archive/person/4733/elia-kazan/"],
   ["John Cassavetes", "/archive/person/4795/john-cassavetes/"],
   ["Vincente Minnelli", "/archive/person/4916/vincente-minnelli/"],
-  ["Hayao Miyazaki", "/archive/person/4718/hayao-miyazaki/"],
   ["Frank Darabont", "/archive/person/4751/frank-darabont/"],
   ["Kathryn Bigelow", "/archive/person/4697/kathryn-bigelow/"],
   ["George Cukor", "/archive/person/4728/george-cukor/"],
@@ -114,6 +114,7 @@ const personLists=[
   ["Martin Scorsese", "/archive/person/4696/martin-scorsese/"],
   ["James Cameron", "/archive/person/4694/james-cameron/"],
   ["Quentin Tarantino", "/archive/person/848/quentin-tarantino/"],
+  ["Hayao Miyazaki", "/archive/person/4718/hayao-miyazaki/"],
   ["George Lucas", "/archive/person/4860/george-lucas/"],
   ["Ridley Scott", "/archive/person/4701/ridley-scott/"],
   ["Peter Jackson", "/archive/person/4692/peter-jackson/"],
@@ -186,7 +187,6 @@ const personLists=[
   ["Alfonso Cuaron"],
   ["Denis Villeneuve"],
   ["Bong Joon Ho"],
-  ["Hayao Miyazaki", "/archive/person/4718/hayao-miyazaki/"],
   ["Toshio Suzuki"],
   ["Isao Takahata"],
   ["Karan Johar"],
@@ -279,8 +279,8 @@ async function loadCredits(seq,more=false){
 }
 function openPerson(role){
  const chosen=credits[role];
- const p=personPicker={role,text:'',seq:0,key:-1,index:chosen?0:1,items:personLists[role]};
- popup('person','<div class="minipanel peoplePanel"><section><h2>'+personRoles[role]+'</h2><div class="query">'+ico('search')+'<span dir="auto"></span></div><div class="personKeys keyboard"></div></section><section><div class="personStatus"></div><div class="personResults"></div><p>← Keyboard &nbsp; · &nbsp; → Skip 10 &nbsp; · &nbsp; Back Cancel</p></section></div>');
+ const p=personPicker={role,text:'',seq:0,key:-1,index:chosen?0:1,items:personLists[role],cache:new Map(),lastKey:0};
+ popup('person','<div class="minipanel peoplePanel"><section><h2>'+personRoles[role]+'</h2><div class="query">'+ico('search')+'<span dir="auto"></span></div><div class="personKeys keyboard"></div></section><section><div class="personStatus"></div><div class="personResults"></div><p>← Keys &nbsp; · &nbsp; → Skip 10 &nbsp; · &nbsp; Play/Pause → Names</p></section></div>');
  drawPersonKeys();drawPeople()
 }
 function drawPersonKeys(){
@@ -290,62 +290,104 @@ function drawPersonKeys(){
 }
 function focusPerson(){
  const p=personPicker;
- if(p.key>=0){focus($('.personKeys').children[p.key]);return}
+ if(p.key>=0){p.lastKey=p.key;focus($('.personKeys').children[p.key]);return}
  const list=$('.personResults');
  p.index=Math.min(list.children.length-1,Math.max(0,p.index));
  const item=list.children[p.index];focus(item);
  if(item.offsetTop<list.scrollTop)list.scrollTop=Math.max(0,item.offsetTop-5);
  else if(item.offsetTop+item.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=item.offsetTop+item.offsetHeight-list.clientHeight+6
 }
-function drawPeople(note=''){
- const p=personPicker;
- $('.peoplePanel .query span').textContent=p.text||'Type any name';
- $('.personStatus').textContent=note||(p.text?p.items.length+(p.items.length===1?' match':' matches'):'100 featured '+personRoles[p.role].toLowerCase()+'s');
- const active=credits[p.role];
- $('.personResults').innerHTML=button('pickPerson:0',active?'Clear '+personRoles[p.role].toLowerCase():'Any '+personRoles[p.role].toLowerCase(),'personChoice resetPerson')+
-  p.items.map(([name,path],i)=>button('pickPerson:'+(i+1),'<small>'+String(i+1).padStart(2,'0')+'</small><span dir="auto">'+safe(name)+'</span>'+(active&&active.path===path?' ✓':''),'personChoice')).join('');
- focusPerson()
+function drawPeople(note='',appendFrom=null){
+ const p=personPicker,list=$('.personResults'),active=credits[p.role];
+ const role=personRoles[p.role].toLowerCase();
+ if(appendFrom===null)$('.peoplePanel .query span').textContent=p.text||'Type any name';
+ $('.personStatus').textContent=note||(p.text.trim()?p.items.length+(p.items.length===1?' match':' matches'):personLists[p.role].length+' featured '+role+'s');
+ // Keep the focused button mounted. A late reply normally only appends rows.
+ if(!list.children.length)list.innerHTML=button('pickPerson:0',(active?'Clear ':'Any ')+role,'personChoice resetPerson');
+ while(list.children.length>p.items.length+1)list.lastElementChild.remove();
+ for(let i=appendFrom??0;i<p.items.length;i++){
+  const [name,path]=p.items[i],label=name+(active&&active.path===path?' ✓':'');
+  let row=list.children[i+1];
+  if(!row){
+   list.insertAdjacentHTML('beforeend',button('pickPerson:'+(i+1),'<small>'+String(i+1).padStart(2,'0')+'</small><span dir="auto"></span>','personChoice'));
+   row=list.lastElementChild
+  }
+  if(row.lastElementChild.textContent!==label)row.lastElementChild.textContent=label
+ }
+ if(appendFrom===null)focusPerson()
+}
+// Exact names and surname prefixes lead. Ties keep the curated shortcut order.
+function rankPeople(rows,term){
+ const key=personKey(term);
+ if(!key)return rows.slice();
+ const ranked=[];
+ for(const item of rows){
+  const name=words(item[0]),full=personKey(name),parts=name.split(' '),last=parts.at(-1);
+  const score=full===key||last===key?6:last.startsWith(key)?5:full.startsWith(key)?4:
+   parts.some(part=>part.startsWith(key))?3:full.includes(key)?2:
+   key.length>=2&&parts.map(part=>part[0]).join('')===key?1:0;
+  if(score)ranked.push({item,score})
+ }
+ return ranked.sort((a,b)=>b.score-a.score).map(r=>r.item)
+}
+function appendPeople(items,extra){
+ const ids=new Set(items.map(row=>row[1]?.split('/')[3]));
+ const unresolved=new Set(items.filter(row=>!row[1]).map(row=>personKey(row[0])));
+ for(const row of extra){
+  const id=row[1].split('/')[3];
+  if(ids.has(id)||unresolved.has(personKey(row[0])))continue;
+  ids.add(id);items.push(row)
+ }
 }
 function editName(text){
  const p=personPicker,seq=++p.seq;
  clearTimeout(p.timer);p.text=text.slice(0,64);
- const term=p.text.trim(),key=personKey(term);
- const includes=([name])=>personKey(name).includes(key);
- p.items=personLists[p.role].filter(includes);
+ const term=p.text.trim(),key=personKey(term),query=term.toLowerCase();
+ p.items=rankPeople(personLists[p.role],term);
+ // Preserve matching site suggestions while narrowing the query or backspacing.
+ const cached=p.cache.get(query);
+ if(key.length>=2){
+  if(cached)appendPeople(p.items,cached);
+  else appendPeople(p.items,rankPeople([...p.cache.values()].flat(),term))
+ }
  if(!p.items.length&&key.length>=5)p.items=personLists[p.role].filter(([name])=>titleScore(words(term),name)>0);
- p.index=1;
- drawPeople(key.length>=2?'Searching…':'');
- if(key.length<2)return;
+ p.index=1;$('.personResults').scrollTop=0;
+ const empty='No match · try a surname';
+ drawPeople(p.items.length?'':key.length>=2&&!cached?'Searching…':empty);
+ if(key.length<2||cached)return;
  p.timer=setTimeout(async()=>{
   try{
    const matches=await findPeople(term);
    if(p!==personPicker||seq!==p.seq||modal!=='person')return;
-   const selected=p.key<0?p.items[p.index-1]?.[0]:null;
-   const items=new Map();
-   for(const item of [...p.items,...matches]){
-    if(!item[1]||!items.has(item[1]))items.set(item[1]||personKey(item[0]),item)
-   }
-   const pool=[...items.values()];
-   const direct=pool.filter(includes);
-   p.items=(direct.length?direct:pool).filter(([name,path])=>path||!matches.some(m=>personKey(m[0])===personKey(name)))
-    .sort((a,b)=>titleScore(words(term),b[0])-titleScore(words(term),a[0]));
-   if(selected)p.index=Math.max(1,p.items.findIndex(m=>m[0]===selected)+1);
-   else if(p.items.length)p.index=1;
-   drawPeople(p.items.length?'':'No match · try a surname')
-  }catch(_){if(personPicker===p&&p.seq===seq&&modal==='person')drawPeople('Site unavailable · featured names only')}
- },500)
+   const direct=rankPeople(matches,term);
+   const more=direct.length||p.items.length?direct:matches;
+   if(p.cache.size>=16)p.cache.delete(p.cache.keys().next().value);
+   p.cache.set(query,more);
+   const before=p.items.length;
+   appendPeople(p.items,more);
+   if(p.items.length===before&&before)return;
+   if(!before&&p.items.length&&p.key>=0)p.index=1;
+   drawPeople(p.items.length?'':empty,before)
+  }catch(_){
+   if(personPicker===p&&p.seq===seq&&modal==='person')$('.personStatus').textContent='Site unavailable · showing saved names'
+  }
+ },350)
+}
+function jumpToNames(){
+ if(!personPicker.items.length)return;
+ personPicker.key=-1;personPicker.index=1;focusPerson()
 }
 function personKeyAction(i){
  const p=personPicker,k=p.keys[i];p.key=i;
  if(k==='back')return back();
- if(k==='done'){p.key=-1;p.index=1;return focusPerson()}
+ if(k==='done')return jumpToNames();
  if(k==='swap'){fa=!fa;drawPersonKeys();return focusPerson()}
  editName(k==='clear'?'':k==='delete'?p.text.slice(0,-1):p.text+(k==='space'?' ':k))
 }
 function movePerson(dx,dy){
  const p=personPicker;
  if(p.key<0){
-  if(dx<0)p.key=0;
+  if(dx<0)p.key=p.lastKey;
   else p.index+=dy+dx*10
  }else{
   let row=p.key<36?Math.floor(p.key/6):6+Math.floor((p.key-36)/3);
