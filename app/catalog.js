@@ -277,7 +277,10 @@ async function runLookup(seq,term,more=''){
   const args={...searchFilters};
   const query=t=>'/search/?s='+encodeURIComponent(t.toLowerCase());
   const text=term.replace(/\s+(?:19|20)\d{2}$/,'').trim();
-  const family=familyQuery(text),primary=family?.alias||aliasQuery(text)||compact(text);
+  const family=familyQuery(text);
+  // Preserve literal site titles such as Dr. No. Expand shortened collection queries.
+  const literal=family?.ids.length===1&&family.alias===films[family.ids[0]].name;
+  const primary=literal?family.alias:(family?.alias||aliasQuery(text)||compact(text)).replace(/^dr\.?\s+/i,'doctor ');
   const yearOnly=/^(?:19|20)\d{2}$/.test(digits(term));
   if(yearOnly)args.year=Number(digits(term));
   const url=more||(term&&!yearOnly?query(primary):archiveQuery(args));

@@ -7,6 +7,7 @@ w.eval(js+`
 window.api={mock(fn){fetchCatalog=fn},adopt,films,collectionFor,filmFamilies,changePage,action,move,back,details,searchFilters,
  type(term){q=term;rescan();clearTimeout(lookupTimer);grid();position();return result.slice()},
  results(){return result.slice()},focus(i){go('grid',i)},
+ async lookup(){await runLookup(searchSeq,q.trim())},
  async add(items){fetchCatalog=async()=>({items,next:''});await runLookup(searchSeq,q.trim())}}
 `);
 const a=w.api,act=()=>d.activeElement.dataset.act;
@@ -27,6 +28,27 @@ const rocky=['16067','27997','27996','27999','27995','27998'];
   assert.deepEqual([...a.results()].slice(0,expected.length).sort(),expected.slice().sort(),term);
   assert.deepEqual([...a.collectionFor(expected[1]).ids],expected)
  }
+ // Use the on-screen remote actions and then simulate a noisy website reply.
+ let urlSeen;
+ a.action('key:clear');
+ for(const ch of 'DR STRANGE'){
+  a.action('key:'+(ch===' '?'space':ch));
+  const typed=d.querySelector('.query span').textContent.trim();
+  if(typed==='DR')assert([...a.results()].slice(0,4).includes('33242'));
+  if(typed.length<4)continue;
+  assert.deepEqual([...a.results()].slice(0,2),strange,typed);
+  await a.add([item(980043,'Strange Tales',9.9),item(980042,'Doctor Strange',9.9,'2007')]);
+  assert.deepEqual([...a.results()].slice(0,2),strange,typed)
+ }
+ a.action('key:delete');assert.deepEqual([...a.results()].slice(0,2),strange);
+ for(const term of ['Dr. St','drstr','dr strange','dr strange 2016','drstrange2']){
+  a.type(term);a.mock(async url=>{urlSeen=url;return {items:[]}});
+  await a.lookup();assert.equal(urlSeen,'/search/?s=doctor%20strange',term);
+  assert.equal(a.results()[0],term.endsWith('2')?'5677502':'33242',term)
+ }
+ assert.equal(a.type('Dr No')[0],'25226');await a.lookup();assert.equal(urlSeen,'/search/?s=dr.%20no');
+ assert.equal(a.type('Dr Strange 2007')[0],'980042');
+ a.searchFilters.year=2016;assert.deepEqual([...a.type('dr s')],['33242']);a.searchFilters.year=0;
  assert(!a.collectionFor('980041'));assert(!a.collectionFor('980042'));
  for(const [term,id] of [['Avengers 1998','980041'],['Dr Strange 2','5677502'],['Infinity War','1309123'],['Endgame','2044987'],['Avengers 2','22321'],['Star Wars Episode 4','21358'],['Bond 25','5634239']]){
   assert.equal(a.type(term)[0],id,term)

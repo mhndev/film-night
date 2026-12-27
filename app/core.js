@@ -32,7 +32,9 @@ const titleTokens=new Map();
 function titleParts(name){
  if(titleTokens.has(name))return titleTokens.get(name);
  const t=words(name),v=t.replace(/^(the|an|a) /,'');
- const parts={t,n:v.replace(/ /g,''),w:v.split(' '),flat:t.replace(/ /g,'')};
+ // Alternate spellings for complete words only. Keep Dragon and Drive intact.
+ const alternate=/\b(?:dr|doctor) /.test(t)?t.replace(/\b(dr|doctor) /g,(_,word)=>word==='dr'?'doctor ':'dr '):'';
+ const parts={t,alternate,n:v.replace(/ /g,''),w:v.split(' '),flat:t.replace(/ /g,'')};
  if(titleTokens.size>=18000)titleTokens.delete(titleTokens.keys().next().value);
  titleTokens.set(name,parts);return parts
 }
@@ -65,6 +67,8 @@ function matchScore(term,f,literalOnly=false,aliases=titleAliases){
  const qTitle=year&&raw.length>4?raw.slice(0,-5):raw;
  if(year&&year[1]===f.year&&raw.length===4)return 1100;
  let score=Math.max(titleScore(qTitle,f.name,literalOnly),titleScore(qTitle,f.fa,literalOnly));
+ const alternate=titleParts(f.name).alternate;
+ if(alternate)score=Math.max(score,titleScore(qTitle,alternate,literalOnly));
  for(const names of [aliases[f.id],f.aliases]){
   if(names)for(const name of names)score=Math.max(score,titleScore(qTitle,name,literalOnly))
  }
@@ -78,11 +82,12 @@ function isAlias(term,f,aliases=titleAliases){
 function rankTitles(term,pool,films,aliases,hits,ids=[]){
  const remote=new Set(ids);
  // Keep spelling suggestions behind literal matches, even for higher-rated films.
- const year=words(term).match(/ ((?:19|20)\d{2})$/)?.[1];
+ const raw=words(term),year=raw.match(/ ((?:19|20)\d{2})$/)?.[1];
  const family=new Set(hits);
  const scores=pool.map(id=>{
   const f=films[id],match=family.has(id)?1300:matchScore(term,f,false,aliases);
-  const tier=family.has(id)?4:match>=1160&&isAlias(term,f,aliases)?3:match&&matchScore(term,f,true,aliases)?(year&&year===f.year?3:2):1;
+  const honorific=raw==='dr'&&/^(?:dr|doctor) /.test(words(f.name));
+  const tier=family.has(id)?4:(honorific||match>=1160&&isAlias(term,f,aliases))?3:match&&matchScore(term,f,true,aliases)?(year&&year===f.year?3:2):1;
   return {id,match,tier,rating:Number(f.rating)||0,rank:f.rank||Number.MAX_SAFE_INTEGER}
  });
  const matches=scores.filter(item=>item.match>0);
@@ -102,6 +107,18 @@ function lookupFamily(term,familyKeys,filmFamilies,films,terminator){
   if(!n)continue;
   const index=n[1]-1,id=entry.ids[entry.numbers?.[index]??index];
   if(id)return {alias:entry.alias,ids:[id]}
+ }
+ // Recognize an abbreviated collection as soon as its next word starts.
+ // Keep other matches in the results, including other films that start with Dr.
+ const prefix=key.match(/^(dr|doctor)([a-z]+?)([1-9]\d?)?$/);
+ if(prefix){
+  const root='doctor'+prefix[2];
+  const candidates=familyKeys.filter(entry=>entry.key.startsWith(root));
+  if(candidates.length===1){
+   const entry=candidates[0],part=prefix[3];
+   if(!part)return entry;
+   if(entry.ids[part-1])return {alias:entry.alias,ids:[entry.ids[part-1]]}
+  }
  }
  // Specific sequel names and explicit years take precedence over a typo.
  if(/\d$/.test(key))return;

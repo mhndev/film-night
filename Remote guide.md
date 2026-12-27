@@ -135,6 +135,8 @@ A recognized collection comes first. Titles matching the typed text appear ahead
 
 From the top row of letters, press **Up**. Select **IMDb**, type, genre or year and press **OK**. Choose a value with **Up** or **Down** and confirm with **OK**. When choosing a year, **Left** and **Right** jump by ten years. **Reset filters** keeps your title and removes all filters, including Director and Producer. When filters hide every result, look for this shortcut in place of **Results**. **Clear all** clears the title and filters together.
 
+Type **DR S** to see both live-action *Doctor Strange* films first. **DRST** works without a space. **DR STR 2** jumps to the sequel in search. To distinguish different releases, try **Dr Strange 2016**.
+
 Try **homealone** without spaces. Search also recognizes collection names such as **Star Wars**, **James Bond** or **007**, **Marvel** or **MCU**, **Criterion**, **Mountains**, **Animals** and **National Theatre Live**. Search ranks the loaded titles by IMDb rating. Open **Lists** for the original website order. Movie details show nearby list entries if there is no separate film collection. Use **Back** and scroll down for more.
 
 To find films or shows by a person, start with an empty title.

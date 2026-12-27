@@ -127,5 +127,9 @@ test('native catalog search uses the shared ranking, numeric aliases and typo ru
  assert.equal(results('Termintaor')[0],results('Terminator')[0]);
  assert.equal(results('Seven')[0],'21381');
  assert.equal(results('Rocky')[0],'16067');
+ for(const term of ['dr s','dr.st','drstr','doctor st','DR STRANGE'])assert.deepEqual(results(term).slice(0,2),['33242','5677502'],term);
+ assert.equal(results('dr str 2')[0],'5677502');
+ assert.equal(results('dr sleep')[0],'4617907');
+ assert.equal(results('doctor no')[0],'25226');
  assert.equal(results('Live Die Repeat')[0],'17629')
 });

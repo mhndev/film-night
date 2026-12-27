@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.33.1 — Find Doctor Strange while typing
+
+- Recognize **Dr** and **Doctor** as whole words in title searches. Both live-action films lead from **DR S** through **DR STRANGE**, even without spaces. **Dr Str 2** selects the sequel.
+- Use the full collection name for the website search and preserve literal film titles such as *Dr. No*.
+- Check every keystroke, backspace, a delayed set of unrelated results, release years and the shared native catalog search.
+
 ## 2.33.0 — Browse movie collections
 
 - Open **Movies → Collections** to browse [205 groups with 719 films](docs/collections.md). The 189 additions include Avengers, Doctor Strange, the Spider-Man series, James Bond and Iranian films.
