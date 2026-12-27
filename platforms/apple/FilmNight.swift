@@ -19,6 +19,8 @@ struct Playback: Identifiable {
     let id = UUID()
 }
 struct Cinema: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var advanced = false
     @State private var player: AVPlayer
     init(_ url: URL) {
         let item = AVPlayerItem(url:url)
@@ -29,6 +31,23 @@ struct Cinema: View {
     }
     var body: some View {
         VideoPlayer(player:player).ignoresSafeArea()
+            .overlay(alignment:.topLeading) {
+                if ProcessInfo.processInfo.arguments.contains("-verifyPlayback") {
+                    Text(advanced ? "Playback advanced" : "Opening clip")
+                        .accessibilityIdentifier(advanced ? "clip.advanced" : "clip.opening")
+                        .padding(24)
+                        .task {
+                            while !Task.isCancelled {
+                                if player.currentTime().seconds > 1 {
+                                    advanced = true
+                                    return
+                                }
+                                try? await Task.sleep(for:.milliseconds(200))
+                            }
+                        }
+                }
+            }
+            .onExitCommand { dismiss() }
             .onAppear { player.play() }.onDisappear { player.pause() }
     }
 }
@@ -76,6 +95,7 @@ struct Strip: View {
 
 struct Library: View {
     let catalog: Catalog
+    @FocusState private var testFocused:Bool
     @State private var query=""
     @State private var playback:Playback?
     @AppStorage("savedIDs") private var saved=""
@@ -86,7 +106,7 @@ struct Library: View {
                     HStack {
                         Text("FILM NIGHT").font(.title.bold()).foregroundStyle(Color.red)
                         Spacer()
-                        Button("Test player") { playback=Playback(url:Catalog.resource("test.mp4")) }
+                        Button("Test player") { playback=Playback(url:Catalog.resource("test.mp4")) }.focused($testFocused)
                         Button("Clear session") { Site.shared.forget() }
                     }
                     TextField("Search movies and series", text:$query)
@@ -106,7 +126,7 @@ struct Library: View {
                 }.padding(52)
             }
             .navigationDestination(for:Title.self) { item in Detail(item:item,catalog:catalog) }
-            .fullScreenCover(item:$playback) { Cinema($0.url) }
+            .fullScreenCover(item:$playback, onDismiss:{testFocused=true}) { Cinema($0.url) }
         }
     }
 }

@@ -16,7 +16,14 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - run: bash scripts/test-tvos.sh
+      - name: Save simulator diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tvos-remote-failure
+          path: dist/apple-tests/Logs/Test/*.xcresult
+          retention-days: 5
