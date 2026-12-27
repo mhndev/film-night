@@ -4,7 +4,9 @@
 
 In **Movies → Collections**, choose a poster to open the first film. Press **Down** to browse the rest in release order. **OK** opens the selected film and **Back** returns to the poster you started from. Search also understands shortcuts such as **TMNT**, **Turtle Ninja**, **RE**, **RE animated**, **Dr Strange 2**, **Infinity War**, **Bond 25** and **Star Wars Episode 4**.
 
-This index lists 206 reviewed collections and 732 films in version 2.33.3. Titles link to the movie site, which may require sign-in. A listing can appear before playback is available. Additional numbered sequels and live site playlists may appear on the TV.
+Version 2.35.0 has 206 collections with 732 indexed films, plus the Zorro collection that the TV web app looks up on demand. The Zorro links below go to Sony Pictures for identification. Other titles link to the movie site, which may require sign-in. A listing can appear before playback is available. Additional numbered sequels and live site playlists may appear on the TV.
+
+[![The Zorro card at the end of Movies → Collections](zorro.png)](zorro.png)
 
 | Collection | Films in release order |
 | --- | --- |
@@ -214,3 +216,4 @@ This index lists 206 reviewed collections and 732 films in version 2.33.3. Title
 | Wreck-It Ralph | [Wreck-It Ralph](https://lisa.andrei-tarkovsky.net/post/film/20476/wreck-it-ralph/) (2012) · [Ralph Breaks the Internet](https://lisa.andrei-tarkovsky.net/post/film/1320826/ralph-breaks-the-internet/) (2018) |
 | X-Men | [X-Men](https://lisa.andrei-tarkovsky.net/post/film/22263/x-men/) (2000) · [X2: X-Men United](https://lisa.andrei-tarkovsky.net/post/film/22266/x2-x-men-united/) (2003) · [X-Men: The Last Stand](https://lisa.andrei-tarkovsky.net/post/film/22269/x-men-the-last-stand/) (2006) · [X-Men: First Class](https://lisa.andrei-tarkovsky.net/post/film/15648/x-men-first-class/) (2011) · [X-Men: Days of Future Past](https://lisa.andrei-tarkovsky.net/post/film/13558/x-men-days-of-future-past/) (2014) · [X-Men: Apocalypse](https://lisa.andrei-tarkovsky.net/post/film/31650/x-men-apocalypse/) (2016) · [X-Men: Dark Phoenix](https://lisa.andrei-tarkovsky.net/post/film/1547172/x-men-dark-phoenix/) (2019) |
 | Zootopia | [Zootopia](https://lisa.andrei-tarkovsky.net/post/film/31059/zootopia/) (2016) · [Zootopia 2](https://lisa.andrei-tarkovsky.net/post/film/5733920/zootopia-2/) (2025) |
+| Zorro | [The Mask of Zorro](https://www.sonypictures.com/movies/themaskofzorro) (1998) · [The Legend of Zorro](https://www.sonypictures.com/movies/thelegendofzorro) (2005) |

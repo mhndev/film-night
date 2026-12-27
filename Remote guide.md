@@ -43,7 +43,7 @@ In mixed rows, **Site** labels the provider’s suggestions and **Genre** labels
 
 ## Watch a film collection
 
-1. Choose **Movies → Collections** to see [all 206 collections](docs/collections.md). Each poster shows the number of films. Or search for **Avengers**, **Dr Strange**, **Rocky** or **Batman**. Open a movie with **OK**. A red border marks the current movie in **In this collection**.
+1. Choose **Movies → Collections** to see [all 207 collections](docs/collections.md). Each poster shows the number of films. Or search for **Avengers**, **Dr Strange**, **Rocky** or **Batman**. Open a movie with **OK**. A red border marks the current movie in **In this collection**.
 2. Press **Down** to highlight the next movie in release order. On the final film, Down highlights the previous one. Move **Left** or **Right** to browse the white outline.
 3. Press **OK** for that movie’s details. **Play** or **Resume** is selected. Press **Up** from the poster row to get back to the current movie’s controls. **Back** from details returns to your original poster.
 
@@ -136,6 +136,8 @@ From the featured movie on Home, press **Up**, **Left**, then **OK** to open Sea
 A recognized collection comes first. Titles matching the typed text appear ahead of spelling suggestions. Each group uses **highest IMDb rating first**, with the IMDb Top 250 position breaking ties when available. Adding a year gives priority to matching releases.
 
 From the top row of letters, press **Up**. Select **IMDb**, type, genre or year and press **OK**. Choose a value with **Up** or **Down** and confirm with **OK**. When choosing a year, **Left** and **Right** jump by ten years. **Reset filters** keeps your title and removes all filters, including Director and Producer. When filters hide every result, look for this shortcut in place of **Results**. **Clear all** clears the title and filters together.
+
+Choose **Zorro** at the end of **Movies → Collections**, or type **Zoro**, **Zorro** or **زورو**. The app looks for the 1998 and 2005 films using your movie-site sign-in. **Zoro 2** prioritizes *The Legend of Zorro*. If only one matches, it opens directly. Press **Back** to cancel a lookup. If the site returns no matching film, check your sign-in and choose **Try again**.
 
 Search **TMNT**, **Ninja Turtles** or **Turtle Ninja** for the same 11 titles. **TMNT 1990**, **TMNT 2007** and **TMNT 2014** pick specific releases. The collection includes animated features, crossovers and the [Chrome Alone 2 short](https://www.mikrosanimation.com/en/project/teenage-mutant-ninja-turtles-chrome-alone-2-lost-in-new-jersey/).
 

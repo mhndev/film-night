@@ -80,7 +80,7 @@ const rocky=['16067','27997','27996','27999','27995','27998'];
  }
  a.changePage(3);for(let n=0;n<6;n++)a.move(39);
  assert.equal(act(),'filter:6');a.action(act());
- assert.equal(a.results().length,206);assert(d.querySelectorAll('.grid .poster').length<=84);
+ assert.equal(a.results().length,207);assert(d.querySelectorAll('.grid .poster').length<=84);
  const index=a.results().indexOf('9014');a.focus(index);a.action(act());
  assert.equal(act(),'play:9014');a.move(40);a.move(39);assert.equal(act(),'chapter:1309123');
  a.action(act());assert.equal(act(),'play:1309123');a.back();assert.equal(act(),'card:'+index+':9014');

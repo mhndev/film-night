@@ -127,9 +127,93 @@ filmFamily('Lethal Weapon',['Lethal Weapon','اسلحه مرگبار'],[
 for(const [name,aliases,items] of moreFilmFamilies){
  filmFamily(name,[name,...aliases],items.map(([id,title,year,rating,art,slug,codes,size])=>[id,title,year,rating,art,null,slug,codes,size]))
 }
+// Some collections have known releases but no verified provider IDs in the
+// bundle. Keep their browse keys separate from playable, saveable film IDs.
+const lookupCollections=[{
+ key:'zorro',name:'Zorro',aliases:['zor','zoro','zorr','zorro','زورو'],
+ parts:[
+  {title:'The Mask of Zorro',year:'1998',aliases:['نقاب زورو','ماسک زورو']},
+  {title:'The Legend of Zorro',year:'2005',aliases:['افسانه زورو']}
+ ]
+}];
+function releaseKey(text){return norm(text).replace(/^the/,'').replace(/zoro$/,'zorro')}
+function releaseIndex(group,f){
+ if(f?.kind!=='film'||!/^\d+$/.test(f.id)||!f.path?.startsWith('/post/film/'+f.id+'/')||familyById.has(f.id))return -1;
+ return group.parts.findIndex(p=>{
+  if(String(f.year)!==p.year)return false;
+  const keys=[p.title,...p.aliases].map(releaseKey);
+  return [f.name,...(f.aliases||[]),f.path.split('/')[4]].some(name=>keys.includes(releaseKey(name)))
+ })
+}
+function matchedReleases(group,extra=[]){
+ const slots=group.parts.map(()=>new Map());
+ for(const f of [...Object.values(films),...extra]){
+  if(films[f.id]&&films[f.id].kind!=='film')continue;
+  const index=releaseIndex(group,f);
+  if(index>=0)slots[index].set(f.id,f)
+ }
+ // Don't choose between duplicate editions without an unambiguous ID.
+ return slots.map(slot=>slot.size===1?slot.values().next().value:null)
+}
+function lookupCollectionTerm(term){
+ const key=norm(term);
+ for(const group of lookupCollections){
+  const part=group.parts.findIndex((p,i)=>
+   group.aliases.some(a=>key===a+(i+1)||key===a+p.year)||
+   [p.title,...p.aliases].some(name=>releaseKey(name)===releaseKey(term)));
+  if(part<0&&!group.aliases.includes(key))continue;
+  const slots=matchedReleases(group);
+  const hits=part<0?slots:[slots[part]];
+  return {group,query:group.key,ids:hits.filter(Boolean).map(f=>f.id)}
+ }
+}
+// Reuse the search cache. Try full titles only for missing chapters. Only
+// adopt exact film matches, and never replace the panel after the viewer left.
+async function resolveCollection(group,current,broad=false){
+ let slots=matchedReleases(group);
+ if(!tvPlatform.connected()||slots.every(Boolean))return slots;
+ const search=async term=>(await fetchCatalog('/search/?s='+encodeURIComponent(term.toLowerCase()),true)).items;
+ const candidates=[];
+ if(!broad){
+  candidates.push(...await search(group.key));
+  if(!current())return [];
+  slots=matchedReleases(group,candidates)
+ }
+ const extra=await Promise.all(group.parts.map(async(p,i)=>{
+  if(slots[i])return [];
+  try{return await search(p.title)}catch(_){return []}
+ }));
+ if(!current())return [];
+ slots=matchedReleases(group,candidates.concat(...extra));
+ adopt(slots.filter(f=>f&&!films[f.id]));
+ return slots
+}
+async function openLookupCollection(group,play=false,retry=false){
+ if(retry){
+  for(const term of [group.key,...group.parts.map(p=>p.title)]){
+   searchCache.delete('/search/?s='+encodeURIComponent(term.toLowerCase()))
+  }
+ }
+ box('collectionLookup',group.name,'Checking the movie site…',button('back','Cancel'));
+ const panel=overlay.firstElementChild;
+ const current=()=>modal==='collectionLookup'&&overlay.firstElementChild===panel;
+ let slots=matchedReleases(group),message='';
+ try{slots=await resolveCollection(group,current)}
+ catch(e){message=e.message.startsWith('Sign in')?'Sign in from your profile to check this collection.':'Could not reach the movie site.'}
+ if(!current())return;
+ const first=slots.find(Boolean);
+ if(!first){
+  box('collectionLookup',group.name,message||'No matching films found. Check your connection and sign-in.',button('retryCollection:'+group.key,'Try again')+button('back','Back'));
+  return
+ }
+ if(!slots.every(Boolean))notify('Only one matching film found');
+ if(play)return action('play:'+first.id);
+ details(first.id,0,true)
+}
+
 // Use the first release as the entry point even when a later film supplies the cover.
 const sortName=f=>f.name.replace(/^(?:The|A|An) /,'');
-const collectionPosters=filmFamilies.slice().sort((a,b)=>sortName(a).localeCompare(sortName(b),'en')).map(f=>f.ids[0]);
+const collectionPosters=filmFamilies.concat(lookupCollections).sort((a,b)=>sortName(a).localeCompare(sortName(b),'en')).map(f=>f.key||f.ids[0]);
 
 // Keep the site's word boundaries for lookup, even when the viewer skips Space.
 const familyKeys=filmFamilies.flatMap(family=>family.aliases.map(alias=>({alias,key:norm(alias),ids:family.ids})));
@@ -149,7 +233,7 @@ for(const [query,prefixes] of quickFamilies){
 }
 // Star Wars episode numbers follow story order. Its strip still follows release order.
 for(const entry of familyKeys)if(entry.ids===familyById.get('21358').ids)entry.numbers=[3,4,5,0,1,2,6,7,8];
-function familyQuery(term){return lookupFamily(term,familyKeys,filmFamilies,films,familyById.get('23988').ids)}
+function familyQuery(term){return lookupCollectionTerm(term)||lookupFamily(term,familyKeys,filmFamilies,films,familyById.get('23988').ids)}
 function familyHits(term){return familyQuery(term)?.ids||[]}
 // Group other numbered films only when the loaded catalog has an unambiguous
 // original and distinct, chronologically consistent sequels.
@@ -163,6 +247,12 @@ function collectionFor(id,extra=[]){
  if(familyById.has(id))return familyById.get(id);
  const film=films[id];
  if(film.kind!=='film'||!film.year)return;
+ const group=lookupCollections.find(g=>releaseIndex(g,film)>=0);
+ if(group){
+  const slots=matchedReleases(group,extra);
+  if(slots.every(Boolean)&&slots.some(f=>f.id===id))return {name:group.name,ids:slots.map(f=>f.id)};
+  return
+ }
  const {root}=numberedFilm(film),key=sequelKey(root);
  if(key.length<3)return;
  const parts=[];
@@ -210,6 +300,13 @@ async function findSequels(id,panel,previous){
  const stillOpen=()=>modal==='detail'&&detailId===id&&panel===overlay.firstElementChild&&!movie;
  try{
   if(familyById.has(id))return await fillFamilyArt(familyById.get(id),stillOpen,panel);
+  const group=lookupCollections.find(g=>releaseIndex(g,film)>=0);
+  if(group){
+   if(previous)return;
+   await resolveCollection(group,stillOpen);
+   if(stillOpen()&&collectionFor(id))details(id,mx,true);
+   return
+  }
   const root=numberedFilm(film).root,key=sequelKey(root);
   if(key.length<3||key.length>80||/^\d+$/.test(key))return;
   const {items}=await fetchCatalog('/search/?s='+encodeURIComponent(root.toLowerCase()),true);

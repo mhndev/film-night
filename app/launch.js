@@ -32,6 +32,12 @@ function poster(id,slot){
  const f=films[id],p=progress[id],pct=p&&p.duration?Math.min(100,p.at/p.duration*100):0;
  const rowName=page===1?rows[String(slot).split('-')[0]]?.name:filters[filter];
  if(page===3&&rowName==='Collections'){
+  const group=lookupCollections.find(g=>g.key===id);
+  if(group){
+   const cover=matchedReleases(group).find(f=>f?.image);
+   const art=cover?'<img alt="" data-film="'+cover.id+'" data-art="'+safe(cover.image)+'">':'<span class="collectionInitial">'+safe(group.name[0])+'</span>';
+   return button('lookupCard:'+slot+':'+id,art+'<span class="score">'+group.parts.length+' films</span><strong class="caption">'+safe(group.name)+'</strong>','poster collectionCard',group.name)
+  }
   const family=familyById.get(id),cover=family.ids.find(v=>!films[v].remote||films[v].image)||id;
   return button('card:'+slot+':'+id,'<img alt="" data-film="'+cover+'" data-art="'+safe(artFor(cover))+'"><span class="score">'+family.ids.length+' films</span><strong class="caption">'+safe(family.name)+'</strong>','poster collectionCard',family.name)
  }
@@ -284,6 +290,10 @@ function action(a){
   pullChart();return
  }
  if(cmd==='page')return changePage(+v);
+ if(cmd==='lookupCard'||cmd==='retryCollection'){
+  if(cmd==='lookupCard'){zone='grid';x=+v}
+  return openLookupCollection(lookupCollections.find(g=>g.key===(id||v)),false,cmd==='retryCollection')
+ }
  if(cmd==='card'){
   if(page===1){const [r,c]=v.split('-');zone='rail';x=+c;y=+r}else{zone='grid';x=+v}
   if(onContinueRow())return action('resume:'+id);
@@ -442,6 +452,7 @@ document.addEventListener('keydown',e=>{
  if(k===13||k===32){e.preventDefault();if(!e.repeat)action(document.activeElement.dataset.act);return}
  if((k===415||k===10252)&&!e.repeat){
   e.preventDefault();let b=document.activeElement.dataset.act||'';
+  if(!modal&&b.startsWith('lookupCard:'))return openLookupCollection(lookupCollections.find(g=>g.key===b.split(':')[2]),true);
   if(modal==='similar'&&b.startsWith('recommend:'))chooseSimilar(b.split(':')[1],true);else if(modal==='episodes'||modal==='seasons')action(b);else if(modal==='detail')action('play:'+(b.startsWith('chapter:')?b.split(':')[1]:detailId));else if(!modal&&b.startsWith('card:'))action(onContinueRow()?b:'play:'+b.split(':')[2]);else if(!modal&&zone==='hero')action('play:'+pick().id)
  }
 });

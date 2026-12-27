@@ -285,6 +285,10 @@ async function runLookup(seq,term,more=''){
   const url=more||(term&&!yearOnly?query(primary):archiveQuery(args));
   const data=await fetchCatalog(url);if(!current())return;
   matchIDs=[...new Set(matchIDs.concat(adopt(data.items)))];nextSearch=data.next!==url?data.next:'';
+  if(family?.group&&!more&&args.kind!=='series'){
+   if(!modal)await resolveCollection(family.group,()=>current()&&!modal,true);
+   if(!current())return
+  }
   if(term&&!yearOnly&&!more&&!family&&primary.length>=4&&!data.items.some(f=>matchScore(term,f)>750)){
    // Try one distinctive word for incomplete multiword titles.
    let parts=words(primary).split(' ').filter(z=>z.length>=3&&!['the','and'].includes(z)).sort((a,b)=>b.length-a.length);

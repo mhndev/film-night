@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.35.0 — Zorro in Movies and Search
+
+- Add a Zorro card under **Movies → Collections** in the TV web app. Search also understands **Zoro**, **زورو** and **Zoro 2**.
+- Look for *The Mask of Zorro* (1998) and *The Legend of Zorro* (2005) on the movie site. Skip ambiguous matches, other adaptations and TV series.
+- Use the first available release when the site only lists one. Keep the card selected on return and ignore responses after Back.
+
 ## 2.34.0 — Spin-offs and originals in Similar
 
 - Prioritize 49 TV relationships and 11 pairs of film collections. Use the same Similar button to travel in either direction. Gold badges identify spin-offs, originals, prequels, sequels and crossovers.

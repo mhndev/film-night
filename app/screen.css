@@ -178,6 +178,7 @@ body.watching #overlay{background:#000}
 .picker{width:37vw}
 .picker .episodeList .btn{justify-content:flex-start;padding-left:1.6vw}
 .grid .poster .caption{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;font-size:1.07vw}
+.collectionInitial{display:flex;width:100%;height:100%;align-items:center;justify-content:center;font:italic 900 10vw Georgia,serif;color:#f8deb4;background:linear-gradient(145deg,#191526 33%,#901726 33.4%,#350d1c 68%,#130f1a 68.4%);text-shadow:0 .45vw .6vw #0c0811}
 .grid .collectionCard .caption{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;white-space:normal;line-height:1.16;background:linear-gradient(transparent,#101015ed 45%,#101015)}
 .find .poster .caption{font-size:1.12vw}
 .grid .poster .missing{object-fit:contain}
