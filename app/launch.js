@@ -49,7 +49,7 @@ function home(){
  function push(name,ids){if(ids.length)rows.push({name,ids})}
  push('Continue watching',last.filter(id=>progress[id]&&progress[id].at>=10));
  push('My List',saved);push('Favorites',favorites);
- for(const name of ['New releases','Popular series','New series','Iranian series',iranianMovies,...Object.keys(practiceRows),'Recent picks','Dubbed in Persian','Movie classics','Featured movies','Acclaimed series','Animation','Drama','Limited series','Spotlight'])push(name,liveFeeds[name]?orderedTitles(shelves[name],name):shelves[name]);
+ for(const name of ['New releases','Popular series','New series','Iranian series',iranianMovies,...Object.keys(practiceRows),'Recent picks','Movie classics','Featured movies','Acclaimed series','Animation','Drama','Limited series','Spotlight'])push(name,liveFeeds[name]?orderedTitles(shelves[name],name):shelves[name]);
  if(topIDs.length)rows.splice(rows.findIndex(r=>r.name==='New releases')+1,0,{name:'IMDb Top 250   ·   See all in Lists',ids:topIDs.slice(0,12)});
  stage.innerHTML='<div class="deckClip"><div id="deck"><section id="hero"></section>'+rows.map((r,j)=>'<section class="rail"><h2>'+safe(r.name)+'<span></span>'+(liveFeeds[r.name]?'<small class="feedCount" data-feed="'+safe(r.name)+'"></small>':practiceRows[r.name]?'<small class="practiceHint">← More '+practiceRows[r.name]+' series</small>':'')+'</h2><div class="track">'+(isMovieFeed(r.name)?'':r.ids.map((id,i)=>poster(id,j+'-'+i)).join(''))+'</div></section>').join('')+'</div></div>';
  hero();showArt.watch(stage);
@@ -99,7 +99,7 @@ function keyboard(){
 function pageGrid(){
  if(page===4){stage.innerHTML=collectionPage();grid();return}
  if(page===5){stage.innerHTML='<div class="page">'+chartMenu()+'</div>';grid();return}
- filters=page===2?['All','Popular series','New series','Acclaimed series','Limited series','Iranian series']:['All','New releases','Movie classics','Animation',iranianMovies,'Dubbed in Persian','Drama'];
+ filters=page===2?['All','Popular series','New series','Acclaimed series','Limited series','Iranian series']:['All','New releases','Movie classics','Animation',iranianMovies,'Drama'];
  const results='<div class="gridbox"><div class="grid"></div></div>';
  stage.innerHTML='<div class="page">'+(page===0?optionsBar()+'<div class="find"><div><div class="query">'+ico('search')+'<span dir="auto"></span></div><div class="keyboard"></div></div><div><h2 class="gridTitle"></h2>'+results+'</div></div>':'<h1>'+pages[page]+(page===2||page===3&&isMovieFeed(filters[filter])?'<small id="showCount"></small>':'')+'</h1>'+(page===4?'':'<div class="filters">'+filters.map((s,i)=>button('filter:'+i,safe(s),'chip'+(i===filter?' chosen':''))).join('')+(page===2?button('sortShows','Sort · '+orderLabel(filters[filter])+'  ▾','chip sortShows'):'')+'</div>')+results)+'</div>';
  if(page===0){keyboard();if(q.trim()!==matchTerm)rescan()}

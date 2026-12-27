@@ -20,6 +20,11 @@ for(const [feed,id] of [[c,7000000],[f,7100000]]){
 }
 for(let n=1;n<=25;n++)catalog.set(f.archive(n),page(n===1?7100000:7200000+n*8,8,n<25?f.archive(n+1):''));
 (async()=>{
+ assert(!a.rows.some(row=>row.name==='Dubbed in Persian'));
+ a.changePage(3);
+ assert.deepEqual([...d.querySelectorAll('.filters button')].map(b=>b.textContent),['All','New releases',classic,animation,'Iranian movies','Drama']);
+ for(const id of ['5744605','5745560','5729853','5735088','5743554','5744265','5744491','5738478'])assert(a.view.includes(id));
+ a.changePage(1);
  assert.equal(c.base,'/archive/playlist/show/top-100-classic-movies/');
  assert.equal(f.base,'/archive/playlist/show/top-100-animation-movies/');
  assert.match(f.archive(2),/advancedSearch\/2\/\?genre=3&.*country=all.*type=film.*order=votes/);

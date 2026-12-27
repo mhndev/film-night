@@ -1,5 +1,9 @@
 # Film Night change history
 
+## 2.21.1 — Simpler movie browsing
+
+- Remove the Dubbed in Persian category from Home and Movies. All eight films remain available in other collections. Audio choices are unchanged.
+
 ## 2.21.0 — Movie classics and Animation
 
 - Keep the original eight classics and eleven animated films. Merge the site's daily charts by film ID and continue into the animation archive as the viewer scrolls.

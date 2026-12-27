@@ -24,7 +24,7 @@ The original picks appear immediately on first use. The TV saves the lists and c
 2. Press **Down** to browse the grid. Press **OK** on a poster, then choose **Play**. **Back** from details returns to that poster.
 3. To change the order, press **OK** on the active **Iranian movies** filter or **Left** on its first Home poster. Choose **Popularity** (most IMDb votes), **Highest IMDb rating**, either year order or **Title · A–Z**. This choice only affects Iranian movies.
 
-The TV loads the site's Iran listings in the background. A **+** beside the count means more pages are available. You can start watching right away. The download pauses during playback and saves progress on the TV. Try searching for **جدایی**, **A Separation** or **Children of Heaven**. The separate **Dubbed in Persian** row also features films made in other countries.
+The TV loads the site's Iran listings in the background. A **+** beside the count means more pages are available. You can start watching right away. The download pauses during playback and saves progress on the TV. Try searching for **جدایی**, **A Separation** or **Children of Heaven**. To hear Persian audio, choose a dubbed version when one is available.
 
 ## Practice English or German
 
