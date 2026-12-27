@@ -178,6 +178,7 @@ body.watching #overlay{background:#000}
 .picker{width:37vw}
 .picker .episodeList .btn{justify-content:flex-start;padding-left:1.6vw}
 .grid .poster .caption{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;font-size:1.07vw}
+.grid .collectionCard .caption{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;white-space:normal;line-height:1.16;background:linear-gradient(transparent,#101015ed 45%,#101015)}
 .find .poster .caption{font-size:1.12vw}
 .grid .poster .missing{object-fit:contain}
 

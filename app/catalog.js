@@ -392,7 +392,7 @@ function loadPosters(){
 function artFor(id){
  const f=films[id];
  if(!f.remote)return 'art/'+id+'.webp';
- return f.image||(f.kind==='series'?fallbackTitle(id):'icon.png')
+ return f.image||fallbackTitle(id)
 }
 function rememberTitles(){
  const extra={};
@@ -410,6 +410,10 @@ function reloadTitles(){
 document.addEventListener('error',e=>{
  let el=e.target;
  if(el.tagName!=='IMG'||el.dataset.retry||el.classList.contains('sharpArt'))return;
+ // Some sizes return HTML even for a valid poster. Retry only known site variants.
+ if(el.dataset.film&&el.src.startsWith(site+'/img/236-346/')&&/\/[a-f0-9]{32}\.jpg\.webp$/.test(el.src)){
+  el.src=el.src.replace('/236-346/','/354-519/');return
+ }
  el.dataset.retry=1;
  if(el.dataset.film){el.src=fallbackTitle(el.dataset.film);return}
  if(el.dataset.show){el.src=fallbackTitle(el.dataset.show);return}

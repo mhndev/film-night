@@ -31,6 +31,10 @@ function listButton(id){let yes=saved.includes(id);return button('save:'+id,ico(
 function poster(id,slot){
  const f=films[id],p=progress[id],pct=p&&p.duration?Math.min(100,p.at/p.duration*100):0;
  const rowName=page===1?rows[String(slot).split('-')[0]]?.name:filters[filter];
+ if(page===3&&rowName==='Collections'){
+  const family=familyById.get(id),cover=family.ids.find(v=>!films[v].remote||films[v].image)||id;
+  return button('card:'+slot+':'+id,'<img alt="" data-film="'+cover+'" data-art="'+safe(artFor(cover))+'"><span class="score">'+family.ids.length+' films</span><strong class="caption">'+safe(family.name)+'</strong>','poster collectionCard',family.name)
+ }
  const byYear=(page===2||page===3&&isMovieFeed(rowName)||page===1&&liveFeeds[rowName])&&['newest','oldest'].includes(orderFor(rowName)[0]);
  const tip=page===1&&practiceRows[rowName]?practiceTips[id]:null;
  const badge=tip?'<span class="score practice">'+safe(tip.topic)+'</span>':byYear&&f.year?'<span class="score year">'+safe(f.year)+'</span>':f.rating?'<span class="score">★ '+f.rating+'</span>':'';
@@ -64,6 +68,7 @@ function selectResults(){
  if(page===2)return orderedTitles(filter?shelves[filters[filter]]:allShows(),filters[filter]);
  if(!filter)return allMovies();
  const name=filters[filter];
+ if(name==='Collections')return collectionPosters;
  return isMovieFeed(name)?orderedTitles(shelves[name],name):shelves[name].filter(id=>films[id].kind==='film');
 }
 // Keep only a few screens of posters mounted for large film collections.
@@ -110,7 +115,7 @@ function keyboard(){
 function pageGrid(){
  if(page===4){stage.innerHTML=collectionPage();grid();return}
  if(page===5){stage.innerHTML='<div class="page">'+chartMenu()+'</div>';grid();return}
- filters=page===2?['All','Popular series','New series','Acclaimed series','Limited series','Iranian series']:['All','New releases','Movie classics','Animation',iranianMovies,'Drama'];
+ filters=page===2?['All','Popular series','New series','Acclaimed series','Limited series','Iranian series']:['All','New releases','Movie classics','Animation',iranianMovies,'Drama','Collections'];
  const results='<div class="gridbox"><div class="grid"></div></div>';
  stage.innerHTML='<div class="page">'+(page===0?optionsBar()+'<div class="find"><div><div class="query">'+ico('search')+'<span dir="auto"></span></div><div class="keyboard"></div></div><div><h2 class="gridTitle"></h2>'+results+'</div></div>':'<h1>'+pages[page]+(page===2||page===3&&isMovieFeed(filters[filter])?'<small id="showCount"></small>':'')+'</h1>'+(page===4?'':'<div class="filters">'+filters.map((s,i)=>button('filter:'+i,safe(s),'chip'+(i===filter?' chosen':''))).join('')+(page===2?button('sortShows','Sort · '+orderLabel(filters[filter])+'  ▾','chip sortShows'):'')+'</div>')+results)+'</div>';
  if(page===0){keyboard();if(q.trim()!==matchTerm)rescan()}
@@ -216,7 +221,7 @@ function details(id,i=0,checked=false){
  const tags=f.kind==='film'?genres.filter(g=>similarGenres(f).includes(g[1])).slice(0,2).map(g=>g[0]).join(' · '):'';
  const actions=button('play:'+id,ico('play')+(f.kind==='series'?'Seasons':resumable(p)?'Resume':'Play'),'btn strong')+
   listButton(id)+favoriteButton(id)+button('similar',similarLabel(f))+button('back','Back');
- const cover='<img class="cover" alt="" '+posterAttribute(id)+(f.kind==='film'?'data-film="'+id+'" ':'')+'src="'+safe(artFor(id))+'">';
+ const cover='<img class="cover" alt="" '+posterAttribute(id)+'src="'+safe(artFor(id))+'">';
  const alias=page===0&&isAlias(q,f)?[...(titleAliases[id]||[]),...(f.aliases||[])].find(a=>norm(a)===norm(q)):null;
  const body=cover+'<div class="info"><div class="cap"><i></i>'+safe(!family&&tags?tags:label)+'</div>'+title(f)+meta(info,!!family||f.kind==='film')+
   (alias||f.fa?'<p class="note" dir="auto">'+safe(alias?'Also known as '+alias:f.fa)+'</p>':'')+
@@ -287,7 +292,7 @@ function action(a){
  if(cmd==='sortBy')return applyShowOrder(+v);
  if(cmd==='filter'){
   if((page===2||page===3&&isMovieFeed(filters[filter]))&&filter===+v&&zone==='filter')return sortMenu();
-  filter=x=+v;zone='filter';render();return}
+  filter=x=+v;zone='filter';render();if(filters[filter]==='Collections')go('grid');return}
  if(cmd==='key'){
   x=currentKeys.indexOf(v);zone='keys';
   if(v==='hide')return changePage(1);

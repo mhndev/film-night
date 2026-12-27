@@ -4,7 +4,7 @@
 
 The acceptance test was simple. Turn off the development computer, sit on the sofa, find a movie with the remote and play it with sound. Then press Back and land on the poster you chose. Several prototypes passed one part of that test and failed another.
 
-These notes cover the decisions through version 2.32.0. The physical reference was a Samsung QN90F reporting Tizen 10.0. The earliest experiments predate the first Git snapshot. For later changes the links below point to code, repeatable checks and release notes. Measurements describe individual runs.
+These notes cover the decisions through version 2.33.0. The physical reference was a Samsung QN90F reporting Tizen 10.0. The earliest experiments predate the first Git snapshot. For later changes the links below point to code, repeatable checks and release notes. Measurements describe individual runs.
 
 | What went wrong | Start here |
 | --- | --- |
@@ -154,6 +154,10 @@ Choosing a director or producer checks the credit for that role. A mention in a 
 | Find the next installment | **In this collection** uses reviewed IDs in release order and can discover numbered sequels | Ambiguous remakes, missing parts or renamed sequels can prevent automatic grouping |
 | Explore the site's lists | **Lists** uses playlist membership and site order. Search can use the same list by name | Many playlists group genres or rankings. A playlist count cannot tell you the number of franchises |
 | Find another film with a similar feel | **Similar movies** requests the site's suggestions and excludes recognized siblings | After an empty response, failure or timeout, matching genres from the TV catalog can supply alternatives |
+
+A search for *The Avengers* also returned a 1998 film. *Doctor Strange* could mean an animated film from 2007. The 2.33.0 update uses [reviewed movie-site IDs](collections.md) to keep those releases separate. We used [Wikidata](https://www.wikidata.org/) as a discovery aid during development. The packaged index works without a runtime Wikidata request. Search terms alone still miss some films and the listings can change.
+
+Some image sizes returned an HTML page with HTTP 200. If a standard poster fails to decode, the app tries a larger size from the same site, then displays the title. For missing artwork it checks the collection name and up to two film names when details open. Late replies cannot move focus or replace a new panel.
 
 At 2.26.0 the app included 16 reviewed franchises covering 76 films. The site directory check covered 21 movie playlists and two TV charts. These counts overlap. Opening another film can discover a collection on demand. The app checks one search page for an unambiguous original and consecutive numbered parts in chronological order.
 

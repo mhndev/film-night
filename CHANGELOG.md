@@ -1,5 +1,12 @@
 # Film Night change history
 
+## 2.33.0 — Browse movie collections
+
+- Open **Movies → Collections** to browse [205 groups with 719 films](docs/collections.md). The 189 additions include Avengers, Doctor Strange, the Spider-Man series, James Bond and Iranian films.
+- Search by collection, alias, episode or installment. Try **Dr Strange 2**, **Infinity War** or **Star Wars Episode 4**. Release order stays consistent on the film page.
+- Keep alternate versions and unrelated namesakes separate. Retry missing film posters and retain the selected card while artwork loads.
+- Share the index with the Apple TV catalog and load its rows lazily.
+
 ## 2.32.0 — Episode history, profiles and playback controls
 
 - Keep a separate bookmark and watched state per version. Import previous positions into Home. Use **Up** on Continue watching for more actions, including removal with Undo. Open the saved season directly.

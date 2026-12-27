@@ -25,7 +25,8 @@ const item=(id,name,kind='film')=>({id:String(id),name,kind,year:'2014',remote:t
  a.details('17629');assert.match(d.querySelector('.note').textContent,/Live Die Repeat/);
  a.move(39);a.move(39);a.move(39);assert.equal(act(),'similar');a.action(act());
  assert.match(d.querySelector('.cap').textContent,/Matching genres/);
- assert.equal(act(),'recommend:21236');a.move(39);a.move(40);
+ assert.equal(act(),'recommend:9014'); // The Avengers shares both action and sci-fi.
+ assert.deepEqual([...a.films['9014'].genres],[1,17]);a.move(39);a.move(40);
  const prev=act();assert.equal(d.querySelector('.suggestHeading strong').textContent,a.films[prev.split(':')[1]].name);
  a.action(prev);assert.equal(act(),prev.replace('recommend:','play:'));
  a.back();assert.equal(act(),prev);a.back();assert.equal(act(),'similar');a.back();

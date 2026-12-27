@@ -27,7 +27,7 @@ for(let n=1;n<=25;n++){
 (async()=>{
  assert(!a.rows.some(row=>row.name==='Dubbed in Persian'));
  a.changePage(3);
- assert.deepEqual([...d.querySelectorAll('.filters button')].map(b=>b.textContent),['All','New releases',classic,animation,'Iranian movies','Drama']);
+ assert.deepEqual([...d.querySelectorAll('.filters button')].map(b=>b.textContent),['All','New releases',classic,animation,'Iranian movies','Drama','Collections']);
  for(const id of ['5744605','5745560','5729853','5735088','5743554','5744265','5744491','5738478'])assert(a.view.includes(id));
  a.changePage(1);
  assert.equal(c.base,'/archive/playlist/show/top-100-classic-movies/');

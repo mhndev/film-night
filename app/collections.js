@@ -5,12 +5,13 @@ const filmFamilies=[],familyById=new Map();
 function filmFamily(name,aliases,entries){
  const family={name,aliases:aliases.map(words),ids:entries.map(e=>String(e[0]))};
  filmFamilies.push(family);
- for(const [number,title,year,rating,art,summary,siteSlug] of entries){
+ for(const [number,title,year,rating,art,summary,siteSlug,codes] of entries){
   const id=String(number);
   const slug=siteSlug||words(title.replace(/'/g,'')).replace(/ /g,'-');
   if(!films[id])films[id]={id,name:title,kind:'film',year:String(year),rating,remote:true,
-   path:'/post/film/'+id+'/'+slug+'/',image:site+'/img/236-346/'+art+'.jpg.webp',category:'Movie'};
+   path:'/post/film/'+id+'/'+slug+'/',image:art?site+'/img/236-346/'+art+'.jpg.webp':undefined,category:'Movie'};
   films[id].rating ||= rating;
+  if(codes?.length)films[id].genres ||= codes;
   if(summary)films[id].desc ||= summary;
   familyById.set(id,family)
  }
@@ -123,9 +124,18 @@ filmFamily('Lethal Weapon',['Lethal Weapon','اسلحه مرگبار'],[
  [28628,'Lethal Weapon 4',1998,6.6,'ba006e5130d18065199d2cc465a2b4ef']
 ]);
 
+for(const [name,aliases,items] of moreFilmFamilies){
+ filmFamily(name,[name,...aliases],items.map(([id,title,year,rating,art,slug,codes])=>[id,title,year,rating,art,null,slug,codes]))
+}
+// Use the first release as the entry point even when a later film supplies the cover.
+const sortName=f=>f.name.replace(/^(?:The|A|An) /,'');
+const collectionPosters=filmFamilies.slice().sort((a,b)=>sortName(a).localeCompare(sortName(b),'en')).map(f=>f.ids[0]);
+
 // Keep the site's word boundaries for lookup, even when the viewer skips Space.
 const familyKeys=filmFamilies.flatMap(family=>family.aliases.map(alias=>({alias,key:norm(alias),ids:family.ids})));
 familyKeys.unshift({alias:'jurassic world',key:'jurassicworld',ids:familyById.get('24579').ids.slice(3)});
+// Star Wars episode numbers follow story order. Its strip still follows release order.
+for(const entry of familyKeys)if(entry.ids===familyById.get('21358').ids)entry.numbers=[3,4,5,0,1,2,6,7,8];
 function familyQuery(term){return lookupFamily(term,familyKeys,filmFamilies,films,familyById.get('23988').ids)}
 function familyHits(term){return familyQuery(term)?.ids||[]}
 // Group other numbered films only when the loaded catalog has an unambiguous
@@ -160,16 +170,35 @@ function collectionFor(id,extra=[]){
  }
 }
 
+// Quietly fill gaps from the provider. Keep the existing DOM and remote focus.
+async function fillFamilyArt(family,stillOpen,panel){
+ const missing=family.ids.filter(v=>films[v].remote&&!films[v].image);
+ if(!missing.length)return;
+ const root=family.name.split(' (')[0];
+ const terms=new Set([root,...missing.slice(0,2).map(v=>films[v].name)]);
+ for(const term of terms){
+  if(!stillOpen()||document.hidden||missing.every(v=>films[v].image))return;
+  const {items}=await fetchCatalog('/search/?s='+encodeURIComponent(term.toLowerCase()),true);
+  if(!stillOpen())return;
+  for(const f of items){
+   if(f.kind!=='film'||!missing.includes(f.id)||!f.image||films[f.id].image)continue;
+   films[f.id].image=f.image;
+   for(const node of panel.querySelectorAll('img[data-film="'+f.id+'"]'))node.src=f.image
+  }
+ }
+}
+
 // Look up just the original title, without navigating away or delaying Play.
 // Reuse the search cache. Only adopt matching films, never the suggestions.
 function sequelKey(root){return words(root).replace(/^the /,'')}
 async function findSequels(id,panel,previous){
  const film=films[id];
- if(!tvPlatform.connected()||film.kind!=='film'||!film.year||familyById.has(id)||document.hidden)return;
- const root=numberedFilm(film).root,key=sequelKey(root);
- if(key.length<3||key.length>80||/^\d+$/.test(key))return;
+ if(!tvPlatform.connected()||film.kind!=='film'||!film.year||document.hidden)return;
  const stillOpen=()=>modal==='detail'&&detailId===id&&panel===overlay.firstElementChild&&!movie;
  try{
+  if(familyById.has(id))return await fillFamilyArt(familyById.get(id),stillOpen,panel);
+  const root=numberedFilm(film).root,key=sequelKey(root);
+  if(key.length<3||key.length>80||/^\d+$/.test(key))return;
   const {items}=await fetchCatalog('/search/?s='+encodeURIComponent(root.toLowerCase()),true);
   if(!stillOpen())return;
   const related=items.filter(f=>f.kind==='film'&&f.year&&!familyById.has(f.id)&&sequelKey(numberedFilm(f).root)===key);

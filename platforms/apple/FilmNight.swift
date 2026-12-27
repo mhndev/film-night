@@ -102,7 +102,7 @@ struct Library: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment:.leading,spacing:35) {
+                LazyVStack(alignment:.leading,spacing:35) {
                     HStack {
                         Text("FILM NIGHT").font(.title.bold()).foregroundStyle(Color.red)
                         Spacer()

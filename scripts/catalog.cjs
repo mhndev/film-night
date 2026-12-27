@@ -1,6 +1,6 @@
 // Export only the reviewed, packaged catalog. Never read a TV session or a website.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const source=['library','core','catalog','feeds','collections','discovery']
+const source=['library','core','catalog','feeds','franchises','collections','discovery']
  .map(n=>fs.readFileSync(path.join(__dirname,'..','app',n+'.js'),'utf8')).join('\n');
 const data=vm.runInNewContext(source+'\n;({films,shelves,filmFamilies,familyKeys,titleAliases})',{
  site:'https://lisa.andrei-tarkovsky.net',document:{addEventListener(){}}

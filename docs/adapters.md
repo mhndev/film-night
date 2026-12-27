@@ -35,6 +35,13 @@ The web app loads [platform.js](../app/platform.js) and a single local adapter b
 
 [Shared CI](../.github/workflows/tests.yml) runs the common tests and checks both hosted builds on pushes and pull requests.
 
+## What we tested in 2.33.0
+
+- All 43 local tests passed. The catalog checks covered 205 collections, 719 unique film IDs, aliases, release order, namesakes, missing art, focus and Back.
+- Chromium at 1440 × 810 showed the Collections grid, the five Avengers listings and the two Doctor Strange listings. Keyboard arrows and Enter exercised the remote actions.
+- All eight targets built and passed local package, staging or bundle checks. The Apple TV device and simulator bundles contained the same catalog as the shared export.
+- The Samsung QN90F installed the signed build and reported the app running and visible. Playback and physical remote controls were outside this check.
+
 ## What we tested in 2.32.0
 
 - The [shared checks](https://github.com/mhndev/film-night/actions/runs/52137187410) passed. Local builds and package checks covered all eight targets. Samsung confirmed the installed app was running and visible on the QN90F.

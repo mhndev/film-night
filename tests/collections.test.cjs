@@ -14,11 +14,31 @@ const item=(id,name,rating,year='2016',kind='film')=>({id:String(id),name,rating
 const rocky=['16067','27997','27996','27999','27995','27998'];
 (async()=>{
  a.changePage(0);
- assert.equal(a.filmFamilies.length,16);
+ assert.equal(a.filmFamilies.length,205);
  for(const family of a.filmFamilies){
   assert(family.ids.every((id,i)=>a.films[id].path.startsWith('/post/film/'+id+'/')&&(!i||a.films[id].year>=a.films[family.ids[i-1]].year)));
   for(const id of family.ids)assert.equal(a.collectionFor(id),family)
  }
+ assert.equal(new Set(a.filmFamilies.flatMap(f=>f.ids)).size,719);
+ const avengers=['9014','22321','1309123','2044987','5727718'],strange=['33242','5677502'];
+ for(const [term,expected] of [['avengers',avengers],['The Avengers',avengers],['اونجرز',avengers],['Dr. Strange',strange],['DoctorStrange',strange]]){
+  assert.deepEqual([...a.type(term)].slice(0,expected.length).sort(),expected.slice().sort(),term);
+  await a.add([item(980041,'The Avengers',9.8,'1998'),item(980042,'Doctor Strange',9.9,'2007')]);
+  assert.deepEqual([...a.results()].slice(0,expected.length).sort(),expected.slice().sort(),term);
+  assert.deepEqual([...a.collectionFor(expected[1]).ids],expected)
+ }
+ assert(!a.collectionFor('980041'));assert(!a.collectionFor('980042'));
+ for(const [term,id] of [['Avengers 1998','980041'],['Dr Strange 2','5677502'],['Infinity War','1309123'],['Endgame','2044987'],['Avengers 2','22321'],['Star Wars Episode 4','21358'],['Bond 25','5634239']]){
+  assert.equal(a.type(term)[0],id,term)
+ }
+ a.changePage(3);for(let n=0;n<6;n++)a.move(39);
+ assert.equal(act(),'filter:6');a.action(act());
+ assert.equal(a.results().length,205);assert(d.querySelectorAll('.grid .poster').length<=84);
+ const index=a.results().indexOf('9014');a.focus(index);a.action(act());
+ assert.equal(act(),'play:9014');a.move(40);a.move(39);assert.equal(act(),'chapter:1309123');
+ a.action(act());assert.equal(act(),'play:1309123');a.back();assert.equal(act(),'card:'+index+':9014');
+ a.focus(204);const lastCard=act();assert(lastCard.startsWith('card:204:'));
+ a.action(lastCard);a.back();assert.equal(act(),lastCard);a.changePage(0);
  assert.deepEqual([...a.type('rocky').slice(0,6)].sort(),rocky.slice().sort());
  a.focus(0);assert.equal(act(),'card:0:16067');
  await a.add([item(980001,'Rise of Rockstar',9.9),item(980002,'Reel Rock',9.8),item(980003,'Rocky',9.6,'1981')]);
@@ -57,6 +77,17 @@ const rocky=['16067','27997','27996','27999','27995','27998'];
  a.details('981003');a.details('23989');complete({items:[item(981005,'Other Title II',7,'2018')]});await tick();
  assert.equal(act(),'play:23989');assert(!a.films['981005']);
  a.mock(async()=>{throw Error('offline')});a.details('981003');await tick();assert.equal(act(),'play:981003');
+ // Refresh incomplete artwork only for known IDs and never change focus.
+ const art='https://example.test/cover.jpg';
+ a.mock(async()=>({items:[{...item(22556,'Mission: Impossible',7),image:art},item(981007,'Unrelated',6)]}));
+ a.details('22556');a.move(40);const chapter=act();await tick();
+ assert.equal(d.querySelector('.cover').src,art);assert.equal(act(),chapter);assert(!a.films['981007']);
+ a.mock(()=>new Promise(done=>{complete=done}));
+ a.details('9011');a.details('33242');complete({items:[{...item(9011,'The Hobbit',8),image:art}]});await tick();
+ assert.equal(act(),'play:33242');assert(!a.films['9011'].image);
+ const cover=d.querySelector('.cover');
+ cover.dispatchEvent(new w.Event('error'));assert.match(cover.src,/354-519/);
+ cover.dispatchEvent(new w.Event('error'));assert.match(cover.src,/^data:image/);
  delete w.tizen;a.back();
  console.log('Verified franchise results, literal vs fuzzy ranking, year and score filtering, collection navigation and ambiguous titles');
 })().catch(err=>{console.error(err);process.exitCode=1}).finally(()=>w.close());

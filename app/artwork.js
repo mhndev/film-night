@@ -460,7 +460,7 @@ window.addEventListener('pagehide',stopSeasonArt);
 // Cards and details paint the packaged/site image first. Upgrade only visible series.
 // On a live search result, make a title lookup only after the viewer opens details.
 function posterAttribute(id){
- return films[id].kind==='series'?'data-show="'+safe(id)+'" referrerpolicy="no-referrer" ':''
+ return films[id].kind==='series'?'data-show="'+safe(id)+'" referrerpolicy="no-referrer" ':'data-film="'+safe(id)+'" '
 }
 function fallbackTitle(id){
  const name=films[id]?.name||'Film Night';

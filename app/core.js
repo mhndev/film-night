@@ -94,11 +94,14 @@ function lookupFamily(term,familyKeys,filmFamilies,films,terminator){
  const key=norm(term);
  if(!key)return;
  if(/^t[1-6]$/.test(key))return {alias:'terminator',ids:[terminator[Number(key[1])-1]]};
+ const direct=familyKeys.find(entry=>entry.key===key);
+ if(direct)return direct;
  for(const entry of familyKeys){
-  if(key===entry.key)return entry;
   if(!key.startsWith(entry.key))continue;
-  const n=key.slice(entry.key.length).match(/^(?:part|chapter)?([1-9])$/);
-  if(n&&entry.ids[n[1]-1])return {alias:entry.alias,ids:[entry.ids[n[1]-1]]}
+  const n=key.slice(entry.key.length).match(/^(?:part|chapter|episode)?([1-9]\d?)$/);
+  if(!n)continue;
+  const index=n[1]-1,id=entry.ids[entry.numbers?.[index]??index];
+  if(id)return {alias:entry.alias,ids:[id]}
  }
  // Specific sequel names and explicit years take precedence over a typo.
  if(/\d$/.test(key))return;
