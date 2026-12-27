@@ -23,7 +23,7 @@ The widget declares `required_version="6.0"` in [config.xml](../app/config.xml).
 3. **Local playback.** Play the bundled silent H.264 clip. Verify pause, Back and a short skip. Use a longer online title for acceleration because the clip ends too soon.
 4. **Account.** Use a test account with access. Confirm restart and session renewal. If protected storage fails, expect a prompt on a future sign-in.
 5. **Network playback.** Try a supported movie and series. Check sound, buffering, alternate audio, Persian subtitle shaping, Auto quality and a fixed tier when available. Sleep the Mac and start another title.
-6. **Remote behavior.** Test taps, 2/4/6/8-second holds in both directions, release, paused seeking, Back during loading and Home followed by reopening.
+6. **Remote behavior.** Test taps, 2/4/6/8/10-second holds in both directions, release, paused seeking, Back during loading and Home followed by reopening.
 7. **Persistence.** Resume the same stream. With a disposable title, test Watchlist and Favorites independently, refresh the website and restore the original state. Verify Watched is untouched.
 
 Record results without account names, device identifiers, IPs or signed URLs.

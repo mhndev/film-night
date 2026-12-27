@@ -178,7 +178,7 @@ function hud(){
 }
 function startVideo(src,name,id,ep='',files=[]){
  cancelPlayback();captionFiles=files;currentFilm=id;currentEpisode=ep;
- popup('player','<div class="player"><video playsinline></video><div id="wait">Loading video…</div><div id="hud"><div id="seekBadge" hidden></div><h2>'+safe(name)+'</h2><div id="sound" dir="auto"></div><div class="seek"><span id="toggle"></span><span id="elapsed"></span><div class="timeline"><div id="buffer"></div></div><span id="duration"></span></div><div class="hints">←  10s &nbsp;&nbsp;&nbsp; OK &nbsp; Play / Pause &nbsp;&nbsp;&nbsp; 10s  → &nbsp;&nbsp;&nbsp; Hold up to 16× &nbsp;&nbsp;&nbsp; Back &nbsp; Close</div></div><div id="caption" hidden><span dir="auto"></span></div><div id="viewMenu" hidden></div></div>');
+ popup('player','<div class="player"><video playsinline></video><div id="wait">Loading video…</div><div id="hud"><div id="seekBadge" hidden></div><h2>'+safe(name)+'</h2><div id="sound" dir="auto"></div><div class="seek"><span id="toggle"></span><span id="elapsed"></span><div class="timeline"><div id="buffer"></div></div><span id="duration"></span></div><div class="hints">←  10s &nbsp;&nbsp;&nbsp; OK &nbsp; Play / Pause &nbsp;&nbsp;&nbsp; 10s  → &nbsp;&nbsp;&nbsp; Hold up to 32× &nbsp;&nbsp;&nbsp; Back &nbsp; Close</div></div><div id="caption" hidden><span dir="auto"></span></div><div id="viewMenu" hidden></div></div>');
  let v=movie=$('video'),checkpoint=0;
  function fail(s){if(v===movie){cancelPlayback();problem(s)}}
  function waiting(){if(movie!==v)return;$('#wait').hidden=false;clearTimeout(waitTimer);waitTimer=setTimeout(()=>fail('Video did not start.  •  V1'),24000)}
@@ -237,7 +237,7 @@ function nextAudio(){
 // so a held direction doesn't start a separate network request for every repeat.
 let seeking=null;
 const seekCodes=[37,39,412,417];
-const seekSteps=[[500,1],[2000,2],[4000,4],[6000,8],[8000,16]];
+const seekSteps=[[500,1],[2000,2],[4000,4],[6000,8],[8000,16],[10000,32]];
 function previewTime(){return seeking?seeking.target:movie.currentTime}
 function seekPosition(s,t){
  const elapsed=Math.max(0,t-s.start);

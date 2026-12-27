@@ -53,7 +53,7 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | [Navigation](../tests/navigation.test.cjs) | D-pad transitions, login focus, player references and parsing |
 | [Search](../tests/rank.test.cjs) | 250 synthetic chart positions, score filter, Persian normalization and English spelling errors |
 | [Ordering](../tests/sort.test.cjs) | Per-key sort, missing scores, deduplication, delayed pages, focus and fallback suggestions |
-| [Player](../tests/hold.test.cjs) | Four seek keys, exact time boundaries, 16× cap, pause, reversal and losing focus |
+| [Player](../tests/hold.test.cjs) | Four seek keys, exact time boundaries, 32× cap, pause, reversal and losing focus |
 | [Track menu](../tests/menu.test.cjs) | Persian cues, selecting quality or audio, Off and restoring playback |
 | [Account](../tests/auth.test.cjs) | Encrypted storage, renewal coalescing, invalid login, replacement and clearing |
 | [Lists](../tests/list.test.cjs) | One-time merge, independent buttons, unknown responses and offline cache |

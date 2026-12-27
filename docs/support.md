@@ -21,7 +21,7 @@ Open the blue face in the top menu and choose **Test player**. If the site is un
 | Missing search result | Clear filters, remove the year and type a distinctive word. | Visit Lists to load more chart titles. The site's partial matches and the TV's cached catalog are incomplete. |
 | Watchlist looks stale | Open **My List → Refresh** and reload the website tab. | Check the same account and correct tab. Refresh after an unconfirmed save before trying the toggle again. |
 | Playback resumes unexpectedly | Check which title and stream you selected. | Resume belongs to the TV. Signing out leaves local progress available. |
-| Old 32× hint | Check the release. | Versions 2.7.2 and 2.7.3 already stop at 16×. The hint is corrected in 2.7.4. |
+| Seeking stops at 16× | Hold continuously for ten seconds on a long movie with room to seek. | Version 2.7.5 adds 32×. Versions 2.7.2–2.7.4 stop at 16× even if an older hint shows 32×. |
 
 ## When reporting an issue
 

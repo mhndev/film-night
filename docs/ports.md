@@ -66,7 +66,7 @@ For real playback, use a supported account flow and a media URL the account is a
 ### 4. Match the playback and sync behavior
 
 - Offer Auto and stream-provided quality tiers. Use [Media3 track selection](https://developer.android.com/media/media3/exoplayer/track-selection) for languages and quality. Attach available external subtitles as MediaItem subtitle configurations and test Persian shaping and text direction.
-- On a tap jump ten seconds. On hold, use elapsed time from a monotonic clock, pause if necessary and update only the preview. Commit one seek on key-up. Restore the prior play state. Check the distances in [hold tests](../tests/hold.test.cjs), including a 40-second preview move at two seconds and 600 seconds at eight seconds for long videos.
+- On a tap jump ten seconds. On hold, use elapsed time from a monotonic clock, pause if necessary and update only the preview. Commit one seek on key-up. Restore the prior play state. Check the distances in [hold tests](../tests/hold.test.cjs), including preview moves of 40 seconds at two seconds, 600 seconds at eight seconds and 1,240 seconds at ten seconds for long videos. The 32× cap begins at ten seconds.
 - Save the stream identifier with resume position. Do not apply a previous episode's offset to a new one. The current Samsung client stores one checkpoint per title.
 - Keep Watchlist, Favorites and Watched independent. Read before a toggle, verify the collection afterward and never retry an uncertain toggle blindly. Use [list tests](../tests/list.test.cjs) for interrupted responses.
 

@@ -1,6 +1,6 @@
 const fs=require('fs'),{JSDOM}=require('jsdom'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync('app/'+f,'utf8');
-assert(read('playback.js').includes('Hold up to 16×'));
+assert(read('playback.js').includes('Hold up to 32×'));
 const env=new JSDOM(read('index.html'),{url:'https://example.test',runScripts:'outside-only',pretendToBeVisual:true});
 let w=env.window,d=w.document;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.cancelAnimationFrame=()=>{};w.requestAnimationFrame=()=>1;w.HTMLElement.prototype.scrollIntoView=()=>{};
 const js=['library.js','vault.js','playback.js','options.js','catalog.js','sync.js','launch.js'].map(read).join('\n');
@@ -33,13 +33,13 @@ for(const [key,dir] of [[37,-1],[39,1],[412,-1],[417,1]]){
  advance(3000);assert.equal(video.currentTime,1000+dir*200);
 }
 for(const [key,dir] of [[37,-1],[39,1],[412,-1],[417,1]]){
- for(const [seconds,rate,distance] of [[1.9,1,38],[2,2,40],[3.9,2,116],[4,4,120],[5.9,4,272],[6,8,280],[7.9,8,584],[8,16,600],[8.1,16,632],[10,16,1240],[12,16,1880],[16,16,3160]]){
-  video.duration=9000;video.currentTime=4500;video.paused=false;
+ for(const [seconds,rate,distance] of [[1.9,1,38],[2,2,40],[3.9,2,116],[4,4,120],[5.9,4,272],[6,8,280],[7.9,8,584],[8,16,600],[8.1,16,632],[9.9,16,1208],[10,32,1240],[10.1,32,1304],[12,32,2520],[16,32,5080]]){
+  video.duration=12000;video.currentTime=6000;video.paused=false;
   down(key);
   for(let n=0;n<seconds*10;n++){advance(100);down(key,true)}
-  assert(badge().textContent.split('  ')[1].trim()===rate+'×');assert.equal(video.currentTime,4500);
-  up(key);assert.equal(video.currentTime,4500+dir*distance);assert(!timer);assert(!video.paused);
-  advance(1000);assert.equal(video.currentTime,4500+dir*distance);
+  assert(badge().textContent.split('  ')[1].trim()===rate+'×');assert.equal(video.currentTime,6000);
+  up(key);assert.equal(video.currentTime,6000+dir*distance);assert(!timer);assert(!video.paused);
+  advance(1000);assert.equal(video.currentTime,6000+dir*distance);
  }
 }
 video.duration=3200;video.currentTime=600;video.paused=true;down(39);advance(2200);assert(badge().textContent.includes('2×'));up(39);assert.equal(video.currentTime,648);assert(video.paused);
@@ -48,5 +48,5 @@ video.currentTime=3;down(37);up(37);assert.equal(video.currentTime,0);
 video.currentTime=3197;down(39);up(39);assert.equal(video.currentTime,3199.75);
 down(40);down(39);assert(!timer);down(10009);
 down(37);advance(600);w.dispatchEvent(new w.Event('blur'));assert(!timer);assert(video.paused);
-console.log('Tap, 1× through 16× timing and cap, both directions, release, paused state, direction reversal, boundaries, menu and focus loss passed');
+console.log('Tap, 1× through 32× timing and cap, both directions, release, paused state, direction reversal, boundaries, menu and focus loss passed');
 w.close();

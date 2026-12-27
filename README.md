@@ -43,14 +43,14 @@ Select any picture to open it at full size. These captures use the actual app in
 | **Search as you type** | **Open a movie** |
 | [![On-screen keyboard with matching titles and IMDb sort indicator](docs/search.png)](docs/search.png) | [![Movie detail with English and Persian title, Play, My List and Favorite](docs/detail.png)](docs/detail.png) |
 | **Pause or seek** | **Choose subtitles, quality or audio** |
-| [![Video timeline and 16× seek hint](docs/player.png)](docs/player.png) | [![Playback settings showing the subtitle tab](docs/tracks.png)](docs/tracks.png) |
+| [![Video timeline and 32× seek hint](docs/player.png)](docs/player.png) | [![Playback settings showing the subtitle tab](docs/tracks.png)](docs/tracks.png) |
 
 ## Everyday behavior
 
 - **Search** combines bundled titles, cached results and website matches. English and Persian partial words and many typos work. Each new batch of matches sorts by highest IMDb score first. Unrated titles come last. Filters cover score, type, genre and year.
 - **Lists** includes the site's IMDb Top 250, shows, genres, franchises and other collections. **My List** is personal. It has Watchlist, Favorites and Refresh.
 - **Continue watching** remembers the most recent stream and position per title on this TV. Use the same episode to resume.
-- **Seeking** doubles every two seconds to 2×, 4×, 8× and 16×. These numbers scale preview movement. Video resumes at normal speed.
+- **Seeking** doubles every two seconds to 2×, 4×, 8×, 16× and 32×. These numbers scale preview movement. Video resumes at normal speed.
 - **Playback** supports compatible HLS and direct video. Track choices depend on the stream. If a title fails, use the built-in test player and [diagnostic table](docs/support.md).
 
 ## Start developing
@@ -76,6 +76,6 @@ Open [the local preview](http://127.0.0.1:8080/) and use arrows, Enter and Escap
 
 ## Versions and privacy
 
-The [v2.7.3 tag](https://github.com/mhndev/film-night/tree/v2.7.3) preserves the app source installed on the reference TV. **2.7.4** corrects the on-screen seek hint to match the existing 16× limit and adds the portable build and test setup.
+The [v2.7.3 tag](https://github.com/mhndev/film-night/tree/v2.7.3) preserves the original reference TV snapshot. **2.7.5** reaches a maximum seek speed of 32× after ten seconds in either direction.
 
 Keep this repository private. Device-specific widgets, passwords, private signing keys, sessions, diagnostics and personal network settings stay outside Git. Keep a separate secure backup of the Samsung author certificate and its password. A clone alone cannot sign an update as the original author.

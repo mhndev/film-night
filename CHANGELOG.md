@@ -1,5 +1,10 @@
 # Film Night change history
 
+## 2.7.5 — Faster seeking
+
+- Hold Left or Right for 2× at 2 seconds, 4× at 4, 8× at 6, 16× at 8 and 32× at 10. The same timing applies to rewind and fast-forward keys.
+- Updated the player hint, screenshot and timing tests. Short taps still skip 10 seconds.
+
 ## 2.7.4 — Repository build
 
 - Updated the on-screen seek hint to match the 16× cap. Seek behavior is unchanged.

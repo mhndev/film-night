@@ -70,7 +70,7 @@ List checks run on startup, resume, opening My List, explicit Refresh and approx
 
 For supported HLS on a compatible runtime, the bundled hls.js player handles adaptive levels and tracks. Otherwise the app assigns the source to the HTML video element. Native fallback may have fewer controls. File subtitles use same-origin SRT or WebVTT cues rendered as text. HLS tracks are handled separately. A title can have only one language or quality. A 4K panel cannot create a missing 4K stream.
 
-A tap skips 10 seconds. A hold previews a position, pauses the video as needed and commits one seek on release. The multiplier applies to a base preview rate of 20 media seconds per real second. At 2, 4, 6 and 8 seconds the multiplier becomes 2×, 4×, 8× and 16×. The preview clamps at the start and end. Paused playback stays paused. This avoids starting a new network seek on every repeat event.
+A tap skips 10 seconds. A hold previews a position, pauses the video as needed and commits one seek on release. The multiplier applies to a base preview rate of 20 media seconds per real second. At 2, 4, 6, 8 and 10 seconds the multiplier becomes 2×, 4×, 8×, 16× and 32×. It stays at 32× until release. The preview clamps at the start and end. Paused playback stays paused. This avoids starting a new network seek on every repeat event.
 
 ## Trust boundaries and limitations
 
