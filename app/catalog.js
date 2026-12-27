@@ -10,6 +10,15 @@ const compact=s=>String(s||'').replace(/\s+/g,' ').trim();
 const genres=[['All genres','all',''],['Action',1,'اکشن'],['Adventure',2,'ماجراجویی'],['Animation',3,'انیمیشن'],['Comedy',5,'کمدی'],['Crime',6,'جنایی'],['Documentary',7,'مستند'],['Drama',8,'درام'],['Family',9,'خانوادگی'],['Fantasy',10,'فانتزی'],['History',11,'تاریخی'],['Horror',12,'ترسناک'],['Mystery',15,'معمایی'],['Romance',16,'عاشقانه'],['Sci-Fi',17,'علمی تخیلی'],['Thriller',19,'هیجان انگیز'],['War',20,'جنگی'],['Western',21,'وسترن']];
 function words(s){return digits(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'').replace(/ي|ى/g,'ی').replace(/ك/g,'ک').replace(/[^a-z0-9\u0621-\u06ff]+/g,' ').trim()}
 function norm(s){return words(s).replace(/ /g,'')}
+// Website labels use Persian digits and rounded units, e.g. ۱ میلیون و ۲۱۲ هزار رای.
+function siteVotes(text){
+ const count=digits(text).match(/از\s*10\s*با\s*([\d٬, .]+(?:(?:هزار|میلیون|و)[\d٬, .]*)*)\s*ر[اأ]ی/);
+ if(!count)return 0;
+ let total=0;
+ for(const [,value,unit] of count[1].replace(/[٬,]/g,'').matchAll(/(\d+(?:\.\d+)?)\s*(میلیون|هزار)?/g))
+  total+=Number(value)*(unit==='میلیون'?1000000:unit==='هزار'?1000:1);
+ return Math.round(total)
+}
 function parseCatalog(markup,source='',role=null){
  const t=document.createElement('template');t.innerHTML=markup;
  const dom=t.content,items=new Map(),posts=Array.from(dom.querySelectorAll('.postMeta'));
@@ -38,6 +47,7 @@ function parseCatalog(markup,source='',role=null){
    const text=compact(digits(row.textContent));
    const score=text.match(/(?:^|[^\d])([0-9](?:\.\d)?|10)\s*از\s*10/);
    if(score)item.rating=+score[1];
+   const votes=siteVotes(text);if(votes)item.votes=votes;
    const gi=norm(text.split('ژانر').pop().split('کشور')[0]);
    item.genres=genres.slice(1).filter(g=>gi.includes(norm(g[2]))).map(g=>g[1]);
    if(posts.length){
@@ -59,13 +69,13 @@ function adopt(items){
  for(let f of items){
   let old=films[f.id];
   if(!old||old.remote)films[f.id]={...old,...f};
-  else{if(f.rating)old.rating=f.rating;if(f.genres?.length)old.genres=f.genres;if(f.fa&&!old.fa)old.fa=f.fa}
+  else{if(f.votes)old.votes=f.votes;if(f.rating)old.rating=f.rating;if(f.genres?.length)old.genres=f.genres;if(f.fa&&!old.fa)old.fa=f.fa}
  }
  return items.map(f=>f.id)
 }
-function archiveQuery({kind='film',rating=0,genre=0,order='votes',year=0}={}){
+function archiveQuery({kind='film',rating=0,genre=0,order='votes',year=0,language='all'}={}){
  const to=new Date().getFullYear();
- return '/archive/advancedSearch/?'+new URLSearchParams({genre:genres[genre][1],genre2:'all',country:'all',language:'all',type:kind,imdb:rating?Math.round(rating*10):'all',subtitle:'both',dubbed:'both',quality:'all',order,from:year||1894,to:year||to})
+ return '/archive/advancedSearch/?'+new URLSearchParams({genre:genres[genre][1],genre2:'all',country:'all',language,type:kind,imdb:rating?Math.round(rating*10):'all',subtitle:'both',dubbed:'both',quality:'all',order,from:year||1894,to:year||to})
 }
 function safePoster(f){
  const copy={...f};
@@ -110,6 +120,7 @@ function matchScore(term,f){
  const qTitle=year&&raw.length>4?raw.slice(0,-5):raw;
  if(year&&year[1]===f.year&&raw.length===4)return 1100;
  let score=Math.max(titleScore(qTitle,f.name),titleScore(qTitle,f.fa));
+ for(const name of seriesAliases[f.id]||[])score=Math.max(score,titleScore(qTitle,name));
  if(score&&year&&year[1]===f.year)score+=160;
  return score
 }

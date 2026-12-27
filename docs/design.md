@@ -43,14 +43,21 @@ If the website changes domains, review ownership and authorization before any mi
 
 ## Live series rows
 
-The first builds copied only one eight-title page per category. [The feed loader](../app/feeds.js) uses the website's [Popular TV Shows playlist](https://lisa.andrei-tarkovsky.net/archive/playlist/show/most-popular-tv-shows/) and [New TV Show category](https://lisa.andrei-tarkovsky.net/archive/category/new-tv-show/). The site determines membership and supplies the original order. Film Night sorts loaded shows by IMDb rating by default. It sorts a copy so that the original sequence and page cursor remain intact. Missing ratings and years go last. The TV stores one sorting preference in local storage for Shows and both Home rows. Film Night has no independent viewer count or release-date ranking.
+[The feed loader](../app/feeds.js) restores each saved collection on startup. If no copy exists, eight bundled posters appear per row while the TV fetches the catalog. Home and Shows share the results. All combines these rows and the bundled shows by site ID. Sorting uses copies so the website order and page cursor stay intact. The app preserves the focused ID when possible.
 
-1. Restore the last saved rows or show the packaged starters. The desktop preview defaults to the starters. Home and Shows share the same rows. All combines the bundled shows and downloaded series by website ID. A show can qualify for both rows.
-2. On TV startup, return to the app, or opening Home or Shows, check for missing data or rows older than six hours. While browsing these screens the app also checks every 15 minutes. A fresh copy avoids another initial request. The app uses the TV's existing site session independently of playback.
-3. Read up to five pages per category initially. Within 16 titles of the end, request up to two more pages. Follow only the expected next numbered path within that category. Keep series in website order, omit movies and collapse duplicate IDs. Append new cards while keeping focus on the same ID when possible. A plus means the site supplied a next page.
-4. Save completed batches up to 20 pages per row in TV local storage. A failed batch leaves the last complete selection available. The next retry is allowed after 30 seconds. Browsing can continue beyond the saved pages. Catalog data is separate from the artwork cache, watch progress and website favorites.
+| Row | Data source | Refresh policy |
+| --- | --- | --- |
+| Popular series | [Most Popular TV Shows](https://lisa.andrei-tarkovsky.net/archive/playlist/show/most-popular-tv-shows/) | Six hours. Load up to 20 pages automatically, then continue on demand. |
+| New series | [New TV Show](https://lisa.andrei-tarkovsky.net/archive/category/new-tv-show/) | Six hours. Load five pages first, then two at a time near the end. |
+| Iranian series | [Persian-language series by votes](https://lisa.andrei-tarkovsky.net/archive/advancedSearch/?genre=all&genre2=all&country=all&language=1&type=series&imdb=all&subtitle=both&dubbed=both&quality=all&order=votes&from=1894&to=2026) plus [Iran by country](https://lisa.andrei-tarkovsky.net/archive/series/country/iran/) | Seven days. Read both archives automatically, with a safety limit of 64 pages per source. |
 
-The reference TV retrieved 40 shows per category on the first fetch, then 56 in each after paging. At that point All contained 116 unique shows including the bundled titles. These numbers can change with the website.
+Popular and New default to the highest IMDb score and share the general Shows sort preference. The previous five-page initial load left *Friends* outside the first 40 titles. It was number 82 in the site's playlist and number 13 after sorting all 100 on the reference TV. The website controls membership and these positions can change.
+
+Iranian series starts with the Persian-language chart. The country archive fills gaps including titles with missing dates. The combined row can include international productions tagged Persian by the site. Its separate popularity setting compares IMDb vote counts as reported by the site, including rounded Persian thousands and millions. Equal totals keep source order and missing counts follow known ones. The app has no viewing figures. Film Night uses the current year for the upper search bound.
+
+On the reference TV the two sources yielded 183 unique IDs across 46 pages. *Shahrzad* appeared on page seven of the country archive and page one of the Persian-language chart. The app recognizes alternative spellings locally. A search result alone does not establish playback availability. For example, the site's *The Lion Skin* and *The Frog* pages returned no episode links during testing. The app does not open every title page during refresh.
+
+Checks run on startup, return to the app, opening Home or Shows and every 15 minutes while browsing. The loader uses the TV session, follows only the expected next page and drops films and duplicate IDs. It retains up to 20 completed pages each for Popular and New and a complete merged Iranian row. An interrupted Iranian refresh can resume in the same session. A failed refresh keeps the last saved selection and allows another attempt after 30 seconds. Catalog data is separate from artwork, watch progress and website favorites.
 
 ## From the series page to the remote
 

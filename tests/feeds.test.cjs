@@ -19,21 +19,22 @@ function archive(url,independent){
  const start=(prefix.includes('playlist')?8000000:8500000)+(n-1)*8;
  const card=(id,kind='series')=>'<div class="postMeta"><h3><a href="/post/'+kind+'/'+id+'/sample/">Show '+id+' (2025)</a></h3><img src="/img/'+id+'.webp"></div>';
  return card(start)+Array.from({length:8},(_,i)=>card(start+i)).join('')+card(9000000,'film')+
-  (n<8?'<a rel="next" href="'+prefix+(n+1)+'/">Next</a>':'')
+  (n<(prefix.includes('playlist')?13:8)?'<a rel="next" href="'+prefix+(n+1)+'/">Next</a>':'')
 }
 (async()=>{
  w.tizen={};w.setTimeout=fn=>{queueMicrotask(fn);return 1};a.mock(archive);
  assert.equal(a.shelves[pop].length,8);
  await Promise.all([a.loadFeed(pop),a.loadFeed(pop),a.loadFeed(recent)]);
- assert.equal(calls,10);
- assert.equal(a.shelves[pop].length,40);assert.equal(a.shelves[recent].length,40);
- assert.equal(a.shelves[recent][0],'8500000');assert.equal(a.shelves[pop][39],'8000039');
+ assert.equal(calls,18);
+ assert.equal(a.shelves[pop].length,104);assert.equal(a.shelves[recent].length,40);
+ assert.equal(a.shelves[recent][0],'8500000');assert.equal(a.shelves[pop][81],'8000081');
  const row=a.rows.findIndex(r=>r.name===pop);
- assert.equal(a.rows[row].ids.length,40);
+ assert.equal(a.rows[row].ids.length,104);
  a.go('rail',26,row);a.move(39);
  const focused=d.activeElement.dataset.act;
  await tick();
- assert.equal(a.rows[row].ids.length,56);assert.equal(d.activeElement.dataset.act,focused);
+ assert.equal(a.rows[row].ids.length,104);assert.equal(d.activeElement.dataset.act,focused);
+ a.seriesFeeds['Iranian series'].at=Date.now();
  a.changePage(2);assert.equal(new Set(a.result).size,a.result.length);
  a.action('filter:2');a.go('grid',28);a.move(40);
  const id=a.result[a.x];await tick();

@@ -9,10 +9,10 @@ window.api={films,shelves,feedNames,move,changePage,action,go,render,publishFeed
 `);
 const a=w.api,act=()=>d.activeElement.dataset.act;
 for(const [id,rating,year,name] of [['1',6,'2022','Zoo'],['2',9,'1999','B'],['3',undefined,'','A'],['4',8,'2024','Flow']])
- a.films[id]={kind:'series',name,year,rating,id,remote:true};
+ a.films[id]={kind:'series',name,year,rating,id,votes:100-Number(id),remote:true};
 for(const name of a.feedNames)a.shelves[name]=['1','2','3','4'];
 a.render();
-for(const name of a.feedNames)assert.equal(a.rows.find(r=>r.name===name).ids.join(),'2,4,1,3');
+for(const name of a.feedNames)assert.equal(a.rows.find(r=>r.name===name).ids.join(),name==='Iranian series'?'1,2,3,4':'2,4,1,3');
 a.changePage(2);a.move(39);assert.equal(a.view,'2,4,1,3');
 a.action(act());assert.equal(act(),'sortBy:0');a.move(40);a.action(act());assert.equal(a.view,'4,1,2,3');
 a.restoreOrder();assert.equal(a.order,1);assert.equal(JSON.parse(w.localStorage.getItem('FN2showOrder')),'newest');

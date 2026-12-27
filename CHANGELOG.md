@@ -1,5 +1,11 @@
 # Film Night change history
 
+## 2.14.0 — Iranian series and Popular loading
+
+- Combine the Persian-language and Iran archives, save a weekly copy and sort by vote count by default. Keep this order independent of the other Shows filters.
+- Load the current Popular playlist automatically. This brings later entries like *Friends* into the IMDb sort without requiring a long scroll.
+- All 16 test files passed. On the QN90F a temporary verification build restored 183 distinct shows, 47 with reported vote counts. It opened three seasons with 59 episodes for *Shahrzad*, restored focus on Back and found *Friends* at position 13 of 100. The release excludes the diagnostic code.
+
 ## 2.13.0 — Show sorting and people search
 
 - Default Popular and New series to highest IMDb rating. Save the selected order across Home and Shows. Offer both year directions, title and original site order.

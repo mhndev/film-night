@@ -31,7 +31,8 @@ function title(f){let n=f.name;return '<h1 dir="auto" class="'+(f.id==='5738478'
 function listButton(id){let yes=saved.includes(id);return button('save:'+id,ico(yes?'check':'plus')+(yes?'In My List':'My List'))}
 function poster(id,slot){
  const f=films[id],p=progress[id],pct=p&&p.duration?Math.min(100,p.at/p.duration*100):0;
- const byYear=f.kind==='series'&&(page===2||(page===1&&seriesFeeds[rows[String(slot).split('-')[0]]?.name]))&&[1,2].includes(showOrder);
+ const rowName=page===1?rows[String(slot).split('-')[0]]?.name:filters[filter];
+ const byYear=f.kind==='series'&&(page===2||page===1&&seriesFeeds[rowName])&&['newest','oldest'].includes(orderFor(rowName)[0]);
  const badge=byYear&&f.year?'<span class="score year">'+safe(f.year)+'</span>':f.rating?'<span class="score">★ '+f.rating+'</span>':'';
  return button('card:'+slot+':'+id,'<img alt="" '+(page===1&&f.remote?'loading="lazy" ':'')+posterAttribute(id)+(page===1?'src':'data-art')+'="'+safe(artFor(id))+'" draggable="false">'+badge+(page===5&&selectedChart===0?'<span class="rank">'+(Number(slot)+1)+'</span>':'')+(f.remote?'<strong dir="auto" class="caption">'+safe(f.name)+'</strong>':'')+badges(id)+(pct?'<span class="progress"><i style="width:'+pct+'%"></i></span>':''),'poster',f.name);
 }
@@ -47,7 +48,7 @@ function home(){
  function push(name,ids){if(ids.length)rows.push({name,ids})}
  push('Continue watching',last.filter(id=>progress[id]&&progress[id].at>=10));
  push('My List',saved);push('Favorites',favorites);
- for(const name of ['New releases','Popular series','New series','Recent picks','Dubbed in Persian','Movie classics','Iranian cinema','Featured movies','Acclaimed series','Animation','Drama','Limited series','Iranian series','Spotlight'])push(name,seriesFeeds[name]?orderedShows(shelves[name]):shelves[name]);
+ for(const name of ['New releases','Popular series','New series','Iranian series','Recent picks','Dubbed in Persian','Movie classics','Iranian cinema','Featured movies','Acclaimed series','Animation','Drama','Limited series','Spotlight'])push(name,seriesFeeds[name]?orderedShows(shelves[name],name):shelves[name]);
  if(topIDs.length)rows.splice(rows.findIndex(r=>r.name==='New releases')+1,0,{name:'IMDb Top 250   ·   See all in Lists',ids:topIDs.slice(0,12)});
  stage.innerHTML='<div class="deckClip"><div id="deck"><section id="hero"></section>'+rows.map((r,j)=>'<section class="rail"><h2>'+safe(r.name)+'<span></span>'+(seriesFeeds[r.name]?'<small class="feedCount" data-feed="'+safe(r.name)+'"></small>':'')+'</h2><div class="track">'+r.ids.map((id,i)=>poster(id,j+'-'+i)).join('')+'</div></section>').join('')+'</div></div>';
  hero();showArt.watch(stage);
@@ -56,7 +57,7 @@ function selectResults(){
  if(page===5)return chartRows.slice();
  if(page===4)return (listTab?favorites:saved).slice();
  if(page===0)return rankedIDs();
- if(page===2)return orderedShows(filter?shelves[filters[filter]]:allShows());
+ if(page===2)return orderedShows(filter?shelves[filters[filter]]:allShows(),filters[filter]);
  return (filter?shelves[filters[filter]]:all).filter(id=>films[id].kind==='film');
 }
 function grid(){
@@ -77,7 +78,7 @@ function pageGrid(){
  if(page===5){stage.innerHTML='<div class="page">'+chartMenu()+'</div>';grid();return}
  filters=page===2?['All','Popular series','New series','Acclaimed series','Limited series','Iranian series']:['All','New releases','Movie classics','Animation','Iranian cinema','Dubbed in Persian','Drama'];
  const results='<div class="gridbox"><div class="grid"></div></div>';
- stage.innerHTML='<div class="page">'+(page===0?optionsBar()+'<div class="find"><div><div class="query">'+ico('search')+'<span dir="auto"></span></div><div class="keyboard"></div></div><div><h2 class="gridTitle"></h2>'+results+'</div></div>':'<h1>'+pages[page]+(page===2?'<small id="showCount"></small>':'')+'</h1>'+(page===4?'':'<div class="filters">'+filters.map((s,i)=>button('filter:'+i,safe(s),'chip'+(i===filter?' chosen':''))).join('')+(page===2?button('sortShows','Sort · '+showOrders[showOrder][1]+'  ▾','chip sortShows'):'')+'</div>')+results)+'</div>';
+ stage.innerHTML='<div class="page">'+(page===0?optionsBar()+'<div class="find"><div><div class="query">'+ico('search')+'<span dir="auto"></span></div><div class="keyboard"></div></div><div><h2 class="gridTitle"></h2>'+results+'</div></div>':'<h1>'+pages[page]+(page===2?'<small id="showCount"></small>':'')+'</h1>'+(page===4?'':'<div class="filters">'+filters.map((s,i)=>button('filter:'+i,safe(s),'chip'+(i===filter?' chosen':''))).join('')+(page===2?button('sortShows','Sort · '+orderLabel(filters[filter])+'  ▾','chip sortShows'):'')+'</div>')+results)+'</div>';
  if(page===0){keyboard();if(q.trim()!==matchTerm)rescan()}
  grid();
 }
@@ -138,7 +139,7 @@ function closePanel(){
   const target=selectResults().indexOf(result[x]);
   if(target>=0)x=target
  }else if(page===1&&zone==='rail'&&seriesFeeds[rows[y]?.name]){
-  const target=orderedShows(shelves[rows[y].name]).indexOf(rows[y].ids[x]);
+  const target=orderedShows(shelves[rows[y].name],rows[y].name).indexOf(rows[y].ids[x]);
   if(target>=0)x=target
  }
  stopSeasonArt();seriesView=null;

@@ -35,7 +35,7 @@ This is an independent personal client. Use it only with content you are authori
 
 ## Screenshot gallery
 
-Select any picture to open it at full size. These captures use the actual app in a clean local browser session. The Home preview shows the eight bundled starters per series row before a TV sync. The series views use sample streams, [TVmaze](https://www.tvmaze.com/) titles and [TMDB](https://www.themoviedb.org/tv/1668-friends/seasons) season covers. The last two show the bundled silent test clip, which has no subtitle tracks.
+Select any picture to open it at full size. These captures use the actual app in a clean local browser session. The Home and Iranian series previews show the eight bundled starters per row before a TV sync. The series views use sample streams, [TVmaze](https://www.tvmaze.com/) titles and [TMDB](https://www.themoviedb.org/tv/1668-friends/seasons) season covers. The last two show the bundled silent test clip, which has no subtitle tracks.
 
 | Browse with the remote | Filter movies |
 | --- | --- |
@@ -48,6 +48,8 @@ Select any picture to open it at full size. These captures use the actual app in
 | [![Director shortcuts and name keyboard](docs/directors.png)](docs/directors.png) | [![Producer shortcuts and name keyboard](docs/producers.png)](docs/producers.png) |
 | **Browse shows** | **Open a series** |
 | [![Upgraded posters in the Shows grid](docs/shows.png)](docs/shows.png) | [![Friends details and Seasons button](docs/show-detail.png)](docs/show-detail.png) |
+| **Browse Iranian series** | **Sort by popularity** |
+| [![Iranian series filter selected before sync](docs/iranian.png)](docs/iranian.png) | [![Separate sort menu for Iranian series](docs/iranian-sort.png)](docs/iranian-sort.png) |
 | **Choose a season** | **Choose an episode and version** |
 | [![Friends seasons one to five with the red second season selected](docs/seasons.png)](docs/seasons.png) | [![Friends Season 2 with episode 3 selected beside its season cover](docs/episodes.png)](docs/episodes.png) |
 | **Pause or seek** | **Choose subtitles, quality or audio** |
@@ -57,7 +59,8 @@ Select any picture to open it at full size. These captures use the actual app in
 
 - **Search** combines bundled titles, cached results and website matches. English and Persian partial words and many typos work. Each new batch of matches sorts by highest IMDb score first. Unrated titles come last. Filters cover score, type, genre, year, director and producer. Each people menu includes 100 featured names. Press Left to type another name. Combine both roles to see shared credits. See [credit search](docs/design.md#director-and-producer-search).
 - **Lists** includes the site's IMDb Top 250, shows, genres, franchises and other collections. **My List** is personal. It has Watchlist, Favorites and Refresh.
-- **Popular series** and **New series** default to highest IMDb rating first. Open **Shows → Sort** or press Left on the first poster of either Home row to choose a different order. The TV remembers the shared preference. The TV keeps a local copy, checks for updates after six hours and loads more as you scroll. A plus beside the count means more pages are available. See [how the rows update](docs/design.md#live-series-rows).
+- **Popular series** and **New series** default to highest IMDb rating first. Open **Shows → Sort** or press Left on the first poster of either Home row to choose a different order. The TV remembers the shared preference. The TV refreshes the local copy after six hours. Popular loads the current 100-title playlist automatically. New loads additional pages as you scroll. A plus beside the count means more pages are available. See [how the rows update](docs/design.md#live-series-rows).
+- **Iranian series** combines the site’s Persian-language and Iran listings. Popularity uses the site’s IMDb vote counts. The TV saves this row’s order separately. Search for *Shahrzad*, *Shahezad* or *شهرزاد*.
 - **Shows** opens a horizontal season picker. Use Left and Right on an episode to switch between available versions. Season and episode titles come from the movie site first. [TVmaze](https://www.tvmaze.com/api) fills in missing names when a match is available. The same cover follows you into the episode list. Film Night keeps up to 20 MiB of artwork on the TV. See the [cover comparison for all 37 bundled shows](docs/artwork.md).
 - **Continue watching** remembers the most recent stream and position per title on this TV. Use the same episode to resume.
 - **Seeking** doubles every two seconds to 2×, 4×, 8×, 16× and 32×. These numbers scale preview movement. Video resumes at normal speed.
@@ -90,6 +93,6 @@ Use `$film-night-tv` in Codex on the development Mac. Other agents can read [the
 
 ## Versions and privacy
 
-The [v2.7.3 tag](https://github.com/mhndev/film-night/tree/v2.7.3) preserves the original reference TV snapshot. **2.13.0** adds show sorting and director and producer search. **2.12.0** expands both series rows with live website pages. **2.11.0** adds [reviewed series posters and offline fallbacks](docs/artwork.md). **2.10.0** replaces video previews with cached posters. **2.9.0** shows season and episode titles in the menus and player. **2.8.1** uses episode frames for season covers. **2.8.0** adds season navigation and keeps 32× seeking. **2.7.5** reaches a maximum seek speed of 32× after ten seconds in either direction.
+The [v2.7.3 tag](https://github.com/mhndev/film-night/tree/v2.7.3) preserves the original reference TV snapshot. **2.14.0** expands Iranian series and loads Popular automatically. **2.13.0** adds show sorting and director and producer search. **2.12.0** expands both series rows with live website pages. **2.11.0** adds [reviewed series posters and offline fallbacks](docs/artwork.md). **2.10.0** replaces video previews with cached posters. **2.9.0** shows season and episode titles in the menus and player. **2.8.1** uses episode frames for season covers. **2.8.0** adds season navigation and keeps 32× seeking. **2.7.5** reaches a maximum seek speed of 32× after ten seconds in either direction.
 
 Keep this repository private. Device-specific widgets, passwords, private signing keys, sessions, diagnostics and personal network settings stay outside Git. Keep a separate secure backup of the Samsung author certificate and its password. A clone alone cannot sign an update as the original author.

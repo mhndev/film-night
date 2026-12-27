@@ -57,7 +57,8 @@ In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:
 | --- | --- |
 | [People](../tests/people.test.cjs) | Both name menus, live-style fixtures, intersection, keyboard and reset |
 | [Series sorting](../tests/ordering.test.cjs) | Five orders, Home and Shows, persistence, missing values and focus |
-| [Series feeds](../tests/feeds.test.cjs) | Both category sources, deduplication, navigation, cache restoration, expiry and failed page handling |
+| [Iranian series](../tests/iranian.test.cjs) | Persian vote labels, overlapping archives, bilingual lookup, independent sorting, cache, failure handling and focus |
+| [Series feeds](../tests/feeds.test.cjs) | Automatic Popular, incremental New, deduplication, navigation, cache restoration, expiry and failed page handling |
 | [Navigation](../tests/navigation.test.cjs) | D-pad transitions, login focus, player references and parsing |
 | [Series](../tests/series.test.cjs) | Season and episode order, alternate cuts, artwork fallback without video, resume, playback and Back |
 | [Show posters](../tests/posters.test.cjs) | Catalog coverage, provider fallback, cache reads, focus, late responses and escaped title cards |
