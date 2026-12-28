@@ -1,6 +1,6 @@
 # Film Night
 
-A movie app you control with the TV remote. **Samsung Tizen is the hardware-tested version.** You can also build for Android TV, Google TV, Android-based Fire TV, LG webOS, Titan OS, web browsers and Apple TV. These new targets are experimental. Start with the silent test clip before signing in.
+A movie app you control with the TV remote. **Start with [your TV brand](#find-your-brand)** to choose the right build. Samsung Tizen is the hardware-tested version. The other platforms are experimental.
 
 [AI setup prompt](#install-with-an-ai-assistant) · [Engineering lessons](docs/lessons.md) · [Screenshots](#screenshot-gallery) · [Install on Samsung](docs/samsung.md) · [Use the remote](Remote%20guide.md) · [Check a model](docs/compatibility.md) · [Troubleshoot](docs/support.md) · [Choose your TV](#choose-your-tv) · [Adapters and simulator tests](docs/adapters.md)
 
@@ -10,35 +10,70 @@ A movie app you control with the TV remote. **Samsung Tizen is the hardware-test
 
 ## Install with an AI assistant
 
-Connect your computer and TV to the same network. Copy this prompt into an AI assistant that can run commands on your computer. A chat-only assistant can walk you through the steps.
+For a local installation, connect your computer and TV to the same network. Copy this prompt into an AI assistant that can run commands on your computer. A chat-only assistant can walk you through the steps.
 
 ```text
 Use https://github.com/mhndev/film-night and follow its README.
 Identify my TV’s OS, check compatibility and build the right version.
-Install and test it where supported.
+Install and test it where supported. Check with me before publishing or hosting anything.
 Guide me through any steps I need to do myself.
 ```
 
 ## Choose your TV
 
-Look under **Settings → System → About** or **Support → TV information**. Find the operating system and version. A brand alone may identify several different platforms. For example, [Panasonic lists several systems](https://television.panasonic.com/en-gb/pages/faqs). Use the matching OS row for Panasonic and other brands.
+**Check the model and operating system first.** Look under **Settings → System → About** or **Support → TV information**. If the OS is unclear, look up the full model number on the manufacturer’s support site. Models sold under the same brand can run different systems. For an HDMI box or stick, check the device that will run Film Night.
 
-| What the TV reports | Build target | What you get |
+**Only the Samsung QN90F has played an online movie in our physical TV tests**, on an earlier release. Other builds are experimental. A working menu or silent clip confirms only part of the setup.
+
+### Find your brand
+
+| Brand or device | Which Film Night build to use |
+| --- | --- |
+| [Samsung](docs/compatibility.md) | Tizen TV → `samsung`. Check the model table for older TVs. |
+| [LG](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app) | webOS TV → `webos`. Start with webOS TV 24 or 25. |
+| [Philips](https://tv-sound-monitors.philips.com/s/article/How-to-tell-if-the-Philips-TV-is-a-Titan-OS-Google-Android-Saphi-or-Linux-TV) | Titan OS → [Titan setup](#philips-and-other-titan-os-tvs). Google TV or Android TV → `android`. No dedicated build for Saphi or legacy Philips Linux TVs. |
+| [Sony BRAVIA](https://www.sony.com/electronics/support/televisions-projectors-lcd-tvs-android-/k-85xr70/articles/00200248) or [Xiaomi](https://www.mi.com/global/support/faq/details/KA-256881/) | Google TV or Android TV → `android`. Check the OS before using an APK. |
+| [TCL](https://us.tcl.com/collections/tv-home-theater), [Hisense](https://www.hisense.com/us/en/tv), [Toshiba](https://toshiba-tv.com/files/Toshiba_TV_Catalog_2025_Low%20size_compressed.pdf#page=3) or [Panasonic](https://television.panasonic.com/en-gb/pages/faqs) | Google TV or Android TV → `android`. Android-based Fire OS → `fireos`. No dedicated build for Roku TV, VIDAA, TiVo OS or My Home Screen. |
+| Sharp | [Google TV](https://www.sharpconsumer.com/google-tv/) → `android`. [TiVo OS](https://www.sharpconsumer.com/sharp-smart-tv-powered-by-tivo/) has no dedicated build. **TiVo OS and Titan OS are different systems.** |
+| [Amazon Fire TV](https://developer.amazon.com/docs/device-specs/identify-fire-tv-devices) | Android-based Fire OS → `fireos`. Vega OS has no compatible Film Night package. |
+| Apple TV box | tvOS 17 or later → `appletv`. Having the Apple TV streaming app on another TV does not give it tvOS. |
+
+For any other brand, match the OS below. If there is no matching build, a modern TV browser may run the hosted preview.
+
+### Install and test by operating system
+
+Follow the linked guide for the tools and commands. Building a package leaves it on the computer. Installation or hosting is a separate step.
+
+| System and guide | How to run it | What we verified |
 | --- | --- | --- |
-| Samsung Tizen | [samsung](docs/samsung.md) | Signed WGT for the TVs on your certificate. Previous versions played movies on a QN90F. |
-| Android TV or Google TV | [android](docs/ports.md#android-tv-and-fire-os) | Debug APK. Details, remote navigation, silent playback and Back checked in the API 36 Android TV emulator. |
-| Amazon Fire OS, Android-based | [fireos](docs/ports.md#android-tv-and-fire-os) | Separate debug APK tested on Android TV. Actual Fire OS testing is pending. Excludes Vega OS. |
-| LG webOS TV | [webos](docs/ports.md#lg-webos-tv) | IPK inspected. Browser interface tested. LG service and TV testing pending. |
-| Titan OS | [titan](docs/ports.md#titan-os-and-web) | Hosted HTML5 app. Desktop-tested. Requires hosting and a supported launcher. |
-| Apple TV box with tvOS 17+ | [appletv or appletv-sim](docs/ports.md#apple-tv) | Native SwiftUI preview with fewer features. [Simulator playback and remote test passed](https://github.com/mhndev/film-night/actions/runs/52137187422). Device signing required. |
-| Other modern TV browser | [web](docs/ports.md#titan-os-and-web) | Hosted browser preview. No guarantee of installation, sign-in or streaming. |
-| Roku TV, TiVo OS, My Home Screen, Vega OS or older proprietary systems | No native target | Check for a usable browser if a preview is enough. Otherwise there is no supported build yet. |
+| [Samsung Tizen](docs/samsung.md) | Enable Developer Mode. Enter the computer’s address as **Host PC IP**. Sign the WGT with a certificate covering the TV and install it at the TV’s address. Keep the same author certificate for updates. | QN90F installation, launch and earlier online playback. The computer can sleep after setup. A friend’s TV may need a newly signed WGT. |
+| [Android TV and Google TV](docs/ports.md#android-tv-and-fire-os) | Use the `android` APK on API 26+ with a current WebView. Enable developer debugging, pair the TV and install using ADB. | Remote navigation, details, silent playback and Back in the Android TV emulator. |
+| [Android-based Fire OS](docs/ports.md#android-tv-and-fire-os) | Use the separate `fireos` APK on API 26+ with a current WebView. Pair and install using ADB. | APK tested in the Android TV emulator. Fire TV hardware testing is pending. |
+| [LG webOS TV](docs/ports.md#lg-webos-tv) | Open LG’s Developer Mode app, enable Key Server, pair with the webOS CLI and install the IPK. Extend the developer session before it expires. | Package inspection and desktop interface tests. LG’s TV service and playback still need a device test. |
+| [Titan OS](#philips-and-other-titan-os-tvs) | Host the `titan` build over HTTPS and pair through DevView for internal testing. | Desktop interface and silent clip. The movie site blocked requests from the hosted preview. |
+| [Apple tvOS](docs/ports.md#apple-tv) | Pair the box in Xcode and sign the `appletv` build with your team. Use `appletv-sim` only for the simulator. | [Simulator playback and remote test](https://github.com/mhndev/film-night/actions/runs/52137187422). The native preview has fewer features. |
+| [Other TV browsers](docs/ports.md#titan-os-and-web) | Host the `web` build on a trusted HTTPS server and open its URL in the TV browser. | Desktop preview only. Browser support, sign-in and streaming vary. |
 
-**Unknown model?** Check the TV's About screen or the manufacturer's specification sheet before installing anything. Titan OS and TiVo OS are different. An Apple TV streaming app on another brand's TV does not mean that TV runs tvOS.
+### Philips and other Titan OS TVs
 
-Read [builds and installation by platform](docs/ports.md) for tools, commands, limitations and a test plan. No account or movie subscription comes with the app. Enter passwords only into a trusted local build or official sign-in screen. Keep certificates and passwords out of chat.
+The [Philips 65OLED761/12 specification](https://www.documents.philips.com/assets/20260529/a235b2a753e7431fa305b45900be7979.pdf#page=4) lists **Titan OS**. [Philips limits normal installations](https://tv-sound-monitors.philips.com/s/article/How-to-install-additional-apps-on-a-Saphi-Linux-based-or-Titan-OS-Philips-TV-1715936138906?language=en_US) to apps in the TV’s Apps section. Copying an Android APK, Samsung WGT or Film Night ZIP to USB will not install Film Night on this model.
 
-On Samsung, follow the [installation guide](docs/samsung.md). Enter the computer's address under **Host PC IP**. Use the TV's address in the installer. Reuse the same author certificate when updating.
+For an internal test, follow [Titan’s DevView guide](https://docs.titanos.tv/devviewinstall).
+
+1. On the TV, check **Apps → Lifestyle → DevView**. On older Philips models, look in **Smart TV Collection** or **App Gallery**.
+2. On a computer, sign in to the [Titan Partner Portal](https://partners.titanos.tv/). Request DevView access if it is missing. Titan reviews requests.
+3. Run `python3 scripts/build.py titan` from the project root. Host only the contents of `dist/titan/site/` on a trusted HTTPS server. Add the hosted URL to the DevView sandbox.
+4. Open DevView on the TV. In **Device Management → Add new device**, enter the TV’s pairing code privately. Launch the test app with the remote. A [public release](https://docs.titanos.tv/publishing) requires separate approval.
+
+**Does a laptop have to stay on?** The TV runs the interface. The host must remain reachable, so a separate always-on HTTPS host lets the setup computer sleep.
+
+**Will movies play?** DevView launches the app. The movie provider must also allow requests from the exact hosted origin with cookies, and the media servers must permit playback. Until that is verified, expect bundled browsing and the silent clip only. If those work but login or playback fails, check provider support before repeating installation. Keep browser protections enabled and credentials out of public proxies.
+
+### Verify a new TV
+
+Open **Profile → Test player** or **Test player** at the top on Apple TV. Check pause, resume and Back. Then use your own authorized account on a trusted build to try a movie and an episode with sound, subtitles and seeking. Reopen the app and check saved progress. See the [device checklist](docs/ports.md#verify-a-model).
+
+When asking for help, include the model, OS version, region, app version and which step failed. For Titan, mention whether DevView is visible, portal access is approved and an HTTPS host is available. Keep passwords, pairing codes, serial numbers and certificates private.
 
 ## Why this exists
 
