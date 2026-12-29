@@ -54,6 +54,7 @@ function createTVPlatform(adapter){
   connected:adapter.connected||(()=>true),key,register,page,nativePages:!!transport,
   exit:()=>adapter.exit(transport),
   hosted:!!adapter.hosted,
+  mediaCookies:adapter.mediaCookies!==false,
   animatePreview:adapter.animatePreview||(()=>false),
   introduceSync:adapter.introduceSync||(()=>false)
  })

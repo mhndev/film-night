@@ -2,6 +2,7 @@
 // Android TV and Fire OS use the same WebMessagePort protocol.
 const tvPlatform=createTVPlatform({
  keys:{179:10252},
+ mediaCookies:false,
  connect(receive){
   let port;
   const queue=new Map();
