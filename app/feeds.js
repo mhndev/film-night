@@ -107,19 +107,14 @@ function publishFeed(name){
   const row=rows.findIndex(r=>r.name===name);
   if(row<0)return;
   const before=rows[row].ids,next=orderedTitles(shelves[name],name);
-  const track=$$('.rail')[row].querySelector('.track');
   const current=zone==='rail'&&y===row?before[x]:null;
   rows[row].ids=next;
   if(current&&next.includes(current))x=next.indexOf(current);
-  const start=Number(track.dataset.start)||0;
-  if(![...track.children].every((b,i)=>b.dataset.act.endsWith(':'+next[start+i])))track.replaceChildren();
   position()
  }else if(page===(isMovieFeed(name)?3:2)&&(!filter||filters[filter]===name)){
   const current=zone==='grid'?result[x]:null,next=selectResults();
   if(current&&next.includes(current))x=next.indexOf(current);
   result=next;
-  const el=$('.grid'),start=Number(el.dataset.start)||0;
-  if(![...el.children].every((b,i)=>b.dataset.act?.endsWith(':'+next[start+i])))el.replaceChildren();
   drawMovieGrid();loadPosters();showArt.watch(stage);position()
  }
 }
