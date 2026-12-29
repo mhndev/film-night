@@ -41,6 +41,9 @@ public final class MainActivity extends Activity {
             @Override public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 if (r.isForMainFrame() && !START.equals(u.toString())) return missing();
+                if ("GET".equals(r.getMethod()) && Posters.owns(u.toString()))
+                    return new WebResourceResponse("image/jpeg",null,
+                        Posters.open(new File(getCacheDir(),"posters"),u.toString()));
                 if (!"appassets.androidplatform.net".equals(u.getHost())) return null;
                 if (!u.toString().startsWith(ORIGIN + "/")) return missing();
                 return asset(u.getPath().substring(1),r.getRequestHeaders().get("Range"));
