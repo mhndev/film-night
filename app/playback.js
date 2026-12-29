@@ -3,9 +3,20 @@ const site='https://lisa.andrei-tarkovsky.net',signPath='/user/login/';
 // Set only by Continue watching. Survive session renewal and a manual retry.
 let resumeId='';
 let ticket=0,movie=null,stream=null,hideTimer,waitTimer,retryLoadTimer,activeRequest,choices=[],currentEpisode='',currentFilm='',initializing=null;
+// The site limits page requests per minute. Once it answers 429, send nothing until
+// the minute has passed. More attempts would only keep the limit in place.
+let coolUntil=0,viewerAt=0;
+const coolSeconds=()=>Math.max(1,Math.ceil((coolUntil-Date.now())/1000));
+const slowDown=()=>Object.assign(Error('The movie site asked the app to slow down. Try again in '+coolSeconds()+' seconds.'),{limited:true});
 function request(path,body,independent=false,signal){
- return new Promise((ok,fail)=>{
+ return new Promise((ok,reject)=>{
+  const fail=e=>{
+   if(!e?.limited)return reject(e);
+   coolUntil=Date.now()+65000;reject(slowDown())
+  };
   if(signal?.aborted)return fail(Error('Paused'));
+  if(!independent)viewerAt=Date.now();
+  if(Date.now()<coolUntil)return reject(slowDown());
   let url=new URL(path,site);
   if(url.origin!==site||url.username||url.password||body&&url.pathname!==signPath)return fail(Error('Address unavailable'));
   if(tvPlatform.nativePages){
@@ -16,7 +27,7 @@ function request(path,body,independent=false,signal){
   let xhr=new XMLHttpRequest();if(!independent)activeRequest=xhr;
   xhr.open(body?'POST':'GET',url.href);xhr.timeout=16000;xhr.withCredentials=true;
   if(body)xhr.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
-  xhr.onload=()=>{if(xhr.status!==200||new URL(xhr.responseURL||url.href).origin!==site)return fail(Error('The site returned '+xhr.status+'.'));ok(xhr.responseText)};
+  xhr.onload=()=>{if(xhr.status===429)return fail({limited:true});if(xhr.status!==200||new URL(xhr.responseURL||url.href).origin!==site)return fail(Error('The site returned '+xhr.status+'.'));ok(xhr.responseText)};
   xhr.onerror=xhr.ontimeout=xhr.onabort=()=>fail(Error(tvPlatform.hosted
    ?'Movie site unavailable. Check the network and whether the site permits this TV app’s web address and cookies.'
    :'The movie site did not respond. Check the TV connection and try again.'));
@@ -52,7 +63,7 @@ async function verifyPair(pair){
  const data=new URLSearchParams({username:pair[0],password:pair[1]}).toString();
  let reply=await request(signPath,data);
  // The site can return its form together with a newly authenticated cookie.
- const checked=await loadPage('/');
+ const checked=await patiently(()=>loadPage('/'));
  if(connected(checked))return true;
  if(/class=["']g-recaptcha|name=["']g-recaptcha-response/i.test(reply))throw Error('The site requires an extra verification step. Your saved sign-in is unchanged.');
  if(!needsLogin(checked))throw Error('Could not verify the session. Please try again later.');
@@ -65,8 +76,24 @@ async function refreshLogin(){
  if(await verifyPair(pair))return true;
  save('manual',true);return false
 }
+// Only for something the viewer is waiting on. Back or Cancel changes the ticket.
+async function patiently(load){
+ const t=ticket;
+ for(let tries=0;;tries++){
+  try{return await load()}catch(e){
+   if(!e.limited||tries>1)throw e;
+   while(Date.now()<coolUntil){
+    if(t!==ticket)throw e;
+    const line=modal==='busy'&&$('.minipanel p');
+    if(line)line.textContent='The movie site asked for a short break. Continuing in '+coolSeconds()+' seconds…';
+    await new Promise(r=>setTimeout(r,500))
+   }
+   if(t!==ticket)throw e
+  }
+ }
+}
 async function memberPage(path,independent=false,signal){
- const html=await loadPage(path,independent,signal);
+ const html=await (independent?loadPage(path,true,signal):patiently(()=>loadPage(path,false,signal)));
  if(!needsLogin(html))return html;
  if(!authPending)authPending=refreshLogin().finally(()=>{authPending=null});
  if(!await authPending)return html;
@@ -316,7 +343,20 @@ function startVideo(src,name,id,ep='',files=[]){
   stream=new Hls({enableWorker:false,...bufferPolicy(bufferTarget()),xhrSetup(xhr,url){if(new URL(url,site).origin===site)xhr.withCredentials=true}});
   // A transient network failure can exhaust the loader's retries while the
   // viewer still has minutes of playable video. Keep the existing MediaSource.
-  let retries=0;
+  let retries=0,reopened=0;
+  // The playlist comes from the movie site too, so its request limit applies here.
+  // A refused reply can hide its status from the player. Wait once or twice, then reload.
+  function reopen(){
+   clearTimeout(waitTimer);clearTimeout(retryLoadTimer);reopened++;
+   coolUntil=Math.max(coolUntil,Date.now()+65000);
+   const count=()=>{
+    if(movie!==v)return;
+    if(Date.now()>=coolUntil){waiting();stream.loadSource(src);return}
+    $('#wait').textContent='The movie site needs a short break. Starting in '+coolSeconds()+' seconds…';
+    $('#wait').hidden=false;retryLoadTimer=setTimeout(count,500)
+   };
+   count()
+  }
   stream.on(Hls.Events.FRAG_BUFFERED,(_,data)=>{
    if(movie!==v)return;
    if(data.frag.type==='main'){
@@ -333,6 +373,7 @@ function startVideo(src,name,id,ep='',files=[]){
    if(data.details===Hls.ErrorDetails.BUFFER_FULL_ERROR)stream.config.backBufferLength=30;
    if(!data.fatal)return;
    const code=data.response?.code||0;
+   if(data.details==='manifestLoadError'&&(!code||code===429)&&reopened<2&&new URL(src,site).origin===site)return reopen();
    if(data.type==='networkError'&&v.readyState>=1&&(!code||code===408||code>=500)&&
       (retries<4||bufferedSeconds(v)>1)){
     clearTimeout(retryLoadTimer);

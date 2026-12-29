@@ -126,6 +126,9 @@ function publishFeed(name){
 // Series combine two site listings. Movies follow the Iran vote chart alone.
 const feedQueue=[],feedTransfers=new Set();
 let feedsPaused=false;
+// Opening a movie takes three requests and the site may allow only a few per minute.
+// Fill the shelves slowly, back off after a limit and stay quiet after a viewer request.
+let feedGap=0,nextFeedAt=0,feedClock;
 function pauseFeeds(){
  feedsPaused=true;
  for(const controller of feedTransfers)controller.abort();
@@ -139,11 +142,17 @@ function resumeFeeds(){
 function drainPages(){
  if(feedsPaused||document.hidden||movie)return;
  while(feedQueue.length&&feedTransfers.size<2){
+  const wait=Math.max(nextFeedAt,coolUntil,feedGap&&viewerAt+60000)-Date.now();
+  if(wait>0){clearTimeout(feedClock);feedClock=setTimeout(drainPages,wait);return}
+  nextFeedAt=Date.now()+feedGap;
   const current=page===1?rows[y]?.name:filters[filter];
   const index=feedQueue.findIndex(req=>req.name===current);
   const req=feedQueue.splice(Math.max(0,index),1)[0],controller=new AbortController();
   feedTransfers.add(controller);
-  Promise.resolve().then(()=>memberPage(req.url,true,controller.signal)).then(req.resolve,req.reject).finally(()=>{
+  Promise.resolve().then(()=>memberPage(req.url,true,controller.signal)).then(req.resolve,e=>{
+   if(e.limited&&!controller.signal.aborted&&!feedsPaused){feedGap=Math.min(feedGap*2,240000);feedQueue.unshift(req)}
+   else req.reject(e)
+  }).finally(()=>{
    feedTransfers.delete(controller);drainPages()
   })
  }
@@ -301,6 +310,7 @@ function extendFeed(name,index,length){
 }
 function startFeeds(){
  if(!tvPlatform.connected())return;
+ feedGap=60000;
  refreshFeeds();
  document.addEventListener('visibilitychange',()=>document.hidden?pauseFeeds():resumeFeeds());
  setInterval(()=>{if(!modal&&[1,2,3].includes(page))refreshFeeds()},15*60*1000)
