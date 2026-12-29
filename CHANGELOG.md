@@ -1,5 +1,14 @@
 # Film Night change history
 
+## Unreleased — Sign-in, playback and posters on Google TV
+
+- Open the site's sign-in page on Android, where the first-visit cookie could not be saved. Show a short reason when a page fails to load.
+- Continue sign-in when the site asks for another detail, such as a mobile number. Show the site's own message.
+- Respect the site's request limit. Fill the shelves with one page a minute, wait after a 429 and then open the chosen movie without another press.
+- Load playlists and captions without cookies on Android and Fire OS, whose web engine rejected them.
+- Load site posters with the signed-in session on Android and keep them on the device. Leave posters in place while scrolling on every web build.
+- All 55 tests passed. Sign-in, two movies and poster scrolling were checked on an Anker Nebula P1. These changes have not been run on a Samsung TV.
+
 ## 2.40.0 — Three-letter search and actor posters
 
 - Index actor titles before a profile opens. [Generate a personal Samsung index](docs/design.md#prefix-lookup) for 2,000 movies and 2,000 series by IMDb vote count. The reference build has 1,680 saved site links and 2,320 titles that require a live lookup.
