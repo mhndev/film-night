@@ -51,29 +51,54 @@ async function loadPage(path,independent=false,signal){
 }
 function busy(text){box('busy',text,'Connecting to the movie site…',button('back','Cancel'))}
 function problem(s){box('problem','Playback unavailable',s,(detailId?button((resumeId?'resume:':'play:')+detailId,'Try again'):'')+button('back','Back')+button('test','Test player'))}
-function login(reason=''){
- if(viewer==='guest')return problem('Switch to a saved profile to sign in.');
- popup('login','<div class="minipanel login"><div class="cap"><i></i>Film Night</div><h2>Sign in on this TV</h2><p>'+safe(reason||'Use your movie site account. Only lisa.andrei-tarkovsky.net receives your sign-in details.')+'</p>'+['Username or email','Password'].map((n,i)=>'<div class="field">'+button('edit:'+i,'<span>'+n+'</span>','edit')+'<input autocomplete="off" type="'+(i?'password':'text')+'" autocapitalize="off" spellcheck="false" aria-label="'+n+'" tabindex="-1"></div>').join('')+'<div class="actions">'+button('submit','Sign in')+button('back','Back')+'</div><div class="note">After sign-in, Film Night saves your login encrypted on this TV. Anyone using this TV can watch. Choose Movie site in your profile to sign out.</div></div>');
- vault.get().then(pair=>{if(pair&&modal==='login'&&!$('.login input').value){let u=$('.login input');u.value=pair[0];u.parentElement.classList.add('full')}}).catch(()=>{});
+// Some accounts need another detail after the password. Read the site's own form so
+// its field names and message are used as they are.
+function siteNotice(doc){
+ return [...doc.querySelectorAll('[class*="alert"]')].map(e=>e.textContent.replace(/\s+/g,' ').trim()).filter(Boolean).join(' ').slice(0,200)
 }
-function moveLogin(k){mx=Math.max(0,Math.min(3,mx+([37,38].includes(k)?-1:1)));position()}
+function askedFields(html){
+ if(typeof DOMParser==='undefined'||!needsLogin(html))return null;
+ const doc=new DOMParser().parseFromString(html,'text/html'),form=doc.querySelector('input[name="password"]')?.closest('form');
+ const notice=siteNotice(doc);
+ if(!form)return {fields:[],hidden:[],notice};
+ const inputs=[...form.querySelectorAll('input[name]')].filter(i=>i.name!=='username'&&i.name!=='password');
+ const labels=[...form.querySelectorAll('label')];
+ const fields=inputs.filter(i=>['text','tel','number','email'].includes(i.type)).slice(0,3).map(i=>{
+  const before=labels.filter(l=>l.compareDocumentPosition(i)&4).pop();
+  const name=(before?.textContent||i.placeholder||i.name).replace(/\s+/g,' ').trim().slice(0,40);
+  const mobile=/mobile|phone|موبایل/i.test(i.name+' '+name);
+  return {name:i.name,label:mobile?'Mobile number':name,mode:mobile||i.type==='tel'||i.type==='number'?'tel':'text'}
+ });
+ return {fields,hidden:inputs.filter(i=>i.type==='hidden').map(i=>[i.name,i.value]),notice}
+}
+function login(reason='',step=null){
+ if(viewer==='guest')return problem('Switch to a saved profile to sign in.');
+ const fields=step?step.fields:[{label:'Username or email'},{label:'Password',secret:true}];
+ popup('login','<div class="minipanel login"><div class="cap"><i></i>Film Night</div><h2>'+(step?'One more sign-in step':'Sign in on this TV')+'</h2><p>'+safe(reason||'Use your movie site account. Only lisa.andrei-tarkovsky.net receives your sign-in details.')+'</p>'+fields.map((f,i)=>'<div class="field">'+button('edit:'+i,'<span>'+safe(f.label)+'</span>','edit')+'<input autocomplete="off" type="'+(f.secret?'password':'text')+'"'+(f.mode==='tel'?' inputmode="tel"':'')+' autocapitalize="off" spellcheck="false" aria-label="'+safe(f.label)+'" tabindex="-1"></div>').join('')+'<div class="actions">'+button('submit','Sign in')+button('back','Back')+'</div><div class="note">After sign-in, Film Night saves your login encrypted on this TV. Anyone using this TV can watch. Choose Movie site in your profile to sign out.</div></div>');
+ // Held on the element, so the first two details disappear with this panel.
+ if(step){$('.login').signInStep=step;return}
+ vault.get().then(pair=>{if(pair&&modal==='login'&&!$('.login').signInStep&&!$('.login input').value){let u=$('.login input');u.value=pair[0];u.parentElement.classList.add('full')}}).catch(()=>{});
+}
+function moveLogin(k){mx=Math.max(0,Math.min($$('.login input').length+1,mx+([37,38].includes(k)?-1:1)));position()}
 let authPending=null;
 const connected=html=>!needsLogin(html)&&/\/post\/(?:film|series)\//.test(html);
-async function verifyPair(pair){
- const data=new URLSearchParams({username:pair[0],password:pair[1]}).toString();
+async function verifyPair(pair,extra=[]){
+ const data=new URLSearchParams([['username',pair[0]],['password',pair[1]],...extra]).toString();
  let reply=await request(signPath,data);
  // The site can return its form together with a newly authenticated cookie.
  const checked=await patiently(()=>loadPage('/'));
  if(connected(checked))return true;
  if(/class=["']g-recaptcha|name=["']g-recaptcha-response/i.test(reply))throw Error('The site requires an extra verification step. Your saved sign-in is unchanged.');
  if(!needsLogin(checked))throw Error('Could not verify the session. Please try again later.');
+ const asked=askedFields(reply);
+ if(asked?.fields.length||asked?.notice)throw Object.assign(Error('The movie site needs another sign-in detail.'),{asked});
  return false;
 }
 async function refreshLogin(){
  let pair;
  try{pair=await vault.get()}catch(_){throw Error('Could not read the saved login. Check Playback settings.')}
  if(!pair||read('manual',false))return false;
- if(await verifyPair(pair))return true;
+ try{if(await verifyPair(pair))return true}catch(e){if(!e.asked)throw e}
  save('manual',true);return false
 }
 // Only for something the viewer is waiting on. Back or Cancel changes the ticket.
@@ -102,19 +127,36 @@ async function memberPage(path,independent=false,signal){
  return retry
 }
 async function submitLogin(){
+ const step=$('.login').signInStep;
+ if(step)return submitStep(step);
  let [u,p]=$$('.login input');
  if(!u.value.trim()||!p.value){notify('Enter both your username and password');mx=!u.value.trim()?0:1;position();return}
  let t=++ticket;
- const pair=[u.value.trim(),p.value];p.value='';u.value='';busy('Signing in');
+ const pair=[u.value.trim(),p.value];p.value='';u.value='';
+ return finishLogin(t,pair)
+}
+function submitStep(step){
+ const inputs=$$('.login input'),empty=inputs.findIndex(i=>!i.value.trim());
+ if(empty>=0){notify('Enter '+step.fields[empty].label);mx=empty;position();return}
+ return finishLogin(++ticket,step.pair,[...step.hidden,...step.fields.map((f,i)=>[f.name,inputs[i].value.trim()])])
+}
+async function finishLogin(t,pair,extra){
+ busy('Signing in');
  try{
-  let accepted=await verifyPair(pair);
+  let accepted=await verifyPair(pair,extra);
   if(t!==ticket)return;
   if(!accepted)return login('The site did not accept this sign-in. Check the email and password.');
   try{await vault.put(pair);save('manual',false);notify('Sign-in saved on this TV')}
   catch(_){save('manual',true);notify('Signed in, but this TV could not save your login')}
   if(t!==ticket)return;
   syncLists();afterFeedLogin();if(detailId)connectFilm(detailId);else account()
- }catch(e){if(t===ticket)problem(e.message)}
+ }catch(e){
+  if(t!==ticket)return;
+  if(!e.asked)return problem(e.message);
+  const {notice,...asked}=e.asked,said=notice?' Site message: '+notice:'';
+  if(asked.fields.length)return login('The movie site also needs the details below.'+said,{...asked,pair});
+  login('The site did not accept this sign-in. Check the email and password.'+said)
+ }
 }
 async function account(){
  let t=++ticket;busy('Playback settings');
