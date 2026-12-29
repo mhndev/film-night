@@ -475,7 +475,7 @@ document.addEventListener('keydown',e=>{
  }
  if(modal==='login'&&e.target.tagName==='INPUT'){
   if([13,65376,40,38,10009,65385,27].includes(k)){
-   e.preventDefault();e.target.blur();mx=[10009,65385,27].includes(k)?mx:Math.min(2,Math.max(0,mx+(k===38?-1:1)));position()
+   e.preventDefault();e.target.blur();mx=[10009,65385,27].includes(k)?mx:Math.min($$('.login input').length,Math.max(0,mx+(k===38?-1:1)));position()
   }
   return
  }
