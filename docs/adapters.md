@@ -93,6 +93,7 @@ const tvPlatform=createTVPlatform({
 | `exit(transport)` | Close the app through the supported system API. |
 | `connected()` | Enable online catalog work. The Samsung desktop preview stays offline. |
 | `connect(receive)` | Optional native transport. Return an object with `send(request, finish)`. The request carries an ID, path and optional form body. Reply by ID with `receive(json)` or directly with `finish(reply)`. The reply contains `returnValue` and page `text`. Return a cleanup function from send when needed. |
+| `mediaCookies` | Set to `false` when the host enforces browser origin rules on media. Playlists and captions then load without site cookies. |
 | `hosted` | Select hosted connection guidance. Every web build exposes the silent clip through the profile menu. |
 | `animatePreview()`, `introduceSync()` | Enable the moving preview workaround and first-run list introduction on the appropriate device. |
 

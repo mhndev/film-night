@@ -192,6 +192,9 @@ function findViewers(s,id){
  if(!options.size&&id==='5744773')options.set('382860',{key:'382860',h:1080,path:'/stream/382860/5744773/?lang=original&h=1080'});
  return [...options.values()];
 }
+// Media links carry their own key. A host that enforces browser origin rules rejects
+// the site's open media permission when the request also includes cookies.
+const sendsCookies=url=>tvPlatform.mediaCookies&&new URL(url,site).origin===site;
 function mediaSource(s,base){
  let doc=document.createElement('template');doc.innerHTML=s;
  let arr=[...doc.content.querySelectorAll('video[src],video source[src],source[type^="video/"]')].map(e=>e.getAttribute('src'));
@@ -382,7 +385,7 @@ function startVideo(src,name,id,ep='',files=[]){
  v.onerror=()=>fail('The TV could not load this video.  •  V'+(v.error?v.error.code:0));
  waiting();hud();
  if(/\.m3u8(?:[?#]|$)/i.test(src)&&window.Hls&&Hls.isSupported()){
-  stream=new Hls({enableWorker:false,...bufferPolicy(bufferTarget()),xhrSetup(xhr,url){if(new URL(url,site).origin===site)xhr.withCredentials=true}});
+  stream=new Hls({enableWorker:false,...bufferPolicy(bufferTarget()),xhrSetup(xhr,url){if(sendsCookies(url))xhr.withCredentials=true}});
   // A transient network failure can exhaust the loader's retries while the
   // viewer still has minutes of playable video. Keep the existing MediaSource.
   let retries=0,reopened=0;
@@ -478,7 +481,7 @@ function previewPlaylist(shot){
  // Parse only the lowest variant's playlist. Do not switch main playback.
  return new Promise((resolve,reject)=>{
   const h=shot.loader=new Hls({autoStartLoad:false,enableWorker:false,
-   xhrSetup(xhr,url){if(new URL(url,site).origin===site)xhr.withCredentials=true}});
+   xhrSetup(xhr,url){if(sendsCookies(url))xhr.withCredentials=true}});
   h.on(Hls.Events.MANIFEST_LOADED,(_,data)=>resolve(data.levels[0]?.details));
   h.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)reject(Error('Playlist unavailable'))});
   h.loadSource(low.uri)
@@ -488,7 +491,7 @@ async function previewBytes(frag,signal){
  if(frag.encrypted||frag.byteRange.length)throw Error('Unsupported fragment');
  const url=new URL(frag.url),limit=8*1024*1024;
  if(url.protocol!=='https:'&&url.protocol!=='http:')throw Error('Unsupported URL');
- const res=await fetch(url,{signal,referrerPolicy:'no-referrer',credentials:url.origin===site?'include':'omit'});
+ const res=await fetch(url,{signal,referrerPolicy:'no-referrer',credentials:sendsCookies(url)?'include':'omit'});
  if(!res.ok||Number(res.headers.get('content-length'))>limit)throw Error('Fragment unavailable');
  const bytes=new Uint8Array(await res.arrayBuffer());
  if(bytes.length>limit)throw Error('Large fragment');
@@ -521,7 +524,7 @@ async function previewPacket(shot,lib){
   }else{
    const url=new URL(shot.src,document.baseURI);
    source=new lib.UrlSource(url,{maxCacheSize:4*1024*1024,parallelism:1,getRetryDelay:()=>null,
-    requestInit:{referrerPolicy:'no-referrer',credentials:url.origin===site?'include':'omit'}})
+    requestInit:{referrerPolicy:'no-referrer',credentials:sendsCookies(url)?'include':'omit'}})
   }
   if(signal.aborted)throw Error('Preview stopped');
   const input=shot.input=new lib.Input({formats:[lib.MPEG_TS,lib.MP4],source});
@@ -620,7 +623,7 @@ function startThumbnail(s,t,native=false){
   // Separate low-bandwidth HLS reader. Load only around the requested instant.
   const hls=shot.hls=new Hls({enableWorker:false,startLevel:0,startPosition:shot.target,
    maxBufferLength:1,maxMaxBufferLength:2,backBufferLength:0,
-   xhrSetup(xhr,url){if(new URL(url,site).origin===site)xhr.withCredentials=true}});
+   xhrSetup(xhr,url){if(sendsCookies(url))xhr.withCredentials=true}});
   hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)failed()});
   hls.loadSource(src);
   hls.autoLevelCapping=0; // loadSource resets the bandwidth cap.
