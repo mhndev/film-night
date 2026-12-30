@@ -44,69 +44,154 @@ function seriesModel(html,id,links){
  return {id,imdb,seasons,index:Math.max(0,seasons.findIndex(s=>s.current>=0))}
 }
 
-function seriesFrame(content,hints){
- const view=seriesView;
- return '<div class="seriesView">'+seasonImage(-1,'seasonBg')+
-  '<div class="seriesContent"><div class="cap"><i></i>Film Night &nbsp; / &nbsp; Series</div>'+
-  '<h1 dir="auto">'+safe(films[view.id].name)+'</h1>'+content+'</div>'+
-  '<div class="seriesFooter">' +hints+'<span class="credits"><span class="sourceCredit" hidden>Titles via TVmaze</span><span class="artSources"></span></span></div></div>'
-}
 function episodeCount(s){return s.episodes.length+(s.episodes.length===1?' episode':' episodes')}
+const episodeLabel=(s,e)=>(s.number===null?'Stream ':'Episode ')+String(e.number).padStart(2,'0');
+function seriesRows(view){
+ const p=progress[view.id];
+ return '<div class="seasonWindow"><div class="seasonTrack">'+view.seasons.map((s,i)=>{
+  const resume=resumable(p)&&s.episodes.find(e=>e.versions.some(v=>v.key===p.episode));
+  return button('season:'+i,'<span class="seasonText"><strong dir="auto">'+safe(seasonLabel(s))+'</strong></span>'+
+   (resume?'<span class="resumeFlag">E'+resume.number+'</span>':''),'seasonCard')
+ }).join('')+'</div></div><div class="seasonScroll"></div>'
+}
+// The seasons share the title page. Moving between its buttons, seasons and episodes only moves the focus.
+function attachSeries(view){
+ const page=overlay.firstElementChild;
+ page.querySelector('.episodesRow').innerHTML=seriesRows(view);
+ page.view=view;
+ drawStrip();markSeason()
+}
+function mountSeries(kind){
+ const view=seriesView,page=overlay.firstElementChild;
+ if(overlay.hidden||page?.view!==view){
+  const family=detailFamily(view.id);
+  modal=kind;mx=0;overlay.innerHTML=titleMarkup(view.id,seriesContent(family,view.id));
+  overlay.firstElementChild.describe=()=>brief(view.id,films[view.id].category,{note:films[view.id].fa,text:films[view.id].desc||view.summary||''});
+  attachSeries(view);popup(kind,null)
+ }else modal=kind
+}
+function seriesContent(family,id){
+ return (family?familyStrip(family,id):'')+'<section class="titleRow episodesRow"><p class="waiting">Seasons and episodes</p></section>'
+}
+function focusSeries(){
+ const page=overlay.firstElementChild,view=seriesView;
+ page.classList.add('inrow');
+ page.classList.toggle('seasonChoice',modal==='seasons');
+ page.querySelector('.shift').style.transform='translateY('+(page.querySelector('.titleRow:not(.episodesRow)')?-rowHeight:0)+'vw)';
+ focus(modal==='seasons'?$$('.seasonCard')[view.index]:$('[data-act="episode:'+view.seasons[view.index].index+'"]'))
+}
+function markSeason(){
+ const view=seriesView,tabs=$$('.seasonCard'),track=$('.seasonTrack');
+ tabs.forEach((tab,i)=>tab.classList.toggle('chosen',i===view.index));
+ const tab=tabs[view.index],room=track.parentElement.clientWidth;
+ let left=track.left||0;
+ if(tab.offsetLeft<left)left=tab.offsetLeft;
+ if(tab.offsetLeft+tab.offsetWidth>left+room)left=tab.offsetLeft+tab.offsetWidth-room;
+ track.left=left;track.style.transform='translateX('+(-left)+'px)'
+}
+let seasonTimer;
 function showSeasons(){
- const view=seriesView,p=progress[view.id];
- const cards=view.seasons.map((s,i)=>{
-  const resume=resumable(p)&&s.episodes.find(e=>e.versions.some(v=>v.key===p?.episode));
-  const tag=resume?'<span class="resumeFlag">Resume E'+resume.number+'</span>':'';
-  return button('season:'+i,seasonImage(i,'seasonPoster')+tag+'<span class="seasonText"><strong>'+safe(seasonLabel(s))+'</strong>'+episodeCount(s)+'</span>','seasonCard')
- }).join('');
- const content='<div class="seasonHeading"><h2>Choose a season</h2><span id="seasonIndex"></span></div><div class="seasonWindow"><div class="seasonTrack">'+cards+'</div></div><div id="seasonFocus" dir="auto"></div>';
- popup('seasons',seriesFrame(content,'← &nbsp; → &nbsp; Browse seasons &nbsp; &nbsp; <b>OK</b> &nbsp; View episodes &nbsp; &nbsp; <b>Back</b> &nbsp; Show details'),view.index);
- positionSeason();refreshSeriesTitles(view);loadTitles(view)
+ mountSeries('seasons');
+ positionSeason();refreshSeriesTitles(seriesView);loadTitles(seriesView)
+}
+function leaveSeasons(){
+ clearTimeout(seasonTimer);stopSeasonArt();
+ modal='detail';mx=0;focusAction('play:'+seriesView.id)
+}
+function describeSeason(){
+ const view=seriesView,s=view.seasons[view.index],f=films[view.id];
+ showInfo($('.titleInfo'),brief(view.id,seasonLabel(s)+'  ·  '+episodeCount(s),{text:f.desc||view.summary||''}))
 }
 function positionSeason(){
- const view=seriesView,n=view.seasons.length;
- view.offset=Math.min(Math.max(0,view.index-2),Math.max(0,n-5));
- $('.seasonTrack').style.transform='translateX('+(-18.45*view.offset)+'vw)';
- showLongSeasonName(view);
- $('#seasonIndex').textContent=(view.index+1)+' / '+n;
- seasonArt();
- mx=view.index;position()
+ const view=seriesView,aside=$('.seasonAside');
+ markSeason();drawStrip();describeSeason();showWall(view.id);
+ if(aside.season!==view.index){aside.season=view.index;aside.innerHTML=seasonImage(view.index,'seasonCover')}
+ position();
+ // Holding a direction passes many seasons. Load only the one where the viewer stops.
+ clearTimeout(seasonTimer);
+ seasonTimer=setTimeout(()=>{
+  if(modal!=='seasons'||seriesView!==view)return;
+  seasonArt();loadTitles(view,view.seasons[view.index])
+ },350)
 }
 function episodeText(e,s){
- const v=e.versions[e.selected],p=bookmark(seriesView.id,v.key),resume=resumable(p);
- const label=(s.number===null?'Stream ':'Episode ')+String(e.number).padStart(2,'0');
- const text=e.title?'<span class="episodeLabel"><small>'+label+'</small><strong dir="auto">'+safe(episodeName(s,e))+'</strong></span>':'<strong>'+label+'</strong>';
- return ico(seen(seriesView.id,v.key)?'check':'play')+text+(resume?'<span class="continue">Resume '+stamp(p.at)+'</span>':'')+
-  '<span class="cut">'+(e.versions.length>1?'‹ &nbsp; '+safe(v.label)+' &nbsp; ›':safe(v.label))+'</span>'
+ const v=e.versions[e.selected],p=bookmark(seriesView.id,v.key),resume=resumable(p),label=episodeLabel(s,e);
+ return (e.title?'<small>'+label+'</small><strong dir="auto">'+safe(episodeName(s,e))+'</strong>':'<strong>'+label+'</strong>')+
+  (resume?'<span class="continue">Resume '+stamp(p.at)+'</span>':'')+(v.label?'<span class="cut">'+safe(v.label)+'</span>':'')
+}
+function episodeMarks(e){
+ const key=e.versions[e.selected].key,p=bookmark(seriesView.id,key);
+ return (seen(seriesView.id,key)?'<span class="tag">'+ico('check')+'</span>':'')+
+  (resumable(p)&&p.duration?'<span class="progress"><i style="width:'+Math.min(100,p.at/p.duration*100)+'%"></i></span>':'')
+}
+const episodeStill=e=>tvPlatform.shrinks?e.still:e.smallStill||e.still;
+function episodeCard(e,j,s){
+ return button('episode:'+j,'<span class="still">'+widePicture(seriesView.id,episodeStill(e))+'</span><span class="episodeText">'+episodeText(e,s)+
+  '</span><span class="marks">'+episodeMarks(e)+'</span>','episodeRow',episodeLabel(s,e)+(e.title?' '+e.title:''))
+}
+// A long-running show can have a thousand episodes. Keep about three screens of cards.
+function drawStrip(){
+ const s=seriesView.seasons[seriesView.index],el=$('.seasonScroll');
+ if(!el)return;
+ if(el.season!==s){el.season=s;el.start=0;el.base=-1}
+ let start=Math.min(el.start,Math.max(0,s.episodes.length-4));
+ if(s.index<start)start=s.index;
+ if(s.index>start+3)start=s.index-3;
+ el.start=start;
+ const base=Math.max(0,Math.floor(start/4)*4-4),moved=base!==el.base;
+ if(moved){
+  el.base=base;
+  el.innerHTML=s.episodes.slice(base,base+16).map((e,i)=>episodeCard(e,base+i,s)).join('')
+ }
+ el.style.transition=moved?'none':'';
+ el.style.transform='translateX('+(-widePitch*(start-base))+'vw)'
+}
+function refreshStrip(){
+ const s=seriesView.seasons[seriesView.index];
+ for(const el of $$('.episodeRow')){
+  const e=s.episodes[+el.dataset.act.split(':')[1]],text=episodeText(e,s),marks=episodeMarks(e);
+  if(el.text!==text){el.text=text;el.querySelector('.episodeText').innerHTML=text}
+  if(el.marks!==marks){el.marks=marks;el.querySelector('.marks').innerHTML=marks}
+  const slot=el.querySelector('.still'),source=wallSource(seriesView.id,episodeStill(e));
+  if(source&&slot.firstElementChild?.dataset.source!==source)slot.innerHTML=widePicture(seriesView.id,episodeStill(e))
+ }
 }
 function showEpisodes(i){
  startOffset=0;fromStart=false;
+ clearTimeout(seasonTimer);
  const view=seriesView;view.index=i;
- const s=view.seasons[i],hasCuts=s.episodes.some(e=>e.versions.length>1);
- const rows=s.episodes.map((e,j)=>button('episode:'+j,episodeText(e,s),'episodeRow')).join('');
- const content='<div class="seasonSplit"><div class="seasonAside">'+seasonImage(i,'seasonCover')+'</div><div class="seasonPane"><div class="seasonHeading"><h2>'+safe(seasonLabel(s))+'</h2><span id="episodeIndex"></span></div><div class="seasonScroll">'+rows+'</div><div id="episodeFocus" dir="auto"></div></div></div>';
- popup('episodes',seriesFrame(content,'↑ &nbsp; ↓ &nbsp; Episodes &nbsp; &nbsp; '+(hasCuts?'← &nbsp; → &nbsp; Version &nbsp; &nbsp; ':'')+'<b>OK</b> &nbsp; Play &nbsp; &nbsp; '+(viewer==='guest'?'':'<b>▶Ⅱ</b> &nbsp; More &nbsp; &nbsp; ')+'<b>Back</b> &nbsp; Seasons'),s.index);
- positionEpisode();seasonArt();refreshSeriesTitles(view);loadTitles(view,s)
+ mountSeries('episodes');stopSeasonArt();markSeason();
+ positionEpisode();refreshSeriesTitles(view);loadTitles(view,view.seasons[i])
+}
+function describeEpisode(){
+ const view=seriesView,s=view.seasons[view.index],e=s.episodes[s.index],name=episodeName(s,e),label=episodeLabel(s,e);
+ const v=e.versions[e.selected],long=name.length>32?'long':name.length>19?'medium':'episodeTitle';
+ const facts=[name&&label,e.minutes&&e.minutes+' min',e.date,e.versions.length<2&&v.label].filter(Boolean);
+ const hints=[e.versions.length>1&&'↓ &nbsp; Version: '+safe(v.label),viewer!=='guest'&&'▶Ⅱ &nbsp; More'].filter(Boolean);
+ showInfo($('.titleInfo'),'<div class="cap">'+safe(films[view.id].name)+'  ·  '+safe(seasonLabel(s))+'  ·  '+(s.index+1)+' / '+s.episodes.length+'</div>'+
+  '<h1 id="episodeFocus" dir="auto" class="'+long+'">'+safe(name||label)+'</h1><div class="meta">'+facts.map(t=>'<span>'+safe(t)+'</span>').join('')+'</div>'+
+  (e.summary?'<p class="synopsis">'+safe(e.summary)+'</p>':'')+(hints.length?'<p class="keyHint">'+hints.map(t=>'<span>'+t+'</span>').join('')+'</p>':''))
 }
 function positionEpisode(){
- const s=seriesView.seasons[seriesView.index];
- mx=s.index;position();
- $('#episodeFocus').textContent=episodeName(s,s.episodes[mx]);
- $('#episodeIndex').textContent=(mx+1)+' / '+s.episodes.length;
- const list=$('.seasonScroll');
- list.scrollTop=list.children[Math.max(0,mx-2)].offsetTop-list.children[0].offsetTop
+ const view=seriesView,s=view.seasons[view.index],next=s.episodes[s.index+1];
+ mx=s.index;drawStrip();position();describeEpisode();
+ showWall(view.id,s.episodes[s.index].still);
+ if(next)lookAhead([[view.id,next.still]])
 }
 function moveSeries(dx,dy){
  const view=seriesView;
  if(modal==='seasons'){
-  view.index=Math.max(0,Math.min(view.seasons.length-1,view.index+dx+dy));return positionSeason()
+  if(dy<0)return leaveSeasons();
+  if(dy>0)return showEpisodes(view.index);
+  view.index=Math.max(0,Math.min(view.seasons.length-1,view.index+dx));return positionSeason()
  }
+ if(dy<0)return showSeasons();
  const s=view.seasons[view.index];
- s.index=Math.max(0,Math.min(s.episodes.length-1,s.index+dy));
+ s.index=Math.max(0,Math.min(s.episodes.length-1,s.index+dx));
  const e=s.episodes[s.index];
- if(dx&&e.versions.length>1){
-  e.selected=(e.selected+dx+e.versions.length)%e.versions.length;
-  $('.seasonScroll').children[s.index].innerHTML=episodeText(e,s)
+ if(dy>0&&e.versions.length>1){
+  e.selected=(e.selected+1)%e.versions.length;
+  refreshStrip()
  }
  positionEpisode()
 }

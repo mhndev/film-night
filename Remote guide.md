@@ -4,15 +4,15 @@ Open **Film Night** from Apps. It runs on the TV. The Mac is only needed to inst
 
 ## Continue watching
 
-On Home, press **Down** to reach **Continue watching** when you have saved progress. Select a poster and press **OK** or **Play** once. Film Night opens the saved movie or episode, including the version you chose, at the time shown in the heading. **Back** returns to the row.
+**Continue watching** is the first row on Home when you have saved progress. Select a picture and press **OK** or **Play** once. Film Night opens the saved movie or episode, including the version you chose, at the time shown above the title. **Back** returns to the row.
 
-Press **Up** on a Continue watching poster to see **More**. Choose **Episodes** for the saved season, **Start over** for the same version from the beginning, or **Details** for recommendations. **Mark watched** clears that version’s position. **Remove from row** hides the poster and keeps the bookmark. Choose **Undo** immediately to bring it back.
+Press **Up** on a Continue watching picture to see **More**. Choose **Episodes** for the saved season, **Start over** for the same version from the beginning, or **Details** for recommendations. **Mark watched** clears that version’s position. **Remove from row** hides the poster and keeps the bookmark. Choose **Undo** immediately to bring it back.
 
 The previous bookmark survives a preview shorter than ten seconds unless you deliberately seek. If the saved version is gone, Film Night asks you to choose again. If playback cannot jump to the saved time, **OK** starts over and **Back** keeps the bookmark.
 
 ## Profiles and privacy
 
-Open the blue face in the top bar. Select **Switch profile** to choose a viewer or Guest. To create a profile, select **Add profile**, type a name, finish the TV keyboard and choose **Save**. You can have up to five profiles. Existing progress goes to Home.
+Press **Left** at the start of a row to open the side menu and choose **Profile and settings**. Select **Switch profile** to choose a viewer or Guest. To create a profile, select **Add profile**, type a name, finish the TV keyboard and choose **Save**. You can have up to five profiles. Existing progress goes to Home.
 
 - **Manage profile → Set PIN** asks for four digits twice. Use the on-screen number pad. To remove the PIN, enter the current one. After five incorrect attempts, wait 30 seconds. Keep your PIN safe. There is no remote recovery service.
 - **Manage profile → Clear viewing data** removes only the current profile’s positions and watched marks. It keeps playback preferences, the website login and website lists.
@@ -21,15 +21,15 @@ Open the blue face in the top bar. Select **Switch profile** to choose a viewer 
 
 ## Watch a movie
 
-1. From the featured title, press **Down** to browse the rows. Press **Left** or **Right** to select a poster.
+1. Press **Down** and **Up** to change rows. Press **Left** or **Right** to select a title. The large picture and description follow your selection. **Left** from the first title, or **Back**, opens the side menu.
 2. Press **OK** to open its details. Select **Play**.
 3. If prompted, sign in with your movie-site account. Highlight a field, press **OK**, type with the TV keyboard and choose **Done**. Repeat for the password, then choose **Sign in**.
 
-The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session expires, the app tries your encrypted login on this TV. It asks for new details if that sign-in fails. After a successful replacement login, it saves the new details. Anyone using this TV can watch with your account. To remove the saved login, choose the blue face in the top menu and select **Movie site → Sign out**.
+The TV app keeps its own session with lisa.andrei-tarkovsky.net. If the session expires, the app tries your encrypted login on this TV. It asks for new details if that sign-in fails. After a successful replacement login, it saves the new details. Anyone using this TV can watch with your account. To remove the saved login, open **Profile and settings** in the side menu and select **Movie site → Sign out**.
 
 ## Find movies by actor
 
-1. Go to **Actors** at the right end of the top menu, after **My List → Lists**. Press OK on any portrait for movies, highest IMDb rating first.
+1. Open **Actors** in the side menu, after **My List → Lists**. Press OK on any portrait for movies, highest IMDb rating first.
 2. To find a name, press **Up** from the first row and choose **Search actors**. Use **فارسی** or **ABC** to switch alphabets. A connected keyboard also works. Try *Tom*, *SRK* or *شهاب*.
 3. Choose **Results** or press **Play/Pause**. Move left from the first column to keep typing. Press **OK** to open the actor, then select a film.
 4. **Back** from a movie returns to that film. Press it again for the same actor and search. Back from search restores the full directory.
@@ -42,7 +42,7 @@ Try **Live Die Repeat** for *Edge of Tomorrow*, **Seven** for *Se7en*, **Zootrop
 
 ## Find similar movies or shows
 
-1. Open a title outside Continue watching with **OK**. From **Play**, **Resume** or **Seasons**, press **Right** three times and select **Similar movies** or **Similar shows**.
+1. Open a title outside Continue watching with **OK**. Move right along the buttons and select **Similar movies** or **Similar shows**.
 2. Use the arrows to browse. The heading shows the selected title. **OK** opens its details. The remote's **Play** key starts a film or opens the seasons of a show.
 3. Press **Back** from a recommendation to return to its poster. Press **Back** again for the original title.
 
@@ -52,7 +52,7 @@ In mixed rows, **Site** labels the provider’s suggestions and **Genre** labels
 
 ## Browse Captain Tsubasa and Digimon
 
-Open **Shows → Collections** or **Movies → Collections**. You can also search for **tsu** or **digi** and choose any result from that franchise. Press Down from **Seasons** or **Play** to browse the timeline. Each poster shows the format and year. Press OK to open another entry. Back returns to the card you started from.
+Open **Shows → Collections** or **Movies → Collections**. You can also search for **tsu** or **digi** and choose any result from that franchise. Press Down from the buttons to browse the timeline. Each poster shows the format and year. Press OK to open another entry. Back returns to the card you started from.
 
 Try **Tsubasa 1983** or **Tsubasa 2018** to distinguish the two shows with the same name. **Digimon Tri 4** opens the fourth tri. movie in search. Each site listing has separate playback progress.
 
@@ -60,8 +60,8 @@ Try **Tsubasa 1983** or **Tsubasa 2018** to distinguish the two shows with the s
 
 Search **Ocean 11**, **Occean Eleven** or **یاران اوشن** for all five films. Open any one and press Down to see the timeline. Use **Ocean 11 1960** for the original or **Ocean 11 2001** for the remake.
 
-1. Choose **Movies → Collections** to browse [265 starting cards](docs/collections.md) and any groups discovered on the TV. Each poster shows the number of films. Or search for **Avengers**, **Dr Strange**, **Rocky** or **Batman**. Open a movie with **OK**. A red border marks the current movie in **In this collection**.
-2. Press **Down** to highlight the next movie in release order. On the final film, Down highlights the previous one. Move **Left** or **Right** to browse the white outline.
+1. Choose **Movies → Collections** to browse [265 starting cards](docs/collections.md) and any groups discovered on the TV. Each poster shows the number of films. Or search for **Avengers**, **Dr Strange**, **Rocky** or **Batman**. Open a movie with **OK**. A thin white outline marks the current movie in **In this collection**.
+2. Press **Down** to highlight the next movie in release order. On the final film, Down highlights the previous one. Move **Left** or **Right** to move the bright outline.
 3. Press **OK** for that movie’s details. **Play** or **Resume** is selected. Press **Up** from the poster row to get back to the current movie’s controls. **Back** from details returns to your original poster.
 
 Type **parano** or **Paranormal Activities** and look for **Paranormal Activity · 8 films in collection**. Open a film with **OK**, then press **Down**. Use **Left** and **Right** to browse the films in release order. **Tokyo Night** finds the Japanese sequel. If filters hide a film, select **Reset filters**.
@@ -74,12 +74,12 @@ Try **Dr Strange 2** for *Doctor Strange in the Multiverse of Madness*, **Avenge
 
 Select **New releases** or **Drama** on Home or in **Movies**. New releases starts with the newest year and refreshes every six hours. Drama starts with the highest IMDb scores and refreshes daily. Scroll toward the end to load more when the count has a **+**.
 
-To change the order, press **OK** on the active Movies filter or **Left** on the first Home poster. The TV remembers each collection separately.
+To change the order, open **Movies** and press **OK** on the active filter. The TV remembers each collection separately.
 
 ## Browse classics and animation
 
 1. Open **Movies** and move to **Movie classics** or **Animation**. Press **Down** to browse the posters.
-2. Both collections start with the highest IMDb ratings. Press **OK** on the active filter to sort by popularity, rating, year or title. On Home, press **Left** on the first poster. Film Night remembers each choice separately.
+2. Both collections start with the highest IMDb ratings. Press **OK** on the active filter to sort by popularity, rating, year or title. Home uses the same order. Film Night remembers each choice separately.
 3. A **+** beside the count means more titles can load. Keep scrolling in Animation to see more from the archive. Open a movie with **OK** and use **Back** to return to its poster.
 
 The original picks appear immediately on first use. The TV saves the lists and checks for changes daily. It pauses loading while a movie plays.
@@ -88,7 +88,7 @@ The original picks appear immediately on first use. The TV saves the lists and c
 
 1. Open **Movies** and move right to **Iranian movies**. You can also scroll down one row from **Iranian series** on Home.
 2. Press **Down** to browse the grid. Press **OK** on a poster, then choose **Play**. **Back** from details returns to that poster.
-3. To change the order, press **OK** on the active **Iranian movies** filter or **Left** on its first Home poster. Choose **Popularity** (most IMDb votes), **Highest IMDb rating**, either year order or **Title · A–Z**. This choice only affects Iranian movies.
+3. To change the order, open **Movies** and press **OK** on the active **Iranian movies** filter. Choose **Popularity** (most IMDb votes), **Highest IMDb rating**, either year order or **Title · A–Z**. This choice only affects Iranian movies.
 
 The TV loads the site's Iran listings in the background. A **+** beside the count means more pages are available. You can start watching right away. The download pauses during playback and saves progress on the TV. Try searching for **جدایی**, **A Separation** or **Children of Heaven**. To hear Persian audio, choose a dubbed version when one is available.
 
@@ -96,8 +96,8 @@ The TV loads the site's Iran listings in the background. A **+** beside the coun
 
 1. Scroll down from **Iranian movies** to **English practice** or **German practice**. Read the label on each poster and press **OK** for a listening tip.
 2. Start with **Extr@** for English lessons or **Maxton Hall** for conversational German. The German picks are entertainment for listening practice. The catalog also includes mature shows.
-3. Choose **Seasons**. Select **Original** when available. Tap **Left** during playback to repeat the previous ten seconds. Audio choices and subtitles vary by episode.
-4. For more shows, press **Left** on the first poster of either row. Browse with **Right** and **Down**. Press **Back** from the grid to reach the list names and **Back** again to return to the row. The same archives appear in **Lists**.
+3. Choose **Episodes**. Select **Original** when available. Tap **Left** during playback to repeat the previous ten seconds. Audio choices and subtitles vary by episode.
+4. For more shows, open **Lists** in the side menu and choose **English series** or **German series**.
 
 A language tag can refer to one of several languages in a series. Some listings only offer downloads. Film Night requires an online player link for in-app playback.
 
@@ -105,19 +105,19 @@ A language tag can refer to one of several languages in a series. Some listings 
 
 On Home, **Popular series**, **New series** and **Iranian series** are together. Popular automatically loads the current 100 titles. With IMDb sorting, look for *Friends* in the second row of the Shows grid under Popular. Its position can change. Hold **Right** to browse the row or use **Shows → Popular series** or **Shows → New series** and press **Down** to browse the grid. A label such as **56+ shows** means the TV has loaded 56 shows and can fetch more as you approach the end. **Saved selection** means the last refresh failed. Titles remain available to browse. Streaming still needs a working internet connection.
 
-To change the order, select **Sort** at the right of the Shows filters. You can also press **OK** on the active category or press **Left** on the first poster of any of these three rows on Home. Choose **Highest IMDb rating**, **Year · newest first**, **Year · oldest first**, **Title · A–Z** or **Original site order**. The TV saves this choice for Popular, New and the other Shows filters.
+To change the order, select **Sort** at the right of the Shows filters. You can also press **OK** on the active category. Choose **Highest IMDb rating**, **Year · newest first**, **Year · oldest first**, **Title · A–Z** or **Original site order**. The TV saves this choice for Popular, New and the other Shows filters.
 
-**Iranian series** has its own saved order. Select **Shows → Iranian series**, press **OK** and choose **Popularity · most votes**, IMDb rating, either year order or title. Popularity uses IMDb vote counts, with unreported counts last. The TV loads both archives automatically. Search for **Shahrzad**, **Shahezad** or **شهرزاد**, then select **Seasons**. Sorting covers the titles loaded so far. Newly loaded shows can move above your current selection.
+**Iranian series** has its own saved order. Select **Shows → Iranian series**, press **OK** and choose **Popularity · most votes**, IMDb rating, either year order or title. Popularity uses IMDb vote counts, with unreported counts last. The TV loads both archives automatically. Search for **Shahrzad**, **Shahezad** or **شهرزاد**, then select **Episodes**. Sorting covers the titles loaded so far. Newly loaded shows can move above your current selection.
 
-1. Open a show and select **Seasons**. Use **Left** and **Right** to browse the season covers. The app highlights the season with your saved position.
-2. Press **OK** to see just that season. Use **Up** and **Down** to choose an episode. When arrows appear beside a version, use **Left** and **Right** to switch between Original, Dubbed or Uncut.
-3. Press **OK** to play. **Back** returns to the episode, then the season, then the show details.
+1. Open a show and press **Down**, or select **Episodes**. Use **Left** and **Right** to change season. The app starts on the season with your saved position. **Resume** on the show page continues that episode directly.
+2. Press **Down** or **OK** to reach the episodes. Use **Left** and **Right** to choose one. If an episode has several versions, press **Down** to switch between Original, Dubbed or Uncut.
+3. Press **OK** to play. **Back** returns to the episode, then the season, then the show page.
 
-When available, names appear next to the season and episode numbers. Highlight an episode to read the title below the list. During playback, tap **OK** to pause. One line shows the series, season and episode numbers, and episode title. Longer titles end with an ellipsis. Use the episode list for the full name. Tap again to continue. Film Night uses the site’s names first. **Titles via TVmaze** means it found additional names. Unnamed seasons and unmatched episodes keep their numbers.
+When available, names appear next to the season and episode numbers. Highlight an episode to see its title, length, date and summary. During playback, tap **OK** to pause. One line shows the series, season and episode numbers, and episode title. Longer titles end with an ellipsis. Use the episode list for the full name. Tap again to continue. Film Night uses the site’s names first. **Titles and stills via TVmaze** means it found additional names. Unnamed seasons and unmatched episodes keep their numbers.
 
 The TV saves each episode version separately. In the episode list, **Play/Pause** opens **Mark watched** or **Mark unwatched**. A check mark replaces the play symbol on a watched version. For a numbered episode, select **Intro length** and use **Left/Right** to set 15 to 180 seconds for this show. **Play past intro** starts that episode at the chosen time. Normal playback and autoplay never skip the intro automatically.
 
-At the end of a regular episode, **Up next** offers **Play next**, **Episodes** and **Stop** when the next number and version match. To start automatically after ten seconds, choose the blue face and turn on **Autoplay next episode**. Any arrow cancels the countdown. **Back** stops it and exits the panel. Specials, gaps and ambiguous versions require a choice.
+At the end of a regular episode, **Up next** offers **Play next**, **Episodes** and **Stop** when the next number and version match. To start automatically after ten seconds, open **Profile and settings** in the side menu and turn on **Autoplay next episode**. Any arrow cancels the countdown. **Back** stops it and exits the panel. Specials, gaps and ambiguous versions require a choice.
 
 If the site leaves a stream unnumbered, look under **Other streams** or **Available episodes**. The built-in poster appears first. Film Night loads a sharper version when available. It tries other verified images if a provider fails. A new search result with no usable image gets a title card. When available, a season cover replaces it and stays beside the episode list. The TV keeps recent pictures for faster browsing. You can use the remote while pictures load. Video starts only when you choose an episode.
 
@@ -125,8 +125,8 @@ If the site leaves a stream unnumbered, look under **Other streams** or **Availa
 
 | Button | Action |
 | --- | --- |
-| Up from the featured movie | Open the top menu |
-| Left from Home, then OK | Search by title or year. Choose فارسی to switch keyboards. |
+| Left from the first title in a row, or Back on Home | Open the side menu |
+| Left from Home, Up, then OK | Search by title or year. Choose فارسی to switch keyboards. |
 | My List on a title | Add or remove it from your website Watchlist |
 | Heart on a title | Add or remove it from website Favorites |
 | OK during playback | Pause or resume |
@@ -144,7 +144,7 @@ At higher speeds the preview skips more scenes between pictures. On 4K videos or
 
 ## Watchlist and Favorites
 
-Open **My List** in the top menu. Use **Left** and **Right** to switch between **Watchlist** and **Favorites**. Press **Down** to browse the posters. A check mark means the title is on your Watchlist. A red heart means it is in Favorites. A title can be in both.
+Open **My List** in the side menu. Use **Left** and **Right** to switch between **Watchlist** and **Favorites**. Press **Down** to browse the posters. A check mark means the title is on your Watchlist. A red heart means it is in Favorites. A title can be in both.
 
 Film Night checks your account when it starts, resumes or opens My List, and about once a minute while you are browsing My List. Choose **Refresh** to see a change you just made on your phone or laptop. Reload an open website page to see TV changes.
 
@@ -157,7 +157,7 @@ Start with three letters, skipping punctuation and spaces if you like. Try **con
 **Check site** means Film Night knows the title and year. Press OK to look for a matching listing. Only a unique match of the right type and year can open. Sign-in may be necessary. The local index cannot guarantee availability or playback.
 
 
-From the featured movie on Home, press **Up**, **Left**, then **OK** to open Search. Enter just a few letters. Choose **فارسی** for the Persian keyboard. Choose **Results** or move past the right edge of the keyboard to reach the posters. Press **OK** for details.
+From the first title in a Home row, press **Left**, **Up**, then **OK** to open Search. Enter just a few letters. Choose **فارسی** for the Persian keyboard. Choose **Results** or move past the right edge of the keyboard to reach the posters. Press **OK** for details.
 
 A recognized collection comes first. Titles matching the typed text appear ahead of spelling suggestions. Each group uses **highest IMDb rating first**, with the IMDb Top 250 position breaking ties when available. Adding a year gives priority to matching releases.
 
@@ -187,7 +187,7 @@ The lists are shortcuts. Results depend on the website’s profile and role info
 
 You can leave the title empty and search by rating alone. Title matching combines the site’s results with titles already known to the TV. Short or mistyped names work best for those titles. Ratings and posters depend on the catalog information supplied by the site.
 
-In the top menu, open **Lists** for the site’s IMDb Top 250, top shows, genres, franchises and other collections. Press **Up** or **Down** to choose a list, **Right** to browse the posters and **Back** to return to the list names. The IMDb Top 250 is stored on the TV as a snapshot. Other lists load more titles as you scroll.
+In the side menu, open **Lists** for the site’s IMDb Top 250, top shows, genres, franchises and other collections. Press **Up** or **Down** to choose a list, **Right** to browse the posters and **Back** to return to the list names. The IMDb Top 250 is stored on the TV as a snapshot. Other lists load more titles as you scroll.
 
 ## Subtitles, quality and sound
 
@@ -218,6 +218,6 @@ If the number keeps falling during playback, use **Down → Right → Quality �
 
 ## Test the player
 
-From the top menu, select the blue face at the right and choose **Test player**. A silent 30-second clip plays from the app. It tests local video and the remote. Online movies also require the site to make a compatible video available to the app.
+Open **Profile and settings** in the side menu and choose **Test player**. A silent 30-second clip plays from the app. It tests local video and the remote. Online movies also require the site to make a compatible video available to the app.
 
 If a movie does not start, note the title and the error code. Never share passwords or session cookies.

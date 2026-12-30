@@ -1,7 +1,7 @@
 'use strict';
 const site='https://lisa.andrei-tarkovsky.net',signPath='/user/login/';
 // Set only by Continue watching. Survive session renewal and a manual retry.
-let resumeId='';
+let resumeId='',resumeShow='';
 let ticket=0,movie=null,stream=null,hideTimer,waitTimer,retryLoadTimer,activeRequest,choices=[],currentEpisode='',currentFilm='',initializing=null;
 // The site limits page requests per minute. Once it answers 429, send nothing until
 // the minute has passed. More attempts would only keep the limit in place.
@@ -210,8 +210,9 @@ async function connectFilm(id){
  seriesView=null;
  const t=++ticket;busy(films[id].name);
  try{
-  let s=await memberPage(films[id].path);if(t!==ticket)return;
+  let s=recentPage(id)||await memberPage(films[id].path);if(t!==ticket)return;
   if(needsLogin(s))return login(read('manual',false)?'The saved sign-in no longer works. Enter your current details.':'');
+  learnId(id,pageImdb(s));
   choices=findViewers(s,id);
   if(!choices.length)return problem('This title did not provide a player link. '+(/پخش آنلاین|playTheStream/.test(s)?'The site builds its controls dynamically.':'Check that online playback is available for this title.')+'  •  C1');
   const savedKey=progress[id]?.episode;
@@ -222,14 +223,14 @@ async function connectFilm(id){
     browseSaved=false;
     if(exact&&seriesView.seasons[seriesView.index]?.current>=0)return showEpisodes(seriesView.index)
    }
-   if(resumeId===id){
+   if(resumeId===id||resumeShow===id){
     const season=seriesView.seasons[seriesView.index];
     if(exact&&season?.current>=0){
      const result=playEpisode(season.current);
      loadTitles(seriesView,season);
      return result
     }
-    resumeId='';fromStart=false;
+    resumeId=resumeShow='';fromStart=false;
     notify('Saved version unavailable. Choose an episode.')
    }
    showSeasons();return

@@ -1,5 +1,15 @@
 # Film Night change history
 
+## Unreleased — Full-screen Home, side menu and title pages
+
+- Fill Home with artwork and details for the selected title. Browse one row at a time and open the menu with Left at the start of a row.
+- Give movies and shows a full-screen page. Show related titles under movies, and seasons with episode pictures, lengths, dates and summaries under shows.
+- Continue a series from its page with one press.
+- Shrink large pictures on Android and Fire OS and keep the smaller copies on the device.
+- Read a title's page quietly after a short stay, at most four a minute, and reuse it for Play.
+- Remove the sort shortcut from Home. Use the filters in Shows and Movies. Home keeps the same order.
+- All 56 tests, a debug Android build and random remote input in a desktop browser passed. Home, a movie page, a series page, picture shrinking and the start of one online episode were checked on an Anker Nebula P1. This layout has not been run on a Samsung TV or an emulator.
+
 ## Unreleased — Sign-in, playback and posters on Google TV
 
 - Open the site's sign-in page on Android, where the first-visit cookie could not be saved. Show a short reason when a page fails to load.

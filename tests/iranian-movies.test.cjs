@@ -46,7 +46,8 @@ function contents(n){
  const id=a.view[112];assert.equal(act(),'card:112:'+id);
  a.action(act());assert.equal(act(),'play:'+id);a.back();assert.equal(act(),'card:112:'+id);
  a.changePage(1);const j=a.rows.findIndex(r=>r.name===name);
- a.go('rail',0,j);a.move(37);assert.equal(act(),'sortBy:2');a.action('sortBy:0');
+ a.go('rail',0,j);a.move(37);assert.equal(act(),'page:1');a.move(39);assert.equal(act(),'card:'+j+'-0:'+a.rows[j].ids[0]);
+ a.go('nav',0);a.action('page:3');a.action('filter:4');a.action(act());assert.equal(act(),'sortBy:2');a.action('sortBy:0');a.changePage(1);
  a.go('rail',157,j);const selected=act();a.action(selected);a.back();assert.equal(act(),selected);
  assert(d.querySelectorAll('.rail')[j].querySelectorAll('button').length<=35);
  w.tizen={};calls=[];await a.loadFeed(name);assert.equal(calls.length,0);

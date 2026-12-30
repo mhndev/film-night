@@ -345,9 +345,8 @@ function stopSeasonArt(){
  for(const entry of session.ready.values())URL.revokeObjectURL(entry.src)
 }
 function mountedArt(view){
- if(!view||document.hidden||movie||!['seasons','episodes'].includes(modal))return [];
- const indices=modal==='seasons'?view.seasons.slice(view.offset,view.offset+5).map((_,i)=>view.offset+i):[];
- return [...new Set([view.index,...indices,-1])]
+ if(!view||document.hidden||movie||modal!=='seasons')return [];
+ return [view.index]
 }
 function seasonImage(i,cls){
  return '<span class="'+cls+'" data-season="'+i+'"><img class="baseArt" alt="" '+posterAttribute(seriesView.id)+'src="'+safe(artFor(seriesView.id))+'"></span>'

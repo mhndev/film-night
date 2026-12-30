@@ -39,12 +39,12 @@ const chapters=()=>[...d.querySelectorAll('.chapter')].map(b=>b.dataset.act.slic
  a.changePage(2);for(let n=0;n<6;n++)a.move(39);
  assert.equal(act(),'filter:6');a.action(act());assert.equal(act(),'card:0:32988');
  assert.deepEqual([...a.results()],['32988','1309975']);assert.equal(d.querySelectorAll('.mixedCard').length,2);
- a.action(act());assert.equal(d.activeElement.textContent,'Seasons');assert.deepEqual(chapters(),tsubasa);
+ a.action(act());assert.equal(d.activeElement.textContent,'Episodes');assert.deepEqual(chapters(),tsubasa);
  a.move(40);assert.equal(act(),'chapter:1314390');a.action(act());assert.equal(d.activeElement.textContent,'Play');
  assert.deepEqual(chapters(),tsubasa);a.back();assert.equal(act(),'card:0:32988');
  a.move(39);a.action(act());assert.deepEqual(chapters(),digimon);a.move(40);
  for(let i=0;i<23;i++)a.move(39);
- assert.equal(act(),'chapter:5736846');a.action(act());assert.equal(d.activeElement.textContent,'Seasons');
+ assert.equal(act(),'chapter:5736846');a.action(act());assert.equal(d.activeElement.textContent,'Episodes');
  a.back();assert.equal(act(),'card:1:1309975');a.move(38);a.move(37);assert.equal(act(),'filter:5');
  a.changePage(3);a.action('filter:6');
  for(const ids of [tsubasa,digimon]){

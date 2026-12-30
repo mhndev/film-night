@@ -87,7 +87,7 @@ for(let n=1;n<=25;n++){
  a.changePage(1);const j=a.rows.findIndex(r=>r.name===animation);
  a.go('rail',160,j);const poster=act();a.action(poster);a.back();assert.equal(act(),poster);
  assert(d.querySelectorAll('.rail')[j].querySelectorAll('button').length<=35);
- a.go('rail',0,j);a.move(37);assert.equal(act(),'sortBy:1');a.back();
+ a.go('rail',0,j);a.move(37);assert.equal(act(),'page:1');a.move(39);assert.equal(act(),'card:'+j+'-0:'+a.rows[j].ids[0]);
  w.tizen={};calls.length=0;
  a.shelves[animation]=[];a.restoreFeeds();await a.loadFeed(animation);
  assert.equal(calls.length,0);assert.equal(a.shelves[animation].length,303);

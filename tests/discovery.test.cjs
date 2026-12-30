@@ -41,7 +41,7 @@ const item=(id,name,kind='film')=>({id:String(id),name,kind,year:'2014',remote:t
  const matches=()=>[...d.querySelectorAll('.suggestion')].map(e=>e.dataset.act.split(':')[1]);
  assert(matches().includes('24998'));assert(matches().every(id=>id!=='25235'&&a.films[id].kind==='series'));
  assert(d.querySelector('.suggestion img[data-show]'));assert.match(d.querySelector('.cap').textContent,/Matching genres/);
- const rec=act();a.action(rec);assert.match(d.activeElement.textContent,/Seasons/);
+ const rec=act();a.action(rec);assert.match(d.activeElement.textContent,/Episodes/);
  a.back();assert.equal(act(),rec);a.back();assert.equal(act(),'similar');a.back();
  w.tizen={};
  a.mock(async url=>{path=url;return {items:[a.films['20922'],item(950,'Movie'),item(951,'Friends','series'),

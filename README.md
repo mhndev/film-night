@@ -4,7 +4,7 @@ A movie app you control with the TV remote. **Start with [your TV brand](#find-y
 
 [AI setup prompt](#install-with-an-ai-assistant) · [Engineering lessons](docs/lessons.md) · [Screenshots](#screenshot-gallery) · [Install on Samsung](docs/samsung.md) · [Use the remote](Remote%20guide.md) · [Check a model](docs/compatibility.md) · [Troubleshoot](docs/support.md) · [Choose your TV](#choose-your-tv) · [Adapters and simulator tests](docs/adapters.md)
 
-![Film Night home screen with the Play button focused, a featured film and a row of posters](docs/home.png)
+![Film Night home screen filled with the artwork of the selected film, above the Spotlight row](docs/home.png)
 
 *Home screen rendered from the packaged catalog in a clean desktop preview. Actual availability depends on the website and your account.*
 
@@ -102,13 +102,13 @@ This is an independent personal client. Use it only with content you are authori
 
 1. **Already installed?** Open Film Night. If it opens on My List or Lists, press **Back** for Home. For a fresh TV, follow [installation and signing](docs/samsung.md).
 2. Press **Up**, **Left**, **OK** from the featured movie to search. Try a short name such as `interstel`. Choose **فارسی** for Persian input.
-3. Choose a poster, then **Play**. Sign in on the TV if prompted. For a series, open **Seasons**, pick a season, then choose an episode.
+3. Choose a poster, then **Play**. Sign in on the TV if prompted. For a series, press **Down**, pick a season, then choose an episode.
 4. Press **Down** for subtitles, quality or audio. Tap **Left/Right** to skip 10 seconds. Hold to move the preview faster. Release to jump.
 5. Select **+ My List** for the site's Watchlist or the **heart** for Favorites. An item can belong to both. See [what syncs](docs/design.md#what-lives-where).
 
 ## Watching together
 
-Select the **blue face** to switch profiles, use Guest, set a PIN or turn on autoplay. Up to five profiles can keep their own progress and playback preferences on the same TV. Everyone uses the same movie-site account, Watchlist and Favorites. Guest can see the lists but cannot edit them and leaves no local playback history.
+Open **Profile and settings** in the side menu to switch profiles, use Guest, set a PIN or turn on autoplay. Up to five profiles can keep their own progress and playback preferences on the same TV. Everyone uses the same movie-site account, Watchlist and Favorites. Guest can see the lists but cannot edit them and leaves no local playback history.
 
 | On the remote | What happens |
 | --- | --- |
@@ -182,7 +182,7 @@ Select any picture to open it at full size. These captures use the actual app in
 | **Find a director** | **Find a producer** |
 | [![Director shortcuts and name keyboard](docs/directors.png)](docs/directors.png) | [![Producer shortcuts and name keyboard](docs/producers.png)](docs/producers.png) |
 | **Browse shows** | **Open a series** |
-| [![Upgraded posters in the Shows grid](docs/shows.png)](docs/shows.png) | [![Friends details and Seasons button](docs/show-detail.png)](docs/show-detail.png) |
+| [![Upgraded posters in the Shows grid](docs/shows.png)](docs/shows.png) | [![Friends details](docs/show-detail.png)](docs/show-detail.png) |
 | **Browse Iranian series** | **Sort by popularity** |
 | [![Iranian series filter selected before sync](docs/iranian.png)](docs/iranian.png) | [![Separate sort menu for Iranian series](docs/iranian-sort.png)](docs/iranian-sort.png) |
 | **Drama** | **Sort Drama** |
@@ -194,7 +194,7 @@ Select any picture to open it at full size. These captures use the actual app in
 | **English and German practice** | **Listening tip for Extr@** |
 | [![Home rows for English and German listening practice](docs/language-practice.png)](docs/language-practice.png) | [![Learning English with Extr@](docs/listening-tip.png)](docs/listening-tip.png) |
 | **Choose a season** | **Choose an episode and version** |
-| [![Friends seasons one to five with the red second season selected](docs/seasons.png)](docs/seasons.png) | [![Friends Season 2 with episode 3 selected beside its season cover](docs/episodes.png)](docs/episodes.png) |
+| [![Friends seasons one to five with the red second season selected](docs/seasons.png)](docs/seasons.png) | [![Breaking Bad Season 2 with episode 2 selected, its description and its picture](docs/episodes.png)](docs/episodes.png) |
 | **Pause or seek** | **Choose subtitles, quality or audio** |
 | [![Video timeline and 32× seek hint](docs/player.png)](docs/player.png) | [![Playback settings showing the subtitle tab](docs/tracks.png)](docs/tracks.png) |
 
@@ -229,7 +229,7 @@ In **Search → Director**, press **Left** and enter **MI**. Press **Play/Pause*
 - **Actors** comes after **My List → Lists**. Choose a portrait or press Up from the first row and select **Search actors**. Try *Tom*, *DiCap*, *SRK* or *شهاب*. Open an actor to browse their films by IMDb rating. See [the full directory and how it works](docs/actors.md).
 - **Collection search** accepts *Home Alone* and *homealone*. If a filter hides everything, choose **Reset filters** to keep the title. **Clear all** resets both the title and filters. Search for *007*, *MCU*, *Star Wars* or any of the site’s film and TV playlist names. Scroll down for more.
 - **Alternate names** include *Seven* for *Se7en*, *Zootropolis* for *Zootopia* and *Live Die Repeat* for *Edge of Tomorrow*. Search uses names from the site and a set of reviewed titles. Coverage varies by movie and language.
-- **Similar movies** and **Similar shows** keep movies and shows separate. From Play or Seasons, press Right three times and OK. Gold badges mark [linked titles](docs/relationships.md) first, such as *Breaking Bad* and *Better Call Saul* when both are available. Site suggestions and local genre matches fill the remaining spaces. Back returns to the selected poster.
+- **Similar movies** and **Similar shows** keep movies and shows separate. Move right along the buttons on a title page and press OK. Gold badges mark [linked titles](docs/relationships.md) first, such as *Breaking Bad* and *Better Call Saul* when both are available. Site suggestions and local genre matches fill the remaining spaces. Back returns to the selected poster.
 - **In this collection** shows related films in release order. Search **Rocky**, open a film and press Down to browse. Left and Right move between posters, OK opens details and Back returns to the original result. Try **Batman** for Nolan’s trilogy, **T2** for *Judgment Day* or **Home Alone 6** for *Home Sweet Home Alone*. Film Night also checks the site for numbered sequels when you open other films.
 - **Shows → Collections** brings together the movies and series for [Captain Tsubasa and Digimon](docs/collections.md#movies-and-shows). Try **tsu**, **digi**, **فوتبالیست‌ها** or **دیجیمون**. Press Down on a title to browse the releases. The same two cards appear in Movies.
 - **Movies → Collections** starts with [267 cards](docs/collections.md) in the TV web app. Type **parano** for eight Paranormal Activity films. The TV can discover [1,182 more groups](docs/collection-coverage.md) as the movie site returns matching titles. Pick a poster to start with the first release. **Spider-Man** brings all 11 indexed films together. You can also pick a single series, including **Spider-Verse**. **Zorro** checks the movie site for the two Antonio Banderas films when opened. You can also search **Zoro** or **Zorro 2**. Search **Avengers** or **Dr Strange** for a whole collection, or **Infinity War** or **Dr Strange 2** for one film.

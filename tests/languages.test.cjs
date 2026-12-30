@@ -26,7 +26,7 @@ const item=(id,kind='series')=>({id,kind,remote:true,path:'/post/'+kind+'/'+id+'
   assert.equal(act(),'play:'+picks[0]);a.back();assert.equal(act(),first);
   const base='/archive/series/language/'+lang.toLowerCase()+'/';
   const i=a.charts.findIndex(c=>c[1]===base);
-  a.move(37);assert.equal(act(),'chart:'+i);assert.equal(a.next,base);
+  a.changePage(5,i);assert.equal(act(),'chart:'+i);assert.equal(a.next,base);
   a.mock(async url=>{
    if(url===base)return {items:[item('800001'),item('800002','film')],next:base+'2/'};
    assert.equal(url,base+'2/');
@@ -35,10 +35,10 @@ const item=(id,kind='series')=>({id,kind,remote:true,path:'/post/'+kind+'/'+id+'
   await a.pullChart();assert.equal(a.ids,'800001');assert.equal(a.next,base+'2/');
   await a.pullChart();assert.equal(a.ids,'800001,800003');assert.equal(a.next,'');
   a.move(39);assert(act().endsWith(':800001'));a.back();assert.equal(act(),'chart:'+i);
-  a.back();assert.equal(act(),first)
+  a.back();assert(act().startsWith('card:0-0:'))
  }
  for(const term of ['Extra English','آموزش زبان انگلیسی'])assert(a.search(term).includes('5663109'));
  assert(a.search('call my agent berlin').includes('5736297'));
- a.changePage(5);assert.equal(act(),'chart:0');a.back();assert(act().startsWith('play:'));
+ a.changePage(5);assert.equal(act(),'chart:0');a.back();assert(act().startsWith('card:0-0:'));
  console.log('Verified both practice rows, tip text, bilingual search, language paging, duplicate and type handling and Back');
 })().catch(err=>{console.error(err);process.exitCode=1}).finally(()=>w.close());

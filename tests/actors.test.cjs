@@ -17,8 +17,8 @@ const movie=(id,credit,kind='film')=>'<div class="postMeta"><h3><a href="/post/'
  assert.equal(roster.length,200);
  assert.equal(new Set(roster.map(p=>p.tmdb)).size,200);
  assert.equal(new Set(roster.map(p=>p.name)).size,200);
- a.changePage(1);a.move(38);for(let n=0;n<5;n++)a.move(39);
- assert.equal(focus(),'page:6');a.move(39);assert.equal(focus(),'account');a.move(37);press();
+ a.changePage(1);a.move(38);for(let n=0;n<5;n++)a.move(40);
+ assert.equal(focus(),'page:6');a.move(40);assert.equal(focus(),'account');a.move(38);press();
  assert.equal(focus(),'actor:0');assert.equal(d.querySelectorAll('.actorTile').length,12);
  const img=d.querySelector('[data-portrait]');img.dispatchEvent(new w.Event('error'));assert(img.hidden);
  for(let i=0;i<34;i++)a.move(40);

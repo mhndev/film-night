@@ -39,8 +39,8 @@ function storageKeys(){
 }
 function clearWatching(){
  const prefix='FN2'+profilePrefix();
- for(const k of storageKeys())if(k.startsWith(prefix)&&/^(last$|progress$|resume\/|seen\/|point\/|title\/)/.test(k.slice(prefix.length)))localStorage.removeItem(k);
- last=[];progress={};undoRemoval=null;rememberTitles()
+ for(const k of storageKeys())if(k.startsWith(prefix)&&/^(last$|progress$|resume\/|seen\/|point\/|title\/|imdb$)/.test(k.slice(prefix.length)))localStorage.removeItem(k);
+ last=[];progress={};undoRemoval=null;learnedFor=null;forgetPage();rememberTitles()
 }
 const seenKey=(id,key)=>'seen/'+id+'/'+key;
 function seen(id,key){return !!read(seenKey(id,key),false)}
@@ -69,6 +69,8 @@ function remember(ended=false){
  const record={at,duration,episode:key};
  if(at<10)record.intentional=true;
  if(s?.number!=null&&e?.versions[e.selected]?.key===key){record.season=s.number;record.number=e.number}
+ const still=currentStill();
+ if(still)record.still=still;
  const changed=progress[id]?.episode!==key;
  if(!save(pointKey(id,key),record))return;
  if(changed){
@@ -77,6 +79,10 @@ function remember(ended=false){
  }
  progress[id]=record;
  if(last[0]!==id){last=[id,...last.filter(v=>v!==id)];save('last',last)}
+}
+function currentStill(){
+ const s=seriesView?.id===currentFilm?seriesView.seasons[seriesView.index]:null,e=s?.episodes[s.index];
+ return e?.versions[e.selected]?.key===currentEpisode?e.still||'':''
 }
 function resumeLabel(p){
  return (p?.number!=null?'S'+p.season+' E'+p.number+'  ·  ':'')+stamp(p?.at)

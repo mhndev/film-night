@@ -23,7 +23,7 @@ for(const [i,ids] of [[2,'2,1,4,3'],[3,'3,2,4,1'],[4,'1,2,3,4'],[0,'2,4,1,3']]){
 a.go('grid',1);a.films['5']={id:'5',kind:'series',name:'Later',rating:10,remote:true};
 a.shelves['New series'].push('5');a.publishFeed('New series');
 assert.equal(a.view,'5,2,4,1,3');assert(act().endsWith(':4'));
-a.changePage(1);a.go('rail',0,a.rows.findIndex(r=>r.name==='New series'));a.move(37);
+a.action('sortShows');
 assert.equal(act(),'sortBy:0');a.move(40);a.action(act());assert.equal(a.order,1);
 assert.equal(a.shelves['New series'].join(),'1,2,3,4,5');
 console.log('Verified Home and Shows orders, unknown values last, source order, persistence, shortcuts and paging focus');

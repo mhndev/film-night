@@ -1,7 +1,7 @@
 'use strict';
 // Profiles separate viewing records on a shared device. There is only one site account.
 let viewer='0',locked=false,pinEntry=null,guestData=new Map();
-const personalKey=/^(?:last$|progress$|resume\/|seen\/|point\/|title\/|audio\d|sub\d|bufferSeconds$|qualityTier$|preferredCaption$|captions$|autoplay$|skipIntro\/)/;
+const personalKey=/^(?:last$|progress$|resume\/|seen\/|point\/|title\/|audio\d|sub\d|bufferSeconds$|qualityTier$|preferredCaption$|captions$|autoplay$|skipIntro\/|imdb$)/;
 function rawRead(key,fallback){
  try{return JSON.parse(localStorage.getItem('FN2'+key))??fallback}catch(_){return fallback}
 }

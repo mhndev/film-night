@@ -121,18 +121,19 @@ function actorKey(i){
 function moveActors(dx,dy){
  const a=actorState;
  if(zone==='actorBar'){
-  if(dy<0)return go('nav',actorPage);
+  if(dy<0||dx<0&&(zone!=='actorBar'||x===0))return go('nav',actorPage);
   if(dy>0&&result.length)return go('grid');
   return go('actorBar',Math.max(0,Math.min($$('.actorsHead button').length-1,x+dx)))
  }
  if(zone==='actorSearch'){
-  if(dy<0)return go('nav',actorPage);
+  if(dy<0||dx<0&&(zone!=='actorBar'||x===0))return go('nav',actorPage);
   if(dy>0)return go(a.keyboard?'actorKeys':'actorTiles');
   return
  }
  if(zone==='actorKeys'){
   let r=a.lastKey<36?Math.floor(a.lastKey/6):6+Math.floor((a.lastKey-36)/3);
   let c=a.lastKey<36?a.lastKey%6:2*((a.lastKey-36)%3);
+  if(dx<0&&c===0)return go('nav',actorPage);
   if(dy<0&&!r)return go('actorSearch');
   if(dx>0&&c>=(r<6?5:4))return actorResults();
   c=Math.max(0,Math.min(5,c+dx*(r<6?1:2)));r=Math.max(0,Math.min(7,r+dy));
@@ -141,7 +142,7 @@ function moveActors(dx,dy){
  if(zone==='actorTiles'){
   const cols=actorCols(),last=a.rows.length-1;
   if(dy<0&&a.index<cols)return go('actorSearch');
-  if(dx<0&&a.index%cols===0&&a.keyboard)return go('actorKeys');
+  if(dx<0&&a.index%cols===0)return go(a.keyboard?'actorKeys':'nav',a.keyboard?0:actorPage);
   a.index=Math.min(last,Math.max(0,a.index+dx+dy*cols));position()
  }
 }

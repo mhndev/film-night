@@ -1,11 +1,18 @@
 const fs=require('fs'),{JSDOM}=require('jsdom'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync('app/'+f,'utf8');
 const env=new JSDOM(read('index.html'),{url:'https://example.test',runScripts:'outside-only'});
-let w=env.window,d=w.document;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.cancelAnimationFrame=()=>{};const js=['library.js','vault.js','platform.js','adapter.js','core.js','playback.js','options.js','catalog.js','sync.js','titles.js','artwork.js','series.js','feeds.js','people.js','stars.js','actors.js','franchises.js','collection-index.js','collections.js','discovery.js','search-index.js','viewers.js','watching.js','launch.js'].map(read).join('\n');
+let w=env.window,d=w.document;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.cancelAnimationFrame=()=>{};const js=['library.js','vault.js','platform.js','adapter.js','core.js','playback.js','options.js','catalog.js','sync.js','titles.js','artwork.js','series.js','feeds.js','people.js','stars.js','actors.js','franchises.js','collection-index.js','collections.js','discovery.js','search-index.js','viewers.js','watching.js','screens.js','launch.js'].map(read).join('\n');
 w.eval(js+'\nwindow.api={catalogEntries,login,findViewers,mediaSource,action,needsCookie,needsLogin,details};');
 const act=()=>d.activeElement.dataset.act;
 const keys=(...kk)=>kk.forEach(k=>d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{bubbles:true,keyCode:k})));
-assert.equal(act(),'play:5738478');keys(40,39,39,13);assert.equal(act(),'play:5744773');keys(39);assert.equal(d.activeElement.textContent,'My List');keys(10009);assert(act().endsWith('5744773'));keys(10009,38,37,13);assert.equal(act(),'key:A');keys(13);assert.equal(d.querySelector('.query span').textContent,'A');
+// The first row is featured films. Its focused card fills the backdrop.
+assert(act().startsWith('card:0-0:'));assert.equal(d.querySelector('#info h1').textContent,d.activeElement.getAttribute('aria-label'));
+const first=act();keys(37);assert.equal(act(),'page:1');assert(d.querySelector('#top.open'));keys(39);assert.equal(act(),first);assert(!d.querySelector('#top.open'));
+keys(39);const second=act();keys(38);assert.equal(act(),'page:1');keys(10009);assert.equal(d.querySelector('#overlay h2').textContent,'Leave Film Night?');keys(13,39);assert.equal(act(),second);
+keys(13);assert.equal(act(),second.replace(/card:[^:]+/,'play'));keys(39);assert.equal(d.activeElement.textContent,'My List');
+// More like this keeps its own way back.
+keys(40);const related=act();assert(related.startsWith('related:'));keys(13);assert.equal(act(),related.replace('related','play'));keys(10009);assert.equal(act(),related);
+keys(38);assert(act().startsWith('play:'));keys(10009);assert.equal(act(),second);keys(10009,38,13);assert.equal(act(),'key:A');keys(13);assert.equal(d.querySelector('.query span').textContent,'A');
 const a=w.api;
 a.login();keys(13);assert.equal(d.activeElement.type,'text');keys(13,13);assert.equal(d.activeElement.type,'password');keys(13);assert.equal(act(),'submit');keys(10009);
 assert(a.needsCookie('<script>setCookie()</script>'));assert(a.needsLogin('<input name="password">'));

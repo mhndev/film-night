@@ -47,11 +47,16 @@ async function titleRequest(path){
   return await res.json()
  }finally{clearTimeout(timeout)}
 }
+function plainText(markup){
+ if(typeof markup!=='string')return '';
+ const template=document.createElement('template');template.innerHTML=markup;
+ return compact(template.content.textContent||'').slice(0,600)
+}
 async function matchedShow(view){
  if(view.imdb){
   const show=await titleRequest('lookup/shows?imdb='+view.imdb);
   if(show?.externals?.imdb!==view.imdb)return null;
-  view.showPoster=show.image?.original;
+  view.showPoster=show.image?.original;view.summary=plainText(show.summary);
   return show.id
  }
  const film=films[view.id];
@@ -60,7 +65,8 @@ async function matchedShow(view){
   .map(row=>row.show).filter(show=>show?.premiered?.slice(0,4)===String(film.year)&&norm(show.name)===norm(film.name));
  if(matches.length!==1)return null;
  view.artImdb=matches[0].externals?.imdb;
- view.showPoster=matches[0].image?.original;
+ view.showPoster=matches[0].image?.original;view.summary=plainText(matches[0].summary);
+ learnId(view.id,view.artImdb);
  return matches[0].id
 }
 async function loadSeasonNames(view){
@@ -80,22 +86,30 @@ async function loadSeasonNames(view){
  refreshSeriesTitles(view)
 }
 async function loadTitles(view,season){
- if(!window.fetch||!view.seasons.some(s=>s.number>0&&(!s.title||s.episodes.some(e=>!e.title))))return;
+ if(!window.fetch||!view.seasons.some(s=>s.number>0))return;
  try{
   if(!view.lookup)view.lookup=loadSeasonNames(view);
   await view.lookup;
-  if(seriesView!==view||!season||!Number.isInteger(season.sourceId)||season.requested||season.episodes.every(e=>e.title))return;
+  if(seriesView!==view||!season||!Number.isInteger(season.sourceId)||season.requested)return;
   season.requested=true;
   const rows=await titleRequest('seasons/'+season.sourceId+'/episodes');
   if(seriesView!==view||!Array.isArray(rows))return;
-  const titles=new Map();
+  const titles=new Map(),facts=new Map();
   for(const row of rows){
    if(row?.season!==season.number||!Number.isInteger(row.number)||row.number<1||(row.type&&row.type!=='regular'))continue;
-   titles.set(row.number,titles.has(row.number)?'':usefulName(row.name))
+   titles.set(row.number,titles.has(row.number)?'':usefulName(row.name));
+   facts.set(row.number,facts.has(row.number)?null:row)
   }
   for(const e of season.episodes){
    const title=titles.get(e.number);
    if(!e.title&&title){e.title=title;e.external=true}
+   const row=facts.get(e.number);
+   if(!row)continue;
+   e.still=mazeImage(row.image?.original);e.smallStill=mazeImage(row.image?.medium);
+   e.summary=plainText(row.summary);
+   if(row.runtime>0&&row.runtime<1000)e.minutes=row.runtime;
+   if(/^\d{4}-\d\d-\d\d$/.test(row.airdate))e.date=new Date(row.airdate+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+   if(e.still||e.summary)e.external=true
   }
   refreshSeriesTitles(view)
  }catch(_){/* Numbered controls stay usable without metadata. */}
@@ -115,10 +129,6 @@ function episodeSuffix(s,e){
  const name=episodeName(s,e);
  return 'S'+s.number+' E'+e.number+(name&&name!==s.title?'  ·  '+name:'')
 }
-function showLongSeasonName(view){
- const label=$$('.seasonText strong')[view.index];
- $('#seasonFocus').textContent=label.scrollWidth>label.clientWidth?view.seasons[view.index].title||'':''
-}
 function refreshSeriesTitles(view){
  if(seriesView!==view)return;
  const s=view.seasons[view.index],e=s.episodes[s.index];
@@ -128,13 +138,11 @@ function refreshSeriesTitles(view){
   }
   return
  }
- if(modal==='seasons'){
-  $$('.seasonText strong').forEach((el,i)=>{el.textContent=seasonLabel(view.seasons[i])});
-  showLongSeasonName(view)
- }else if(modal==='episodes'){
-  $('.seasonPane h2').textContent=seasonLabel(s);
-  $$('.episodeRow').forEach((el,i)=>{el.innerHTML=episodeText(s.episodes[i],s)});
-  $('#episodeFocus').textContent=episodeName(s,e)
- }else return;
- $('.sourceCredit').hidden=!(modal==='seasons'?view.seasons.some(row=>row.external):s.external||s.episodes.some(row=>row.external))
+ if(!titleScreens.includes(modal)||overlay.firstElementChild?.view!==view)return;
+ $$('.seasonText strong').forEach((el,i)=>{el.textContent=seasonLabel(view.seasons[i])});
+ markSeason();refreshStrip();
+ if(modal==='seasons')describeSeason();
+ if(modal==='episodes'){describeEpisode();showWall(view.id,e.still)}
+ if(modal==='detail')positionTitle();
+ $('.sourceCredit').hidden=!(view.summary||view.seasons.some(row=>row.external)||s.episodes.some(row=>row.external))
 }
