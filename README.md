@@ -103,7 +103,7 @@ This is an independent personal client. Use it only with content you are authori
 1. **Already installed?** Open Film Night. If it opens on My List or Lists, press **Back** for Home. For a fresh TV, follow [installation and signing](docs/samsung.md).
 2. Press **Up**, **Left**, **OK** from the featured movie to search. Try a short name such as `interstel`. Choose **فارسی** for Persian input.
 3. Choose a poster, then **Play**. Sign in on the TV if prompted. For a series, press **Down**, pick a season, then choose an episode.
-4. Press **Down** for subtitles, quality or audio. Tap **Left/Right** to skip 10 seconds. Hold to move the preview faster. Release to jump.
+4. Press **Down** for subtitles, audio, quality and the next episode. Press it again for the episode list. Tap **Left/Right** to skip 10 seconds. Hold to move the preview faster. Release to jump.
 5. Select **+ My List** for the site's Watchlist or the **heart** for Favorites. An item can belong to both. See [what syncs](docs/design.md#what-lives-where).
 
 ## Watching together
@@ -116,7 +116,7 @@ Open **Profile and settings** in the side menu to switch profiles, use Guest, se
 | **Up** on that poster | Start over, open Episodes or Details, mark watched or remove the card with Undo. |
 | **Play/Pause** in an episode list | Mark a version watched or unwatched, set an intro length or play past the intro once. |
 | **Down → Subtitles → Style, timing & replay** | Preview text size and contrast, adjust file timing or turn on temporary subtitles for rewinds. |
-| **Down → Right → Quality** | Choose **Auto up to 720p** on compatible adaptive streams. |
+| **Down → Quality** | Choose **Auto up to 720p** on compatible adaptive streams. |
 
 The [remote guide](Remote%20guide.md) covers the controls and shared-account privacy. These features use the web player. The native Apple TV preview has a smaller feature set.
 
@@ -195,16 +195,16 @@ Select any picture to open it at full size. These captures use the actual app in
 | [![Home rows for English and German listening practice](docs/language-practice.png)](docs/language-practice.png) | [![Learning English with Extr@](docs/listening-tip.png)](docs/listening-tip.png) |
 | **Choose a season** | **Choose an episode and version** |
 | [![Friends seasons one to five with the red second season selected](docs/seasons.png)](docs/seasons.png) | [![Breaking Bad Season 2 with episode 2 selected, its description and its picture](docs/episodes.png)](docs/episodes.png) |
-| **Pause or seek** | **Choose subtitles, quality or audio** |
-| [![Video timeline and 32× seek hint](docs/player.png)](docs/player.png) | [![Playback settings showing the subtitle tab](docs/tracks.png)](docs/tracks.png) |
+| **Buttons and episodes while watching** | **Choose subtitles** |
+| [![Timeline, buttons and the episode row over the video](docs/player.png)](docs/player.png) | [![Subtitle choices above the Subtitles button](docs/tracks.png)](docs/tracks.png) |
 
 | **Five minutes ready while paused** | **Change the buffer target** |
 | --- | --- |
-| [![Time ready ahead on the playback bar](docs/buffered.png)](docs/buffered.png) | [![One, five or ten minute buffer targets](docs/buffer-options.png)](docs/buffer-options.png) |
+| [![Time ready ahead on the playback bar](docs/buffered.png)](docs/buffered.png) | [![Quality levels with one, five or ten minute Load ahead targets](docs/buffer-options.png)](docs/buffer-options.png) |
 
 ### Streaming on a slow connection
 
-On a supported HLS movie press **OK** to pause and let more video load. The time above the bar shows what is ready now. Press **Down → Left** to change the buffer target. Five minutes is the default. Choose ten for a longer reserve or one to save data. Higher bitrates and TV memory can limit the result. For a sustained slowdown, try **Quality → Auto** or a lower resolution. See the [remote guide](Remote%20guide.md#when-the-connection-slows-down).
+On a supported HLS movie press **OK** to pause and let more video load. **Down → Quality** shows what is ready now and lets you change the target under **Load ahead**. Five minutes is the default. Choose ten for a longer reserve or one to save data. Higher bitrates and TV memory can limit the result. For a sustained slowdown, try **Quality → Auto** or a lower resolution. See the [remote guide](Remote%20guide.md#when-the-connection-slows-down).
 
 The two buffer images use a simulated HLS stream built from the silent test clip.
 

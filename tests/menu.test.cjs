@@ -13,12 +13,12 @@ window.test={movie,stream,setFiles:s=>captionFiles=captionsFromPage(s,site+'/'),
 let a=w.test,keys=(...ks)=>ks.forEach(keyCode=>d.dispatchEvent(new w.KeyboardEvent('keydown',{bubbles:true,keyCode})));
 let files=a.setFiles("tracks:[{kind:'captions',file:'/subtitle/sub.srt?key=test',label:'Farsi'}]");
 assert.equal(files.length,1);a.mock('1\n00:00:41,100 --> 00:00:44,010\nسلام\n\n2\n00:01:00,000 --> 00:01:05,100\nTest');
-keys(40);assert(a.movie.paused);keys(40,13);
+keys(40);assert(!a.movie.paused,'the buttons leave the film playing');keys(13);assert(a.movie.paused);keys(40,13);
 setImmediate(()=>{
 assert.equal(a.cueAt(42),'سلام');assert.equal(a.cueAt(53),'');assert.equal(d.querySelector('#caption span').textContent,'سلام');
-assert(!a.movie.paused);keys(40,39,40,40,13);assert.equal(a.stream.nextLevel,1);assert.equal(a.movie.currentTime,42);
-keys(40,39,39,40,13);assert.equal(a.stream.audioTrack,1);
-keys(40,38,13);assert.equal(a.cueAt(42),'');keys(40,10009);assert(!a.movie.paused);
+assert(!a.movie.paused);keys(40,39,39,13,40,40,13);assert.equal(a.stream.nextLevel,1);assert.equal(a.movie.currentTime,42);
+keys(38,39,13,40,13);assert.equal(a.stream.audioTrack,1);
+keys(40,13,38,13);assert.equal(a.cueAt(42),'');keys(40,13,39,10009,10009);assert(!a.movie.paused);
 console.log('Passed Farsi SRT parsing, cue display, remote menu, switching 720p, audio, subtitles Off, Back and resume');
 w.close();
 });

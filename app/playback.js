@@ -49,6 +49,18 @@ async function loadPage(path,independent=false,signal){
  if(needsCookie(s))throw Error('The TV did not retain the site cookie. Try again.');
  return s
 }
+// The title's own artwork stays on screen from Play until the first frame.
+const openingTitle=([over,title])=>'<div class="openTitle"><p class="over" dir="auto">'+safe(over)+'</p><h1 dir="auto">'+safe(title)+'</h1></div>';
+function showOpening(id,still=''){
+ if(!films[id])return;
+ if(!wallKey.startsWith(id+'|')){wallKey='';walls.textContent=''}
+ document.body.classList.add('opening');showWall(id,still)
+}
+function opening(id,key=''){
+ const s=seriesView?.id===id&&key?seriesView.seasons[seriesView.index]:null;
+ popup('busy',openingTitle(titleLines(id,key,films[id].name))+'<p id="wait">Connecting to the movie site…</p>'+button('back','Cancel'));
+ showOpening(id,s?.episodes[s.index]?.still)
+}
 function busy(text){box('busy',text,'Connecting to the movie site…',button('back','Cancel'))}
 function problem(s){box('problem','Playback unavailable',s,(detailId?button((resumeId?'resume:':'play:')+detailId,'Try again'):'')+button('back','Back')+button('test','Test player'))}
 // Some accounts need another detail after the password. Read the site's own form so
@@ -109,7 +121,7 @@ async function patiently(load){
    if(!e.limited||tries>1)throw e;
    while(Date.now()<coolUntil){
     if(t!==ticket)throw e;
-    const line=modal==='busy'&&$('.minipanel p');
+    const line=modal==='busy'&&$('.minipanel p,#wait');
     if(line)line.textContent='The movie site asked for a short break. Continuing in '+coolSeconds()+' seconds…';
     await new Promise(r=>setTimeout(r,500))
    }
@@ -208,7 +220,7 @@ function mediaSource(s,base){
 async function connectFilm(id){
  pauseFeeds();
  seriesView=null;
- const t=++ticket;busy(films[id].name);
+ const t=++ticket;opening(id);
  try{
   let s=recentPage(id)||await memberPage(films[id].path);if(t!==ticket)return;
   if(needsLogin(s))return login(read('manual',false)?'The saved sign-in no longer works. Enter your current details.':'');
@@ -242,7 +254,7 @@ async function connectFilm(id){
  }catch(e){if(t===ticket)problem(e.message)}
 }
 async function openViewer(o,suffix=''){
- let t=++ticket;busy(films[detailId].name);
+ let t=++ticket;opening(detailId,o.key);
  try{
   let s=await memberPage(o.path);if(t!==ticket)return;
   if(needsLogin(s))return login();
@@ -260,7 +272,7 @@ function stamp(n){
  return (n>=3600?Math.floor(n/3600)+':':'')+String(Math.floor(n/60)%60).padStart(2,'0')+':'+String(n%60).padStart(2,'0')
 }
 function cancelPlayback(){
- document.body.classList.remove('watching');
+ document.body.classList.remove('watching','opening');bar='';barIndex=0;
  finishSeek(false);
  clearCaptions();editingCaptions=false;cap720=false;replayEnd=0;captionFiles=[];menuOpen=false;manualHeight=-1;
  ticket++;if(activeRequest){activeRequest.abort();activeRequest=null}
@@ -296,40 +308,46 @@ function bufferedSeconds(v,at=v.currentTime,ranges=v.buffered){
  return 0
 }
 function showBuffer(){
- const label=$('#bufferTime'),bar=$('#readyRange');
- if(!movie||!label||!bar||$('#hud')?.hidden)return;
+ const label=$('#bufferTime'),strip=$('#readyRange');
+ if(!movie||!strip||$('#hud')?.hidden)return;
  const at=previewTime(),d=movie.duration,ranges=movie.buffered;
  const ahead=bufferedSeconds(movie,at,ranges),scale=Number.isFinite(d)&&d>0?100/d:0;
  // Paint all downloaded intervals under the red progress bar. Moving the
  // cursor over a gap must not erase the still-playable intervals beyond it.
  const count=scale&&ranges?ranges.length:0;
  for(let i=0;i<count;i++){
-  const mark=bar.children[i]||bar.appendChild(document.createElement('span'));
+  const mark=strip.children[i]||strip.appendChild(document.createElement('span'));
   const start=Math.max(0,ranges.start(i)),end=Math.min(d,ranges.end(i));
   mark.style.left=(start*scale)+'%';
   mark.style.width=(Math.max(0,end-start)*scale)+'%'
  }
- while(bar.children.length>count)bar.lastChild.remove();
- label.textContent=scale&&ahead>0&&at+ahead>=d-.15?'Buffered to end':
+ while(strip.children.length>count)strip.lastChild.remove();
+ if(label)label.textContent=scale&&ahead>0&&at+ahead>=d-.15?'Buffered to end':
   !ahead&&count&&ranges.start(count-1)>at?'Gap · video buffered ahead':stamp(ahead)+' buffered'
 }
 function clockDisplay(){
  if(!movie||$('#hud')?.hidden)return;
  showBuffer();
- $('#elapsed').textContent=stamp(previewTime());$('#duration').textContent=stamp(movie.duration);
+ $('#elapsed').textContent=stamp(previewTime());
+ const left=movie.duration-previewTime(),known=Number.isFinite(left),ends=$('#endsAt');
+ $('#duration').textContent=known?'−'+stamp(left):'';
+ if(ends)ends.textContent=known?'Ends at '+new Date(Date.now()+left*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
  $('#buffer').style.width=(movie.duration?100*previewTime()/movie.duration:0)+'%';
  const toggle=$('#toggle'),symbol=movie.paused?'play':'pause';
  if(toggle.dataset.symbol!==symbol){toggle.dataset.symbol=symbol;toggle.innerHTML=ico(symbol)}
 }
 function hud(){
- if(!movie||menuOpen)return;
- clearTimeout(hideTimer);$('#hud').hidden=false;clockDisplay();
- if(!movie.paused&&!seeking)hideTimer=setTimeout(()=>{if(movie)$('#hud').hidden=true},3500)
+ // The artwork has the title until the first frame. Down still opens the buttons.
+ if(!movie||menuOpen||(document.body.classList.contains('opening')&&!bar&&$('#hud').hidden))return;
+ clearTimeout(hideTimer);
+ $('#hud').hidden=!bar&&document.body.classList.contains('opening');
+ clockDisplay();drawControls();
+ if(!movie.paused&&!seeking)hideTimer=setTimeout(()=>{if(movie&&!menuOpen){bar='';drawControls();$('#hud').hidden=true}},bar?9000:3500)
 }
 function startVideo(src,name,id,ep='',files=[]){
  pauseFeeds();cancelPlayback();captionFiles=files;currentFilm=id;currentEpisode=ep;
- popup('player','<div class="player"><video playsinline></video><div id="wait">Loading video…</div><div id="hud"><h2>'+safe(name)+'</h2><div class="playInfo"><div id="sound" dir="auto"></div><span id="bufferTime"></span></div><div class="seek"><span id="toggle"></span><span id="elapsed"></span><div class="timeline"><div id="readyRange"></div><div id="buffer"></div><div id="seekCard" hidden><div id="seekImage"></div><div id="seekBadge" hidden></div></div></div><span id="duration"></span></div><div class="hints">← →  10s &nbsp;&nbsp;&nbsp; Hold up to 32× &nbsp;&nbsp;&nbsp; OK  Play / Pause &nbsp;&nbsp;&nbsp; Back  Close</div></div><div id="caption" hidden><span dir="auto"></span></div><div id="viewMenu" hidden></div></div>');
- document.body.classList.add('watching');
+ popup('player','<div class="player"><video playsinline></video><div id="hud" hidden><p class="over" dir="auto"></p><h2 dir="auto"></h2><div class="seek"><span id="toggle"></span><span id="elapsed"></span><div class="timeline"><div id="readyRange"></div><div id="buffer"></div><div id="seekCard" hidden><div id="seekImage"></div><div id="seekBadge" hidden></div></div></div><span id="duration"></span></div><div class="controlRow"><div id="controls"></div><span id="endsAt"></span></div><div id="playerRow" hidden><div class="track"></div></div></div>'+openingTitle(['',''])+'<div id="wait">Loading video…</div><div id="caption" hidden><span dir="auto"></span></div><div id="viewMenu" hidden></div></div>');
+ document.body.classList.add('watching');drawTitle(name);showOpening(id,currentStill());
  let v=movie=$('video'),checkpoint=0,resumeAt=0,stalls=0,lastStall=-Infinity;
  const restart=fromStart,offset=id&&seriesView?.id===id?startOffset:0;fromStart=false;startOffset=0;
  v.previewSource=src;
@@ -355,7 +373,7 @@ function startVideo(src,name,id,ep='',files=[]){
  };
  v.onplaying=()=>{
   if(movie!==v)return;
-  clearTimeout(waitTimer);
+  clearTimeout(waitTimer);document.body.classList.remove('opening');
   // A non-seekable file can silently clamp a saved position to zero. Keep
   // the bookmark until the viewer explicitly chooses to start over.
   if(resumeAt&&v.currentTime<resumeAt-5&&!v.seeking){
@@ -374,7 +392,7 @@ function startVideo(src,name,id,ep='',files=[]){
   waiting();
   if(v.currentTime>2&&!v.seeking&&performance.now()-lastStall>5000){
    lastStall=performance.now();
-   if(++stalls===2&&!cap720&&slowLevel()>=0)notify('Slow connection?  ↓ Quality  ·  Auto up to 720p')
+   if(++stalls===2&&!cap720&&slowLevel()>=0)notify('Slow connection?  Press ↓ and choose Quality, then Auto up to 720p')
   }
  };
  v.ontimeupdate=()=>{if(v===movie){if(replayEnd&&v.currentTime>=replayEnd)endReplay();clockDisplay();if(Math.abs(v.currentTime-checkpoint)>8){checkpoint=v.currentTime;remember()}}};
@@ -451,18 +469,8 @@ function trackLabel(track,index){
  return String(track?.name||track?.lang||('Track '+(index+1))).slice(0,55)
 }
 function showTracks(){
- const el=$('#sound');if(!el)return;
- const tracks=stream?.audioTracks||[],i=stream?.audioTrack??-1;
- const level=stream?.levels[stream.currentLevel];
- const quality=manualHeight<0?(cap720?'Auto ≤720p':'Auto')+(level&&(level.height||level.bitrate||level.realBitrate)?' ('+qualityLabel(level)+')':''):qualityLabel(stream?.levels[manualHeight]);
- el.textContent=['↓  Settings',currentCaption()!=='Off'?currentCaption():'',stream?quality:'',tracks.length>1?'↑  '+trackLabel(tracks[i],Math.max(i,0)):''].filter(Boolean).join('  ·  ');
-}
-function nextAudio(){
- if(!stream?.audioTracks.length){notify('No additional audio tracks');return}
- let i=(stream.audioTrack+1)%stream.audioTracks.length;
- stream.audioTrack=i;
- let name=trackLabel(stream.audioTracks[i],i);if(currentFilm)save('audio'+currentFilm,name);
- notify('Audio  ·  '+name);showTracks();
+ if(movie&&!$('#hud')?.hidden)drawControls();
+ if(menuOpen&&!editingCaptions)drawMenu()
 }
 // Samsung may position a hardware video layer independently of the DOM. Draw
 // a decoded keyframe into the card so its pixels and border move as one unit.
@@ -734,11 +742,11 @@ window.addEventListener('blur',()=>finishSeek(true,false));
 function playerKey(k){
  if(menuOpen)return menuKey(k);
  if(!movie)return;
+ if(bar&&[37,38,39,40,13,32,27,8,10009,413].includes(k))return barKey(k);
  if(seekCodes.includes(k))return beginSeek(k);
  if([27,8,10009,413].includes(k)){finishSeek(false);return back()}
  finishSeek();
- if(k===40)return openOptions();
- if(k===38){nextAudio();hud();return}
+ if(k===40||k===38)return setBar('buttons');
  if([13,32,10252,415,19].includes(k)){
   if((movie.paused&&k!==19)||k===415)movie.play().catch(()=>notify('Unable to resume'));else movie.pause()
  }

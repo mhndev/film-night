@@ -27,7 +27,7 @@ function serve(path){
  keys(39);assert(act().endsWith(':'+show));assert.match(d.querySelector('#info').textContent,/06:11/);
  keys(13);await tick();assert.equal(a.screen,'player');assert.equal(a.current,'93');
  assert.equal(a.view.index,1);assert.equal(calls.length,2);assert.equal(calls[1],'/stream/93/20922/');
- assert.match(d.querySelector('#hud h2').textContent,/S3 E5.*Home/);
+ assert.match(d.querySelector('#hud').textContent,/Season 3, episode 5.*Home/);
  a.video.onloadedmetadata();assert.equal(a.video.currentTime,371.25);
  a.video.currentTime=401;keys(10009);assert.equal(a.screen,'');assert.equal(act(),'card:0-0:'+show);
  assert.equal(a.saved[show].at,401);

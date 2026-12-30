@@ -134,7 +134,7 @@ function refreshSeriesTitles(view){
  const s=view.seasons[view.index],e=s.episodes[s.index];
  if(modal==='player'){
   if(currentFilm===view.id&&e.versions.some(v=>v.key===currentEpisode)){
-   $('#hud h2').textContent=films[view.id].name+'  ·  '+episodeSuffix(s,e)
+   drawTitle();drawControls()
   }
   return
  }

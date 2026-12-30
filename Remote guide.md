@@ -113,7 +113,7 @@ To change the order, select **Sort** at the right of the Shows filters. You can 
 2. Press **Down** or **OK** to reach the episodes. Use **Left** and **Right** to choose one. If an episode has several versions, press **Down** to switch between Original, Dubbed or Uncut.
 3. Press **OK** to play. **Back** returns to the episode, then the season, then the show page.
 
-When available, names appear next to the season and episode numbers. Highlight an episode to see its title, length, date and summary. During playback, tap **OK** to pause. One line shows the series, season and episode numbers, and episode title. Longer titles end with an ellipsis. Use the episode list for the full name. Tap again to continue. Film Night uses the site’s names first. **Titles and stills via TVmaze** means it found additional names. Unnamed seasons and unmatched episodes keep their numbers.
+When available, names appear next to the season and episode numbers. Highlight an episode to see its title, length, date and summary. During playback, press **Down** twice to choose another episode without leaving the video. Tap **OK** to pause. One line shows the series, season and episode numbers, and episode title. Longer titles end with an ellipsis. Use the episode list for the full name. Tap again to continue. Film Night uses the site’s names first. **Titles and stills via TVmaze** means it found additional names. Unnamed seasons and unmatched episodes keep their numbers.
 
 The TV saves each episode version separately. In the episode list, **Play/Pause** opens **Mark watched** or **Mark unwatched**. A check mark replaces the play symbol on a watched version. For a numbered episode, select **Intro length** and use **Left/Right** to set 15 to 180 seconds for this show. **Play past intro** starts that episode at the chosen time. Normal playback and autoplay never skip the intro automatically.
 
@@ -130,11 +130,11 @@ If the site leaves a stream unnumbered, look under **Other streams** or **Availa
 | My List on a title | Add or remove it from your website Watchlist |
 | Heart on a title | Add or remove it from website Favorites |
 | OK during playback | Pause or resume |
-| Up during playback | Switch audio tracks when available |
-| Down during playback | Open Subtitles, Quality, Audio and Buffer |
+| Down or Up during playback | Show the buttons: Subtitles, Audio, Quality and, for a series, Next episode |
+| Down again during a series | Show the episodes of this season |
 | Tap Left or Right during playback | Skip 10 seconds |
 | Hold Left or Right | Preview backward or forward. The preview speed doubles every 2 seconds. It reaches 2× at 2 seconds, 4× at 4 seconds, 8× at 6 seconds, 16× at 8 seconds and stays at 32× from 10 seconds onward. Release to jump to the displayed time. |
-| Back | Close the player, return to browsing, or bring up the exit prompt |
+| Back | Close an open panel, then the buttons, then the player. Elsewhere, return to browsing, or bring up the exit prompt |
 
 ### Find a scene
 
@@ -191,9 +191,9 @@ In the side menu, open **Lists** for the site’s IMDb Top 250, top shows, genre
 
 ## Subtitles, quality and sound
 
-While watching, press **Down**. The video pauses while the menu is open.
+While watching, press **Down** to show the buttons. Choose **Subtitles**, **Audio** or **Quality** and press **OK**. The video pauses while a panel is open.
 
-- Use **Left** and **Right** to move between Subtitles, Quality, Audio and Buffer.
+- Use **Left** and **Right** to move between the three panels.
 - Use **Up** and **Down** to highlight an option, then press **OK**. **Back** cancels the change.
 - Choose **Style, timing & replay**. Use **Up/Down** to select a setting and **Left/Right** to adjust it. Choose from three sizes and four backgrounds. **File delay** moves in half-second steps up to ten seconds early or late. Positive values show text later. The TV can apply its own style to built-in tracks.
 - **Captions on rewind** briefly shows the preferred available track, or the first available track, when you rewind with captions off. Captions turn off when playback catches up. Captions already on stay on.
@@ -202,9 +202,9 @@ While watching, press **Down**. The video pauses while the menu is open.
 
 ## When the connection slows down
 
-**Press OK to pause and leave the movie open.** Watch the time above the right side of the progress bar. When it reads **02:00 buffered**, about two minutes are ready to play. Press **OK** to resume. The pale sections show video already loaded. A darker gap between them still needs to load. Rewind with **Left** to replay ten seconds at a time. Film Night asks supported HLS players to retain up to 90 seconds behind you. High bitrates and memory limits can shorten that window.
+**Press OK to pause and leave the movie open.** Press **Down**, choose **Quality** and watch the time beside **Load ahead**. When it reads **02:00 buffered**, about two minutes are ready to play. Press **Back** twice, then **OK** to resume. The pale sections show video already loaded. A darker gap between them still needs to load. Rewind with **Left** to replay ten seconds at a time. Film Night asks supported HLS players to retain up to 90 seconds behind you. High bitrates and memory limits can shorten that window.
 
-Press **Down → Left** to open **Buffer** from Subtitles. Use **Up/Down** and **OK** to choose a target. The setting is saved on this TV. Opening the menu while paused keeps the movie paused.
+The targets are under **Load ahead** in the same panel. Use **Up/Down** and **OK** to choose one. The setting is saved on this TV. Opening the panel while paused keeps the movie paused.
 
 | Target | When to use it |
 | --- | --- |
@@ -214,7 +214,7 @@ Press **Down → Left** to open **Buffer** from Subtitles. Use **Up/Down** and *
 
 Film Night continues loading supported HLS movies while playing or paused. Actual time depends on bitrate, available memory and how much of the film remains. A lower setting slows future downloads without discarding the current buffer. Direct video and native playback may say **Managed by this TV**. The app saves the setting, never an offline movie.
 
-If the number keeps falling during playback, use **Down → Right → Quality → Auto**. If Auto still stalls, choose **Auto up to 720p** when offered. This keeps quality adaptive below the ceiling. For a fixed limit, try **720p** or **480p**. Lower quality needs fewer bytes per second. Seeking past the light bar, switching tracks or closing the film can discard buffered video. If every title struggles, try Ethernet or stronger Wi-Fi. The Mac can stay asleep.
+If the number keeps falling during playback, use **Down → Quality → Auto**. If Auto still stalls, choose **Auto up to 720p** when offered. This keeps quality adaptive below the ceiling. For a fixed limit, try **720p** or **480p**. Lower quality needs fewer bytes per second. Seeking past the light bar, switching tracks or closing the film can discard buffered video. If every title struggles, try Ethernet or stronger Wi-Fi. The Mac can stay asleep.
 
 ## Test the player
 

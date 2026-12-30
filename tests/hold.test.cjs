@@ -1,6 +1,5 @@
 const fs=require('fs'),{JSDOM}=require('jsdom'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync('app/'+f,'utf8');
-assert(read('playback.js').includes('Hold up to 32×'));
 const env=new JSDOM(read('index.html'),{url:'https://example.test',runScripts:'outside-only',pretendToBeVisual:true});
 let w=env.window,d=w.document;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.cancelAnimationFrame=()=>{};w.requestAnimationFrame=()=>1;w.HTMLElement.prototype.scrollIntoView=()=>{};
 const js=['library.js','vault.js','platform.js','adapter.js','core.js','playback.js','options.js','catalog.js','sync.js','titles.js','artwork.js','series.js','feeds.js','people.js','stars.js','actors.js','franchises.js','collection-index.js','collections.js','discovery.js','search-index.js','viewers.js','watching.js','screens.js','launch.js'].map(read).join('\n');
@@ -46,7 +45,7 @@ video.duration=3200;video.currentTime=600;video.paused=true;down(39);advance(220
 down(37);advance(4200);assert(badge().textContent.includes('4×'));down(39);up(37);advance(800);assert(badge().textContent.includes('1×'));up(39);assert.equal(video.currentTime,528);
 video.currentTime=3;down(37);up(37);assert.equal(video.currentTime,0);
 video.currentTime=3197;down(39);up(39);assert.equal(video.currentTime,3199.75);
-down(40);down(39);assert(!timer);down(10009);
+down(40);down(39);assert(!timer);down(13);down(39);assert(!timer);down(10009);down(10009);
 down(37);advance(600);w.dispatchEvent(new w.Event('blur'));assert(!timer);assert(video.paused);
 console.log('Tap, 1× through 32× timing and cap, both directions, release, paused state, direction reversal, boundaries, menu and focus loss passed');
 w.close();

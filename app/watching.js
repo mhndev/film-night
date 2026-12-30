@@ -125,11 +125,7 @@ function watchAction(cmd,id){
 }
 function clearNext(){clearInterval(nextTimer);nextTimer=0;nextChoice=null}
 function offerNext(){
- const view=seriesView;
- if(!view||view.id!==currentFilm)return false;
- const s=view.seasons[view.index],ep=s.episodes[s.index];
- if(ep.versions[ep.selected]?.key!==currentEpisode)return false;
- const target=nextRegular(view.seasons,view.index,s.index);
+ const view=seriesView,target=upcoming();
  if(!target)return false;
  const season=view.seasons[target.si],next=season.episodes[target.ei];
  cancelPlayback();clearNext();nextChoice=target;

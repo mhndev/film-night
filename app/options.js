@@ -73,7 +73,7 @@ async function setCaptions(value,restore=false){
    drawCaptions();
   }catch(_){
    if(run!==captionRun)return;
-   clearCaptions();notify('Could not load these subtitles. Press Down to retry.');showTracks();return
+   clearCaptions();notify('Could not load these subtitles. Choose them again to retry.');showTracks();return
   }
  }else if(value>=captionFiles.length&&stream){
   stream.subtitleTrack=value-captionFiles.length;stream.subtitleDisplay=true;
@@ -116,26 +116,143 @@ function menuOptions(tab){
  const a=(h?.audioTracks||[]).map((track,i)=>({value:i,name:trackLabel(track,i),selected:h.audioTrack===i}));
  return a.length?a:[{name:'Default audio',value:-1,selected:true}]
 }
+// One row of buttons sits under the timeline. A series adds its episodes below.
+// Each of the first three buttons opens one panel. Quality also holds the buffer target.
+let bar='',barIndex=0,rowIndex=0;
+const panelTabs=[0,2,1],panelNames=['Subtitles','Quality','Audio'];
+function panelOptions(tab){
+ return tab===1?[...menuOptions(1),...menuOptions(3).map(opt=>({...opt,buffer:true}))]:menuOptions(tab)
+}
+// The season and episode on screen, only while the open series still matches the video.
+function playingSeason(){
+ const view=seriesView,s=view?.id===currentFilm?view.seasons[view.index]:null,e=s?.episodes[s.index];
+ return e?.versions[e.selected]?.key===currentEpisode?s:null
+}
+function upcoming(){
+ const s=playingSeason();
+ return s&&nextRegular(seriesView.seasons,seriesView.index,s.index)
+}
+function titleLines(id,key,name){
+ const view=seriesView,s=view?.id===id?view.seasons[view.index]:null,e=s?.episodes[s.index];
+ if(!e?.versions.some(v=>v.key===key))return ['',name];
+ const show=films[id].name,place=s.number===null?'Stream '+e.number:s.name+', episode '+e.number,title=e.title&&episodeName(s,e);
+ return title?[show+'  ·  '+place,title]:[show,place]
+}
+function drawTitle(name=''){
+ const [over,title]=titleLines(currentFilm,currentEpisode,name);
+ for(const el of $$('.player .over'))el.textContent=over;
+ for(const el of $$('#hud h2,.player .openTitle h1'))el.textContent=title
+}
+function qualityText(){
+ if(!stream)return 'Quality';
+ if(manualHeight>=0)return qualityLabel(stream.levels?.[manualHeight]);
+ const level=stream.levels?.[stream.currentLevel];
+ return (cap720?'Auto ≤720p':'Auto')+(level&&(level.height||level.bitrate||level.realBitrate)?'  ·  '+qualityLabel(level):'')
+}
+function controls(){
+ return [['captions','Subtitles'],['sound','Audio'],['quality',qualityText()],...(upcoming()?[['next','Next episode']]:[])]
+}
+function drawControls(){
+ const el=$('#controls');if(!el)return;
+ const items=controls();
+ barIndex=Math.min(barIndex,items.length-1);
+ const markup=items.map(([icon,name],i)=>'<span class="control'+(bar==='buttons'&&i===barIndex?' focused':'')+'">'+ico(icon)+'<span>'+safe(name)+'</span></span>').join('');
+ if(el.markup!==markup){el.markup=markup;el.innerHTML=markup}
+ drawPlayerRow()
+}
+// Keep about three screens of cards, as on the title page. A season can hold a thousand episodes.
+function drawPlayerRow(){
+ const el=$('#playerRow'),s=playingSeason(),open=bar==='episodes'&&!!s;
+ $('#hud').classList.toggle('rowOpen',open);
+ if(!el)return;
+ el.hidden=!open;
+ if(!open){el.base=-1;return}
+ const track=el.firstElementChild;
+ let start=Math.min(el.start??Math.max(0,s.index-1),Math.max(0,s.episodes.length-4));
+ if(rowIndex<start)start=rowIndex;
+ if(rowIndex>start+3)start=rowIndex-3;
+ el.start=start;
+ const base=Math.max(0,Math.floor(start/4)*4-4),moved=base!==el.base;
+ if(moved){
+  el.base=base;
+  track.innerHTML=s.episodes.slice(base,base+16).map((e,i)=>'<span class="playerCard" data-at="'+(base+i)+'"><span class="still">'+widePicture(currentFilm,episodeStill(e))+'</span><span class="episodeText"></span></span>').join('')
+ }
+ for(const card of track.children){
+  const i=+card.dataset.at,e=s.episodes[i],label=episodeLabel(s,e);
+  card.classList.toggle('focused',i===rowIndex);
+  const text='<small>'+(i===s.index?'Now playing':e.title?label:'')+'</small><strong dir="auto">'+safe(e.title?episodeName(s,e):label)+'</strong>';
+  if(card.text!==text){card.text=text;card.lastElementChild.innerHTML=text}
+  // Pictures can arrive after the row opens.
+  const slot=card.firstElementChild,source=wallSource(currentFilm,episodeStill(e));
+  if(source&&slot.firstElementChild?.dataset.source!==source)slot.innerHTML=widePicture(currentFilm,episodeStill(e))
+ }
+ track.style.transition=moved?'none':'';
+ track.style.transform='translateX('+(-widePitch*(start-base))+'vw)'
+}
+function setBar(value){
+ if(value==='episodes'&&bar!=='episodes'){
+  const s=playingSeason();rowIndex=s.index;
+  const el=$('#playerRow');if(el)el.start=undefined
+ }
+ if(!bar)barIndex=0;
+ bar=value;hud()
+}
+function barKey(k){
+ if([27,8,10009,413].includes(k))return setBar('');
+ const dx=k===39?1:k===37?-1:0;
+ if(bar==='episodes'){
+  const s=playingSeason();
+  if(!s)return setBar('');
+  if(k===38)return setBar('buttons');
+  if(k===13||k===32)return playFromRow(rowIndex);
+  rowIndex=Math.max(0,Math.min(s.episodes.length-1,rowIndex+dx));return hud()
+ }
+ if(k===38)return setBar('');
+ if(k===40)return playingSeason()?.episodes.length>1?setBar('episodes'):hud();
+ if(k===13||k===32)return barIndex<3?openOptions(panelTabs[barIndex]):playUpcoming();
+ barIndex=Math.max(0,Math.min(controls().length-1,barIndex+dx));hud()
+}
+function playUpcoming(){
+ const target=upcoming();
+ if(!target)return setBar('');
+ cancelPlayback();clearNext();nextChoice=target;
+ return watchAction('nextPlay')
+}
+function playFromRow(i){
+ const s=playingSeason();
+ if(i===s.index)return setBar('');
+ const now=s.episodes[s.index],cut=v=>v.cut??v.label,e=s.episodes[i],kept=bookmark(currentFilm,e.versions[e.selected].key);
+ // Stay with the version being watched unless this episode already has a saved position.
+ if(!resumable(kept)){
+  const same=e.versions.findIndex(v=>cut(v)===cut(now.versions[now.selected]));
+  if(same>=0)e.selected=same
+ }
+ cancelPlayback();
+ return playEpisode(i)
+}
 function drawMenu(reset=false){
  const panel=$('#viewMenu');if(!panel)return;
- const list=menuOptions(menuTab);
+ const list=panelOptions(menuTab);
  if(reset)menuRow=Math.max(0,list.findIndex(i=>i.selected));
  menuRow=Math.min(menuRow,list.length-1);
- const hint=menuTab===3?(stream?'Pause with OK to let the buffer fill. Higher quality and TV memory can limit the time available.':'This video uses the TV player. You can pause and check how much is buffered.'):list.length===2&&menuTab===0?'No tracks for this title. You can still change your preferences.':list.length===1&&menuTab===1?'This stream has one quality level.':'← →   Change tab     ·     ↑ ↓   Choose     ·     OK   Apply';
- panel.innerHTML='<div class="settingsPanel"><div class="cap"><i></i>Playback</div><div class="settingTabs">'+['Subtitles','Quality','Audio','Buffer'].map((name,i)=>'<b class="'+(menuTab===i?'active':'')+'">'+name+'</b>').join('')+'</div><div class="settingItems">'+list.map((opt,i)=>'<div class="settingItem '+(i===menuRow?'focused':'')+'"><span>'+(opt.selected?ico('check'):'')+'</span><span dir="auto">'+safe(opt.name)+'</span></div>').join('')+'</div><div class="settingTip">'+hint+'</div></div>';
- panel.hidden=false;
- const row=$('.settingItem.focused');row.scrollIntoView({block:'nearest'});
+ const tip=menuTab===0&&list.length===2?'No subtitles for this title. You can still change their style.':'';
+ panel.innerHTML='<div class="settingsPanel"><h3>'+panelNames[menuTab]+'</h3><div class="settingItems">'+list.map((opt,i)=>
+  (opt.buffer&&!list[i-1]?.buffer?'<div class="settingHead"><span>Load ahead</span><span id="bufferTime"></span></div>':'')+
+  '<div class="settingItem '+(i===menuRow?'focused':'')+'"><span>'+(opt.selected?ico('check'):'')+'</span><span dir="auto">'+safe(opt.name)+'</span></div>').join('')+'</div>'+(tip?'<div class="settingTip">'+tip+'</div>':'')+'</div>';
+ panel.hidden=false;showBuffer();
+ $('.settingItem.focused').scrollIntoView({block:'nearest'})
 }
-function openOptions(){
- menuOpen=true;menuTab=0;resumeOnClose=!movie.paused;
+function openOptions(tab=0){
+ bar='buttons';barIndex=panelTabs.indexOf(tab);hud();
+ menuOpen=true;menuTab=tab;$('#hud').classList.add('choosing');resumeOnClose=!movie.paused;
  if(resumeOnClose)movie.pause();
- clearTimeout(hideTimer);$('#hud').hidden=true;$('#caption').hidden=true;
- drawMenu(true);
+ clearTimeout(hideTimer);$('#caption').hidden=true;
+ drawMenu(true)
 }
 function closeOptions(){
- editingCaptions=false;menuOpen=false;drawCaptions();$('#viewMenu').hidden=true;
+ editingCaptions=false;menuOpen=false;$('#hud').classList.remove('choosing');drawCaptions();$('#viewMenu').hidden=true;
  if(resumeOnClose)movie.play().catch(()=>notify('Press OK to resume'));
- hud();
+ hud()
 }
 function menuKey(k){
  if(editingCaptions){
@@ -145,26 +262,29 @@ function menuKey(k){
   return
  }
  if([8,27,10009,413].includes(k))return closeOptions();
- if(k===39||k===37){menuTab=(menuTab+(k===39?1:3))%4;drawMenu(true);return}
- let items=menuOptions(menuTab);
+ if(k===39||k===37){
+  barIndex=Math.max(0,Math.min(2,barIndex+(k===39?1:-1)));menuTab=panelTabs[barIndex];
+  drawControls();drawMenu(true);return
+ }
+ let items=panelOptions(menuTab);
  if(k===38||k===40){menuRow=(menuRow+(k===40?1:items.length-1))%items.length;drawMenu();return}
  if(k!==13&&k!==32)return;
  const item=items[menuRow];if(!item)return;
  if(menuTab===0&&item.value===-2)return captionSettings(true);
  if(menuTab===0)setCaptions(item.value);
- if(menuTab===1&&stream){
+ if(menuTab===1&&stream&&!item.buffer){
   applyQuality(item.value);
   save('qualityTier',item.name);notify('Quality  ·  '+item.name);
  }
- if(menuTab===3&&stream&&item.value!==bufferTarget()){
+ if(item.buffer&&stream&&item.value!==bufferTarget()){
   save('bufferSeconds',item.value);
   stream.config.maxMaxBufferLength=item.value;
-  notify('Buffer target  ·  '+item.name.split('  ')[0])
+  notify('Load ahead  ·  '+item.name.split('  ')[0])
  }
  if(menuTab===2&&stream&&item.value>=0){
   stream.audioTrack=item.value;save('audio'+currentFilm,item.name);notify('Audio  ·  '+item.name);
  }
- closeOptions();showTracks()
+ bar='';closeOptions();showTracks()
 }
 function initOptions(){
  captionDelay=styleOptions().delay;applyCaptionStyle();

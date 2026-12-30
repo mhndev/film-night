@@ -63,7 +63,7 @@ Run [the account tests](../tests/auth.test.cjs) with synthetic data. Keep passwo
 
 The viewer initially reported moving video without sound and later confirmed working sound. We did not isolate a single root cause. The local 30-second clip is deliberately silent, so it cannot settle that question.
 
-Use a known audible online title. Check TV output, compare a second title, then try **Up** to cycle audio or **Down → Audio**. Track lists can arrive after the player starts. The app waits for available tracks and restores a matching label when possible. A stream can have different languages or resolutions from another version of the same movie.
+Use a known audible online title. Check TV output, compare a second title, then try **Down → Audio**. Track lists can arrive after the player starts. The app waits for available tracks and restores a matching label when possible. A stream can have different languages or resolutions from another version of the same movie.
 
 For supported HLS, hls.js provides level and track controls. Native video playback may expose fewer choices. File captions and HLS subtitles take different paths. Check Persian text direction, timing, Off and switching back to Auto quality. A paused movie should remain paused after closing the menu. See [track handling](../app/options.js) and [menu tests](../tests/menu.test.cjs).
 

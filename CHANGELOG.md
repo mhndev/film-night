@@ -1,5 +1,13 @@
 # Film Night change history
 
+## Unreleased — Player buttons and episode row
+
+- Show Subtitles, Audio, Quality and Next episode as buttons under the timeline. Open them with Down or Up. Up no longer switches audio directly.
+- Press Down again during a series to choose another episode of the season. The version you are watching is kept unless the episode has its own saved position.
+- Keep the title's artwork on screen from Play until the first frame.
+- Show the time left and when the title ends. The buffered time and target are now under Load ahead in Quality.
+- All 60 tests and a debug Android build passed. The loading artwork, buttons, episode row, episode switching and loading Farsi subtitles were checked with online titles on an Anker Nebula P1. The new player has not been run on a Samsung TV.
+
 ## Unreleased — Full-screen Home, side menu and title pages
 
 - Fill Home with artwork and details for the selected title. Browse one row at a time and open the menu with Left at the start of a row.
