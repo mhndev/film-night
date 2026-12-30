@@ -33,11 +33,11 @@ for target in args.targets:
     spec = targets[target]
     builder = spec['builder']
     folder = DIST/target
-    if builder in ('xcode','ipk'):
+    if builder in ('xcode','ipk','shell'):
         # The LG CLI inspects the IPK separately during packaging.
-        directory = folder/('FilmNight.app/apple-res' if builder == 'xcode' else 'app')
+        directory = folder/{'xcode':'FilmNight.app/apple-res','ipk':'app','shell':'site'}[builder]
         compare(target,spec,lambda f: (directory/f).read_bytes())
-        print('Checked', target, 'staged files' if builder == 'ipk' else 'bundle')
+        print('Checked', target, 'bundle' if builder == 'xcode' else 'staged files')
     else:
         if builder == 'tizen':
             archive = DIST/'FilmNight.wgt'

@@ -58,6 +58,23 @@ def stage(target, folder):
     index.write_text(text.replace('width=1920,','width=device-width,'))
 
 
+def shell(target, folder):
+    """Pages for the Expo and Electron apps, with touch and mouse input added."""
+    stage(target,folder)
+    for name in ('touch.js','touch.css'):
+        shutil.copyfile(PORTS/'universal'/name,folder/name)
+    index = folder/'index.html'
+    text = index.read_text()
+    for before, after in [('initial-scale=1"','initial-scale=1,maximum-scale=1,viewport-fit=cover"'),
+                          ('</head>','<link rel="stylesheet" href="touch.css"></head>'),
+                          ('</body>','<script src="touch.js"></script></body>')]:
+        if text.count(before)!=1:
+            raise ValueError('Unexpected launch page')
+        text = text.replace(before,after)
+    index.write_text(text)
+    return folder
+
+
 def bundle(folder, path):
     with zipfile.ZipFile(path, 'w', compression=zipfile.ZIP_DEFLATED) as z:
         for f in sorted(folder.rglob('*')):
@@ -138,6 +155,8 @@ def build(target,profile):
         path=out/('FilmNight-'+target+'.zip')
         bundle(out/'site',path)
         return path
+    if builder=='shell':
+        return shell(target,out/'site')
     if builder=='xcode':
         return apple(out,spec['sdk'])
     raise ValueError(target)

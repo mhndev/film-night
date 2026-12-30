@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {"modules": ["FilmNightModule"]},
+  "android": {"modules": ["io.github.mhndev.filmnight.FilmNightModule"]}
+}
