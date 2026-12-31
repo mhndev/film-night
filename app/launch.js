@@ -14,6 +14,7 @@ const icons={
  saved:'<path d="M6 4h12v16l-6-4.5L6 20Z"/>',
  lists:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
  people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
+ together:'<rect x="2.5" y="4" width="12" height="9" rx="1.8"/><path d="M18 10.5h1.7a1.8 1.8 0 0 1 1.8 1.8v5.9a1.8 1.8 0 0 1-1.8 1.8h-8.4a1.8 1.8 0 0 1-1.8-1.8v-1.7"/>',
  captions:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 11h4M14 11h3M7 15h7"/>',
  sound:'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.3 6.3a8.3 8.3 0 0 1 0 11.4"/>',
  quality:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>',
@@ -69,7 +70,7 @@ function poster(id,slot){
  return button('card:'+slot+':'+id,'<img alt="" '+(page===1&&f.remote?'loading="lazy" ':'')+posterAttribute(id)+(page===1?'src':'data-art')+'="'+safe(artFor(id))+'" draggable="false">'+badge+(page===5&&selectedChart===0?'<span class="rank">'+(Number(slot)+1)+'</span>':'')+(f.remote||tip?'<strong dir="auto" class="caption">'+safe(f.name)+'</strong>':'')+badges(id)+(pct?'<span class="progress"><i style="width:'+pct+'%"></i></span>':''),'poster',f.name);
 }
 function header(){
- topbar.innerHTML='<div class="now">'+ico(menuIcons[page])+'<span>'+safe(pages[page])+'</span></div><div class="scrim"></div><nav><b>Film Night</b>'+pages.map((t,i)=>button('page:'+i,ico(menuIcons[i])+'<span>'+safe(t)+'</span>',i===page?'chosen':'',t)).join('')+button('account',ico('profile')+'<span>Profile and settings</span>','user','Profiles and settings · '+viewerName())+'</nav>';
+ topbar.innerHTML='<div class="now">'+ico(menuIcons[page])+'<span>'+safe(pages[page])+'</span></div><div class="scrim"></div><nav><b>Film Night</b>'+pages.map((t,i)=>button('page:'+i,ico(menuIcons[i])+'<span>'+safe(t)+'</span>',i===page?'chosen':'',t)).join('')+button('account',ico('profile')+'<span>Profile and settings</span>','user','Profiles and settings · '+viewerName())+(roomsOn()?button('room:join',ico('together')+'<span>Join a friend</span>','','Join a friend'):'')+'</nav>';
 }
 const continueRow='Continue watching';
 function onContinueRow(){
@@ -221,7 +222,8 @@ function box(kind,heading,body,buttons){
  popup(kind,'<div class="minipanel"><h2>'+safe(heading)+'</h2><p>'+safe(body)+'</p><div class="actions">'+buttons+'</div></div>');
 }
 function closePanel(){
- clearNext();fromStart=false;browseSaved=false;startOffset=0;pinEntry=null;undoRemoval=null;
+ if(room?.opened)leaveRoom();
+ clearNext();fromStart=false;browseSaved=false;startOffset=0;pinEntry=null;hosting='';undoRemoval=null;
  similarTrail.length=0;
  // A page may arrive behind a dialog. Keep the selected title in view on Back.
  if(page===actorPage&&zone==='grid'&&actorState.profile){
@@ -285,6 +287,7 @@ function back(){
   if(modal==='episodes')return showSeasons();
   if(modal==='seasons')return leaveSeasons();
   if(modal==='player'||modal==='busy'||modal==='problem'||modal==='login'){
+   leaveRoom();
    if(resumeId)return closePanel();
    if(seriesView&&seriesView.id===detailId){cancelPlayback();return showEpisodes(seriesView.index)}
    cancelPlayback();if(detailId){details(detailId);return}
@@ -322,6 +325,7 @@ function action(a){
   pullChart();return
  }
  if(cmd==='page')return changePage(+v);
+ if(cmd==='room')return roomAction(v);
  if(cmd==='lookupCard'||cmd==='retryCollection'){
   if(cmd==='lookupCard'){zone='grid';x=+v}
   return openLookupCollection(lookupCollections.find(g=>g.key===(id||v)),false,cmd==='retryCollection')
@@ -397,7 +401,7 @@ function move(k){
  }
  if(zone==='nav'){
   if(dx>0)return closeMenu();
-  x=Math.max(0,Math.min(pages.length,x+dy))
+  x=Math.max(0,Math.min(pages.length+(roomsOn()?1:0),x+dy))
  }else if(page===actorPage&&zone!=='grid')return moveActors(dx,dy);
  else if(zone==='criteria'){
   if(dy<0)return go('nav',0);
@@ -462,6 +466,7 @@ function move(k){
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(b&&!b.disabled&&(!modal||overlay.contains(b)))action(b.dataset.act)});
 document.addEventListener('keydown',e=>{
  const k=tvPlatform.key(e);
+ if(roomCard){e.preventDefault();return roomKey(k,e)}
  if(modal==='editView'&&e.target.tagName==='INPUT'){
   if([13,65376,40,38,10009,65385,27].includes(k)){
    e.preventDefault();e.target.blur();mx=0;position()
@@ -520,3 +525,4 @@ if(tvPlatform.introduceSync()&&!read('introducedSync271',false)){
 }
 if(findViewer(viewer)?.pin||profiles.length>1)chooseViewer(true);
 startLists();startFeeds();refreshDirectory();
+tvPlatform.onLink(joinCode);

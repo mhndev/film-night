@@ -1,6 +1,7 @@
 package io.github.mhndev.filmnight;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.KeyEvent;
@@ -18,6 +19,7 @@ public final class MainActivity extends Activity {
     private final ExecutorService pool = Executors.newFixedThreadPool(4);
     private WebMessagePort port;
     private WebView page;
+    private String invitation;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -59,7 +61,30 @@ public final class MainActivity extends Activity {
         page.setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN
                 | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         page.requestFocus();
+        // A restored activity still has its first intent. Do not join that room again.
+        if (state==null) invite(getIntent());
         page.loadUrl(START);
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        invite(intent);
+    }
+
+    // Any app can send this link, so pass on a room code and nothing else.
+    private void invite(Intent intent) {
+        Uri link=intent==null?null:intent.getData();
+        if (link==null || !"filmnight".equals(link.getScheme()) || !"join".equals(link.getHost())) return;
+        String code=link.getLastPathSegment();
+        if (code==null || !code.matches("[2-9A-HJKMNP-Z]{6}")) return;
+        invitation=code;
+        sendInvitation();
+    }
+
+    private void sendInvitation() {
+        if (port==null || invitation==null) return;
+        port.postMessage(new WebMessage("{\"join\":\""+invitation+"\"}"));
+        invitation=null;
     }
 
     private WebResourceResponse missing() {
@@ -127,6 +152,7 @@ public final class MainActivity extends Activity {
             }
         });
         page.postWebMessage(new WebMessage("FilmNight/1", new WebMessagePort[]{pair[1]}),Uri.parse(ORIGIN));
+        sendInvitation();
     }
 
     @Override public void onBackPressed() {

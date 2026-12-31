@@ -121,6 +121,18 @@ At the end of a regular episode, **Up next** offers **Play next**, **Episodes** 
 
 If the site leaves a stream unnumbered, look under **Other streams** or **Available episodes**. The built-in poster appears first. Film Night loads a sharper version when available. It tries other verified images if a provider fails. A new search result with no usable image gets a title card. When available, a season cover replaces it and stays beside the episode list. The TV keeps recent pictures for faster browsing. You can use the remote while pictures load. Video starts only when you choose an episode.
 
+## Watch together
+
+This appears once your build has a [room server](server/README.md).
+
+1. Open a movie or an episode and choose **Watch together**. During playback, press **Down** and choose **Together**.
+2. Send your friend the link, or read out the 6-character code.
+3. On another TV, open the menu, choose **Join a friend** and enter the code.
+
+Playback starts when everyone is ready. Anyone can pause, play, skip or change the episode. If someone's video is slow, everyone waits. In a group of three or more, the others continue after 20 seconds.
+
+When the last friend leaves, choose **Wait** to keep the room open or **Continue alone** to end it. **Back** means Wait. Each person needs to be signed in to the movie site.
+
 ## Use the remote
 
 | Button | Action |

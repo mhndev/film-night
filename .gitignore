@@ -24,6 +24,7 @@ profiles.xml
 *.cookie*
 *token*.js
 node_modules/
+.wrangler/
 .DS_Store
 .vscode/
 .idea/

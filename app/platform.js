@@ -5,10 +5,11 @@ function createTVPlatform(adapter){
   MediaRewind:412,MediaFastForward:417,GoBack:10009,BrowserBack:10009,Escape:27,Enter:13,
   ArrowLeft:37,ArrowRight:39,ArrowUp:38,ArrowDown:40};
  const pending=new Map();
- let serial=0;
+ let serial=0,linked='',openLink=null;
  function receive(data){
   try{
    const reply=JSON.parse(data);
+   if(typeof reply.join==='string'){if(openLink)openLink(reply.join);else linked=reply.join;return}
    pending.get(reply.id)?.(reply)
   }catch(_){}
  }
@@ -53,6 +54,8 @@ function createTVPlatform(adapter){
   target:adapter.target||document.documentElement?.dataset?.platform,
   connected:adapter.connected||(()=>true),key,register,page,nativePages:!!transport,
   exit:()=>adapter.exit(transport),
+  // An invitation can arrive before the app is ready for it.
+  onLink(open){openLink=open;if(linked){const code=linked;linked='';open(code)}},
   hosted:!!adapter.hosted,
   mediaCookies:adapter.mediaCookies!==false,
   picture:adapter.picture||(url=>url),shrinks:!!adapter.picture,

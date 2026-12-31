@@ -120,8 +120,8 @@ function watchAction(cmd,id){
   s.episodes[target.ei].selected=target.version;
   loadTitles(seriesView,s);return playEpisode(target.ei)
  }
- if(cmd==='episodeList'){clearNext();resumeId='';return showEpisodes(seriesView.index)}
- if(cmd==='stopNext'){clearNext();return closePanel()}
+ if(cmd==='episodeList'){leaveRoom();clearNext();resumeId='';return showEpisodes(seriesView.index)}
+ if(cmd==='stopNext'){leaveRoom();clearNext();return closePanel()}
 }
 function clearNext(){clearInterval(nextTimer);nextTimer=0;nextChoice=null}
 function offerNext(){

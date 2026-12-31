@@ -1,7 +1,7 @@
 const fs=require('fs'),{JSDOM}=require('jsdom'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync('app/'+f,'utf8');
 const env=new JSDOM(read('index.html'),{url:'https://example.test',runScripts:'outside-only'});
-let w=env.window,d=w.document;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.cancelAnimationFrame=()=>{};const js=['library.js','vault.js','platform.js','adapter.js','core.js','playback.js','options.js','catalog.js','sync.js','titles.js','artwork.js','series.js','feeds.js','people.js','stars.js','actors.js','franchises.js','collection-index.js','collections.js','discovery.js','search-index.js','viewers.js','watching.js','screens.js','launch.js'].map(read).join('\n');
+let w=env.window,d=w.document;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.cancelAnimationFrame=()=>{};const js=['library.js','vault.js','platform.js','adapter.js','core.js','playback.js','options.js','catalog.js','sync.js','titles.js','artwork.js','series.js','feeds.js','people.js','stars.js','actors.js','franchises.js','collection-index.js','collections.js','discovery.js','search-index.js','viewers.js','watching.js','screens.js','qr.js','together.js','launch.js'].map(read).join('\n');
 w.HTMLElement.prototype.scrollIntoView=()=>{};
 const make=(id,name,rating,fa='')=>({id:String(id),name,rating,kind:'film',fa,remote:true,path:'/post/film/'+id+'/series/'});
 const entries=[make(901401,'The Quorb Story',8.9,'مدار آبی'),make(901402,'Quorb Two',8.9,'مدار دوم'),make(901403,'Quorb',6.2,'مدار'),make(901404,'Quorb Five',undefined,'مدار پنج')];
