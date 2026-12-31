@@ -190,7 +190,7 @@ function titleActions(id){
  return '<div class="actions group">'+
   (series&&resume?button('continueShow:'+id,ico('play')+'Resume'+(p.number!=null?' S'+p.season+' E'+p.number:''),'btn'):'')+
   button('play:'+id,series?'Episodes':ico('play')+(resume?'Resume':'Play'),'btn')+
-  listButton(id)+favoriteButton(id)+button('similar',similarLabel(f))+button('back','Back')+'</div>'
+  listButton(id)+favoriteButton(id)+roomButton(id)+button('similar',similarLabel(f))+button('back','Back')+'</div>'
 }
 const coverPicture=id=>'<img class="cover" alt="" data-title="'+safe(id)+'" '+posterAttribute(id)+'src="'+safe(artFor(id))+'">';
 function titleMarkup(id,content){

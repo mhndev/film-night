@@ -1,5 +1,13 @@
 # Film Night change history
 
+## Unreleased — Watch together
+
+- Watch the same movie or episode with up to five friends. Join with a code, a link or a QR code. Pause, play, skip and episode changes reach every screen.
+- Wait for a slow connection. Ask the last person what to do when a friend leaves.
+- Add a small Cloudflare server that holds the room. It never receives sign-ins or video links. The feature stays hidden until a build has a server address.
+- Open `filmnight://join/CODE` links on Android.
+- All 88 tests and a debug Android build passed. Two Chrome windows stayed in step using the silent test clip, with a local server and with the online one. Invitation links opened the room in a Google TV emulator, up to sign-in. No physical TV or online title has been tested.
+
 ## Unreleased — Player buttons and episode row
 
 - Show Subtitles, Audio, Quality and Next episode as buttons under the timeline. Open them with Down or Up. Up no longer switches audio directly.

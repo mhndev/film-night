@@ -227,6 +227,13 @@ async function connectFilm(id){
   learnId(id,pageImdb(s));
   choices=findViewers(s,id);
   if(!choices.length)return problem('This title did not provide a player link. '+(/پخش آنلاین|playTheStream/.test(s)?'The site builds its controls dynamically.':'Check that online playback is available for this title.')+'  •  C1');
+  const shared=sharedKey(id);
+  if(shared){
+   if(films[id].kind!=='series'){const same=choices.find(o=>o.key===shared);return same?openViewer(same):versionMissing()}
+   seriesView=seriesModel(s,id,choices);
+   const at=findShared(seriesView,shared);
+   return at?playShared(at):versionMissing()
+  }
   const savedKey=progress[id]?.episode;
   const exact=choices.find(o=>o.key===savedKey);
   if(films[id].kind==='series'){
@@ -254,7 +261,7 @@ async function connectFilm(id){
  }catch(e){if(t===ticket)problem(e.message)}
 }
 async function openViewer(o,suffix=''){
- let t=++ticket;opening(detailId,o.key);
+ let t=++ticket;shareTitle(detailId,o.key);opening(detailId,o.key);
  try{
   let s=await memberPage(o.path);if(t!==ticket)return;
   if(needsLogin(s))return login();
@@ -349,7 +356,7 @@ function startVideo(src,name,id,ep='',files=[]){
  popup('player','<div class="player"><video playsinline></video><div id="hud" hidden><p class="over" dir="auto"></p><h2 dir="auto"></h2><div class="seek"><span id="toggle"></span><span id="elapsed"></span><div class="timeline"><div id="readyRange"></div><div id="buffer"></div><div id="seekCard" hidden><div id="seekImage"></div><div id="seekBadge" hidden></div></div></div><span id="duration"></span></div><div class="controlRow"><div id="controls"></div><span id="endsAt"></span></div><div id="playerRow" hidden><div class="track"></div></div></div>'+openingTitle(['',''])+'<div id="wait">Loading video…</div><div id="caption" hidden><span dir="auto"></span></div><div id="viewMenu" hidden></div></div>');
  document.body.classList.add('watching');drawTitle(name);showOpening(id,currentStill());
  let v=movie=$('video'),checkpoint=0,resumeAt=0,stalls=0,lastStall=-Infinity;
- const restart=fromStart,offset=id&&seriesView?.id===id?startOffset:0;fromStart=false;startOffset=0;
+ const shared=roomStart(id,ep),restart=fromStart||shared!==null,offset=shared??(id&&seriesView?.id===id?startOffset:0);fromStart=false;startOffset=0;
  v.previewSource=src;
  function fail(s){if(v===movie){cancelPlayback();problem(s)}}
  function waiting(){
@@ -359,7 +366,8 @@ function startVideo(src,name,id,ep='',files=[]){
   $('#wait').hidden=false;clearTimeout(waitTimer);
   waitTimer=setTimeout(()=>fail(stalled?'Playback stalled. Try Auto or a lower quality.  •  V1':'Video did not start.  •  V1'),stalled?75000:30000)
  }
- function play(){v.play().catch(e=>{if(movie===v&&e.name==='NotAllowedError'){clearTimeout(waitTimer);$('#wait').textContent='Press OK to play';$('#wait').hidden=false}else if(movie===v&&e.name!=='AbortError')fail('The TV could not play this format.  •  V2')})}
+ // In a room, the room starts the video.
+ function play(){if(room){followRoom();return}v.play().catch(e=>{if(movie===v&&e.name==='NotAllowedError'){clearTimeout(waitTimer);$('#wait').textContent='Press OK to play';$('#wait').hidden=false}else if(movie===v&&e.name!=='AbortError')fail('The TV could not play this format.  •  V2')})}
  v.onprogress=()=>{if(movie===v)showBuffer()};
  v.onseeked=()=>{if(movie===v){drawCaptions();showBuffer()}};
  v.onloadedmetadata=()=>{
@@ -398,7 +406,7 @@ function startVideo(src,name,id,ep='',files=[]){
  v.ontimeupdate=()=>{if(v===movie){if(replayEnd&&v.currentTime>=replayEnd)endReplay();clockDisplay();if(Math.abs(v.currentTime-checkpoint)>8){checkpoint=v.currentTime;remember()}}};
  v.onended=()=>{
   if(v!==movie)return;
-  remember(true);if(offerNext())return;
+  remember(true);roomFinished(!!upcoming());if(offerNext())return;
   const isTest=!currentFilm;back();if(isTest)notify('Playback test complete')
  };
  v.onerror=()=>fail('The TV could not load this video.  •  V'+(v.error?v.error.code:0));
@@ -712,7 +720,7 @@ function finishSeek(commit=true,resume=true){
  const badge=$('#seekBadge');if(badge)badge.hidden=true;
  if(movie!==s.video||!commit)return;
  if(Number.isFinite(s.target)){
-  movie.userSeek=true;movie.currentTime=s.target;
+  movie.userSeek=true;movie.currentTime=s.target;roomSeek(s.target);
   if(s.dir<0&&s.target<s.origin)replayCaptions(s.origin);
   drawCaptions()
  }
@@ -748,7 +756,8 @@ function playerKey(k){
  finishSeek();
  if(k===40||k===38)return setBar('buttons');
  if([13,32,10252,415,19].includes(k)){
-  if((movie.paused&&k!==19)||k===415)movie.play().catch(()=>notify('Unable to resume'));else movie.pause()
+  if(room)roomToggle(k);
+  else if((movie.paused&&k!==19)||k===415)movie.play().catch(()=>notify('Unable to resume'));else movie.pause()
  }
  hud()
 }

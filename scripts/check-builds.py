@@ -19,7 +19,7 @@ def compare(target, spec, read):
     wanted = {'core.js': ROOT/'app/core.js'}
     if spec['builder'] != 'xcode':
         for name in ('platform.js', 'catalog.js', 'launch.js', 'options.js', 'playback.js', 'watching.js', 'viewers.js',
-                     'feeds.js', 'stars.js', 'actors.js', 'franchises.js', 'collection-index.js', 'collections.js', 'series.js', 'sync.js', 'artwork.js', 'discovery.js', 'search-index.js', 'screens.js', 'screen.css'):
+                     'feeds.js', 'stars.js', 'actors.js', 'franchises.js', 'collection-index.js', 'collections.js', 'series.js', 'sync.js', 'artwork.js', 'discovery.js', 'search-index.js', 'screens.js', 'qr.js', 'together.js', 'screen.css'):
             wanted[name] = samsung_source(name) if spec['builder'] == 'tizen' else ROOT/'app'/name
         wanted['adapter.js'] = ROOT/spec['adapter']
         if spec['builder'] != 'tizen' and f'data-platform="{target}"' not in read('index.html').decode():

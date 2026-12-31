@@ -150,7 +150,7 @@ function qualityText(){
  return (cap720?'Auto ≤720p':'Auto')+(level&&(level.height||level.bitrate||level.realBitrate)?'  ·  '+qualityLabel(level):'')
 }
 function controls(){
- return [['captions','Subtitles'],['sound','Audio'],['quality',qualityText()],...(upcoming()?[['next','Next episode']]:[])]
+ return [['captions','Subtitles'],['sound','Audio'],['quality',qualityText()],...(upcoming()?[['next','Next episode']]:[]),...(roomsOn()&&currentFilm?[['together','Together']]:[])]
 }
 function drawControls(){
  const el=$('#controls');if(!el)return;
@@ -209,7 +209,7 @@ function barKey(k){
  }
  if(k===38)return setBar('');
  if(k===40)return playingSeason()?.episodes.length>1?setBar('episodes'):hud();
- if(k===13||k===32)return barIndex<3?openOptions(panelTabs[barIndex]):playUpcoming();
+ if(k===13||k===32)return barIndex<3?openOptions(panelTabs[barIndex]):controls()[barIndex][0]==='next'?playUpcoming():openTogether();
  barIndex=Math.max(0,Math.min(controls().length-1,barIndex+dx));hud()
 }
 function playUpcoming(){
@@ -244,7 +244,7 @@ function drawMenu(reset=false){
 }
 function openOptions(tab=0){
  bar='buttons';barIndex=panelTabs.indexOf(tab);hud();
- menuOpen=true;menuTab=tab;$('#hud').classList.add('choosing');resumeOnClose=!movie.paused;
+ menuOpen=true;menuTab=tab;$('#hud').classList.add('choosing');resumeOnClose=!movie.paused&&!room;
  if(resumeOnClose)movie.pause();
  clearTimeout(hideTimer);$('#caption').hidden=true;
  drawMenu(true)
