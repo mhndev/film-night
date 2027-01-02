@@ -52,7 +52,32 @@ function markSeen(id,key,value=true){
  save(seenKey(id,key),value||undefined);
  if(!value)return;
  save(pointKey(id,key),undefined);
- if(progress[id]?.episode===key){delete progress[id];save('resume/'+id,undefined);dropCard(id)}
+ if(progress[id]?.episode!==key||continueAfter(id,key))return;
+ delete progress[id];save('resume/'+id,undefined);dropCard(id)
+}
+// A finished episode passes its place to the one Up next would offer. Without
+// that, the series leaves Home and opens at its first episode again.
+function continueAfter(id,key){
+ const seasons=seriesView?.id===id?seriesView.seasons:[];
+ const at=s=>s.episodes.findIndex(e=>e.versions[e.selected]?.key===key),si=seasons.findIndex(s=>at(s)>=0);
+ const next=si<0?null:nextRegular(seasons,si,at(seasons[si]));
+ if(!next)return false;
+ const season=seasons[next.si],e=season.episodes[next.ei],episode=e.versions[next.version].key,kept=read(pointKey(id,episode),null);
+ const record=resumable(kept)?kept:{at:0,duration:0,episode,intentional:true,season:season.number,number:e.number};
+ if(e.still&&!record.still)record.still=e.still;
+ if(!save(pointKey(id,episode),record)||!save('resume/'+id,episode))return false;
+ progress[id]=record;return true
+}
+// With no saved place, open after the last watched episode and keep its version.
+function placeAfterWatched(id,seasons){
+ const prefix='FN2'+profilePrefix()+seenKey(id,''),keys=new Set(storageKeys().filter(k=>k.startsWith(prefix)).map(k=>k.slice(prefix.length)));
+ if(!keys.size)return 0;
+ const order=seasons.flatMap((s,si)=>s.episodes.map((e,ei)=>({si,ei,e,done:e.versions.find(v=>keys.has(v.key))})));
+ const at=order.map(o=>!!o.done).lastIndexOf(true);
+ if(at<0)return 0;
+ const {si,ei,e}=order[at+1]||order[at],source=order[at].done;
+ e.selected=Math.max(0,e.versions.findIndex(v=>(v.cut??v.label)===(source.cut??source.label)));
+ seasons[si].index=ei;return si
 }
 function remember(ended=false){
  if(!currentFilm||!movie||movie.resumeBlocked||viewer==='guest')return;
@@ -85,7 +110,8 @@ function currentStill(){
  return e?.versions[e.selected]?.key===currentEpisode?e.still||'':''
 }
 function resumeLabel(p){
- return (p?.number!=null?'S'+p.season+' E'+p.number+'  ·  ':'')+stamp(p?.at)
+ const place=p?.number!=null?'S'+p.season+' E'+p.number:'';
+ return place&&!p.at?place:(place&&place+'  ·  ')+stamp(p?.at)
 }
 function moreCard(id){
  detailId=id;

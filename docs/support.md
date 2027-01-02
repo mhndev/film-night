@@ -22,7 +22,7 @@ Open **Profile and settings** in the side menu and choose **Test player**. If th
 | Missing search result | Clear filters, remove the year and type a distinctive word. | Visit Lists to load more chart titles. The site's partial matches and the TV's cached catalog are incomplete. |
 | Watchlist looks stale | Open **My List → Refresh** and reload the website tab. | Check the same account and correct tab. Refresh after an unconfirmed save before trying the toggle again. |
 | Playback resumes unexpectedly | Check the profile and episode version. On Continue watching, press Up and choose Start over. | Signing out keeps history. To erase this profile’s history, open **Profile and settings** and select Manage profile → Clear viewing data. |
-| A title disappeared from Continue watching | Check whether the version finished or the card was removed. | Reopen the title from search. Removing a card keeps its position. Marking watched clears that version’s position. |
+| A title disappeared from Continue watching | Check whether a movie or the last available episode finished, or the card was removed. | Reopen the title from search. Removing a card keeps its position. Marking watched clears that version’s position. |
 | No countdown at the end of an episode | Enable Autoplay next episode in **Profile and settings**. | Only consecutive episodes with the same version qualify. Arrow presses and hiding the app cancel the timer. |
 | Subtitle delay has no effect | Check whether the selected track comes from a subtitle file. | Timing adjustments apply to file subtitles. The device may control embedded tracks. |
 | PIN unavailable | Check that the device supports Web Crypto in the installed app. | Use HTTPS for a hosted build. Never post PINs in issue reports. |

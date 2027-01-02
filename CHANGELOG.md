@@ -7,6 +7,12 @@
 - All 58 tests passed. Browsing and the silent test clip were checked on an Anker Nebula (D2431), an iPhone simulator, Android phone and TV emulators, and macOS. Sign-in and an online movie have not been tested on the phone and TV apps. iPad, Windows, Linux, the desktop installers and physical phones have not been tested.
 
 
+## Unreleased — Keep your place in a series
+
+- Keep a series in Continue watching after an episode ends and move it to the next one. Before this, the card disappeared and the series opened at its first episode.
+- Open a series after the last watched episode when nothing else is saved. Marks from earlier versions count too.
+- All 68 tests passed, five of them new. This has not been run on a TV or with an online title.
+
 ## Unreleased — Player buttons and episode row
 
 - Show Subtitles, Audio, Quality and Next episode as buttons under the timeline. Open them with Down or Up. Up no longer switches audio directly.
