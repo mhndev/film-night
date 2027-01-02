@@ -65,7 +65,7 @@ function feedKey(name){
 function restoreFeeds(){
  for(const name of liveNames){
   const feed=liveFeeds[name],kind=feed.kind||'series',cached=read(feedKey(name),null);
-  feed.at=0;feed.pages=0;feed.archivePages=0;feed.more=true;feed.retry=0;feed.error=false;
+  feed.at=0;feed.pages=0;feed.archivePages=0;feed.more=true;feed.retry=0;feed.error=false;feed.draft=null;
   if(!cached||!Array.isArray(cached.entries)||!cached.entries.length||!Number.isInteger(cached.pages)||cached.pages<1||cached.pages>(name===iranianMovies?512:feed.sources?128:isMovieFeed(name)?moviePageCache:20))continue;
   if(feed.archive){
    if(!Number.isInteger(cached.archivePages)||cached.archivePages<0||(feed.base?cached.archivePages>=cached.pages:cached.archivePages!==cached.pages))continue;
@@ -123,7 +123,8 @@ const feedQueue=[],feedTransfers=new Set();
 let feedsPaused=false;
 // Opening a movie takes three requests and the site may allow only a few per minute.
 // Fill the shelves slowly, back off after a limit and stay quiet after a viewer request.
-let feedGap=0,nextFeedAt=0,feedClock;
+const feedPace=60000;
+let feedGap=0,nextFeedAt=0,feedClock,lastFeed='';
 function pauseFeeds(){
  feedsPaused=true;
  for(const controller of feedTransfers)controller.abort();
@@ -134,17 +135,56 @@ function resumeFeeds(){
  feedsPaused=false;
  refreshFeeds()
 }
+// How far past its refresh time a row is. 1 means just due, and a row without saved data comes first.
+const overdue=feed=>(Date.now()-feed.at)/(feed.lifetime||feedLifetime);
+// At one page a minute a full refresh of every row takes hours. Serve the visible row,
+// then the newest page of each row that is due, then finish one row before the next.
+function nextRequest(){
+ const current=page===1?rows[y]?.name:filters[filter];
+ const turn=({name})=>{
+  const feed=liveFeeds[name];
+  if(name===current)return Infinity;
+  if(!feed)return 0;
+  const late=overdue(feed);
+  return late>=1&&!feed.draft?.pages&&!feed.pending?.pages?1e9+late:late
+ };
+ let best=0;
+ feedQueue.forEach((req,i)=>{
+  const gain=turn(req)-turn(feedQueue[best]);
+  if(gain>.01||gain>-.01&&req.name===lastFeed)best=i
+ });
+ return feedQueue.splice(best,1)[0]
+}
+// Show and save new titles from the first page at once. The full refresh may need several evenings.
+function showNewest(name,feed,ids){
+ const known=new Set(shelves[name]),fresh=ids.filter(id=>!known.has(id));
+ if(!fresh.length)return;
+ shelves[name]=[...fresh,...shelves[name]];
+ if(feed.at&&feed.pages<=(isMovieFeed(name)&&name!==iranianMovies?moviePageCache:feed.sources?512:20)){
+  const entries=shelves[name].map(id=>safePoster(films[id]));
+  save(feedKey(name),{entries,pages:feed.pages,archivePages:feed.archivePages,more:feed.more,at:feed.at})
+ }
+ publishFeed(name)
+}
+// Pages read so far in a refresh. A movie interrupts it, and it continues from here.
+function feedDraft(feed){
+ if(!feed.draft||Date.now()-feed.draft.at>=(feed.lifetime||feedLifetime))feed.draft={at:Date.now(),ids:new Set(),seen:new Set(),pages:0,archivePages:0,chart:false};
+ return feed.draft
+}
 function drainPages(){
  if(feedsPaused||document.hidden||movie)return;
  while(feedQueue.length&&feedTransfers.size<2){
   const wait=Math.max(nextFeedAt,coolUntil,feedGap&&viewerAt+60000)-Date.now();
   if(wait>0){clearTimeout(feedClock);feedClock=setTimeout(drainPages,wait);return}
   nextFeedAt=Date.now()+feedGap;
-  const current=page===1?rows[y]?.name:filters[filter];
-  const index=feedQueue.findIndex(req=>req.name===current);
-  const req=feedQueue.splice(Math.max(0,index),1)[0],controller=new AbortController();
+  const req=nextRequest(),controller=new AbortController();
+  lastFeed=req.name;
   feedTransfers.add(controller);
-  Promise.resolve().then(()=>memberPage(req.url,true,controller.signal)).then(req.resolve,e=>{
+  Promise.resolve().then(()=>memberPage(req.url,true,controller.signal)).then(html=>{
+   // A limit doubles the gap. Return to the normal pace step by step.
+   if(feedGap>feedPace)feedGap=Math.max(feedPace,feedGap-feedPace/4);
+   req.resolve(html)
+  },e=>{
    if(e.limited&&!controller.signal.aborted&&!feedsPaused){feedGap=Math.min(feedGap*2,240000);feedQueue.unshift(req)}
    else req.reject(e)
   }).finally(()=>{
@@ -189,6 +229,7 @@ async function loadIranian(name,feed){
    if(!state.items.has(f.id))state.items.set(f.id,f)
   }
   state.pages++;
+  if(feed.at&&state.pages===1)showNewest(name,feed,adopt(titles));
   if(movies){
    if(feed.more&&next&&(state.page===1||state.page===5||state.page%20===0))show(true)
   }else if(!feed.at&&state.source===0&&(state.page===1||state.page%5===0))show();
@@ -203,8 +244,13 @@ async function loadIranian(name,feed){
 // The first archive pages can overlap the chart completely.
 async function loadMovieCollection(name,feed,fresh){
  const replacing=!!feed.at&&!fresh;
- const ids=new Set(fresh?shelves[name]:[]);
- let pages=fresh?feed.pages:0,archivePages=fresh?feed.archivePages:0;
+ const draft=fresh?null:feedDraft(feed),ids=draft?.ids||new Set(shelves[name]),seen=draft?.seen||new Set();
+ let pages=(draft||feed).pages,archivePages=(draft||feed).archivePages;
+ // Nothing is published until a refresh has all its pages, so keep the count for the next try.
+ const count=(found,more)=>{
+  pages++;if(more)archivePages++;
+  if(!fresh){if(pages===1)showNewest(name,feed,found);Object.assign(draft,{pages,archivePages})}
+ };
  const readPage=async(url,expected)=>{
   const html=await feedPage(url,name);
   if(needsLogin(html))throw Error('Sign in');
@@ -216,7 +262,7 @@ async function loadMovieCollection(name,feed,fresh){
  const publish=more=>{
   shelves[name]=[...ids];
   if(!fresh)feed.at=Date.now();
-  fresh=true;feed.pages=pages;feed.archivePages=archivePages;feed.more=more;feed.retry=0;
+  fresh=true;feed.draft=null;feed.pages=pages;feed.archivePages=archivePages;feed.more=more;feed.retry=0;
   if(pages<=moviePageCache){
    const entries=shelves[name].map(id=>safePoster(films[id]));
    save(feedKey(name),{entries,pages,archivePages,more,at:feed.at})
@@ -224,29 +270,31 @@ async function loadMovieCollection(name,feed,fresh){
   publishFeed(name)
  };
  const delay=()=>new Promise(resolve=>setTimeout(resolve,300));
- if(!fresh&&feed.base){
+ if(!fresh&&feed.base&&!draft.chart){
   for(;;){
    if(document.hidden||movie)return;
    const {filmsOnly,next}=await readPage(feedPath(feed,pages+1),feedPath(feed,pages+2));
    if(!filmsOnly.some(f=>!ids.has(f.id))||next&&pages>=31)throw Error('Repeated chart');
-   for(const id of adopt(filmsOnly))ids.add(id);
-   pages++;
+   const found=adopt(filmsOnly);
+   for(const id of found)ids.add(id);
+   count(found);
    if(!next)break;
    await delay()
   }
   for(const id of feed.starters)ids.add(id);
+  draft.chart=true;
   if(!feed.archive||!replacing)publish(!!feed.archive)
  }
  if(!feed.archive)return;
  const end=archivePages<moviePrefill?moviePrefill:archivePages+5;
- const seen=new Set();
  while(archivePages<end){
   await delay();
   if(document.hidden||movie)return;
   const {filmsOnly,next}=await readPage(feed.archive(archivePages+1),feed.archive(archivePages+2));
   if(!filmsOnly.some(f=>!seen.has(f.id)))throw Error('Repeated archive page');
-  for(const id of adopt(filmsOnly)){ids.add(id);seen.add(id)}
-  pages++;archivePages++;
+  const found=adopt(filmsOnly);
+  for(const id of found){ids.add(id);seen.add(id)}
+  count(found,true);
   if(!next||archivePages===end||!replacing&&(archivePages%5===0||!feed.base&&archivePages===1))publish(!!next);
   if(!next)return
  }
@@ -258,14 +306,14 @@ async function loadFeed(name,more=false){
  const prefilling=feed.auto>feed.pages||(feed.sources&&feed.more)||(feed.archive&&feed.archivePages<moviePrefill);
  if(fresh&&(!feed.more||!more&&!prefilling))return;
  feed.busy=true;feed.error=false;feedLabels();
- let pages=fresh?feed.pages:0;
- const ids=new Set(fresh?shelves[name]:[]);
  let hasNext=true;
  try{
   if(feed.sources)return await loadIranian(name,feed);
   if(isMovieFeed(name))return await loadMovieCollection(name,feed,fresh);
   // Stop following pagination if a page repeats or links out of its archive.
-  const batch=feed.auto>pages?feed.auto-pages:fresh?2:5;
+  const draft=fresh?null:feedDraft(feed),ids=draft?.ids||new Set(shelves[name]);
+  let pages=(draft||feed).pages;
+  const batch=feed.auto>pages?feed.auto-pages:fresh?2:5-pages;
   for(let n=0;n<batch&&hasNext;n++){
    if(document.hidden||movie)throw Error('Paused');
    const url=feedPath(feed,pages+1);
@@ -275,11 +323,13 @@ async function loadFeed(name,more=false){
    const entries=data.items.filter(f=>f.kind==='series');
    if(!entries.length||!entries.some(f=>!ids.has(f.id)))throw Error('No new series');
    if(data.next&&data.next!==feedPath(feed,pages+2))throw Error('Unexpected page');
-   for(const id of adopt(entries))ids.add(id);
+   const found=adopt(entries);
+   for(const id of found)ids.add(id);
    pages++;hasNext=!!data.next;
+   if(draft){if(pages===1)showNewest(name,feed,found);draft.pages=pages}
    if(hasNext&&n+1<batch)await new Promise(resolve=>setTimeout(resolve,240))
   }
-  feed.pages=pages;feed.more=hasNext;feed.retry=0;
+  feed.draft=null;feed.pages=pages;feed.more=hasNext;feed.retry=0;
   if(!fresh)feed.at=Date.now();
   shelves[name]=[...ids];
   // Retain a bounded prefix. A saved cursor always follows its last full page.
@@ -289,7 +339,7 @@ async function loadFeed(name,more=false){
   }
   publishFeed(name)
  }catch(_){
-  if(!feedsPaused&&!movie&&!document.hidden){feed.error=true;feed.retry=Date.now()+30000}
+  if(!feedsPaused&&!movie&&!document.hidden){feed.draft=null;feed.error=true;feed.retry=Date.now()+30000}
  }finally{feed.busy=false;feedLabels()}
 }
 function afterFeedLogin(){
@@ -305,7 +355,7 @@ function extendFeed(name,index,length){
 }
 function startFeeds(){
  if(!tvPlatform.connected())return;
- feedGap=60000;
+ feedGap=feedPace;
  refreshFeeds();
  document.addEventListener('visibilitychange',()=>document.hidden?pauseFeeds():resumeFeeds());
  setInterval(()=>{if(!modal&&[1,2,3].includes(page))refreshFeeds()},15*60*1000)

@@ -15,6 +15,13 @@
 - Show the time left and when the title ends. The buffered time and target are now under Load ahead in Quality.
 - All 60 tests and a debug Android build passed. The loading artwork, buttons, episode row, episode switching and loading Farsi subtitles were checked with online titles on an Anker Nebula P1. The new player has not been run on a Samsung TV.
 
+## Unreleased — Home rows that refresh in an evening
+
+- Show new titles from the first page of every row that is due, then finish one row at a time. Before this, the rows shared one page a minute and none of them finished in an evening.
+- Continue a refresh after a movie instead of starting the row over.
+- Return to one page a minute after a request limit. The longer pause used to stay until the app closed.
+- All 67 tests passed, four of them new. They use a virtual clock and made-up pages. This has not been run on a TV or against the site.
+
 ## Unreleased — Full-screen Home, side menu and title pages
 
 - Fill Home with artwork and details for the selected title. Browse one row at a time and open the menu with Left at the start of a row.
