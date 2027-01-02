@@ -1,5 +1,13 @@
 # Film Night change history
 
+## Unreleased — Touch and mouse for the new screens
+
+- Scroll the full-screen Home, its wide first row, the season and episode strips and the related titles by swipe, wheel or drag again.
+- Open Subtitles, Audio, Quality and Next episode by pressing their buttons under the timeline. They replace the separate Audio and CC buttons.
+- Open the episode row with a swipe up or its own button, slide it and press an episode to play it.
+- Hide the on-screen Back on Home, where there is nothing to go back to.
+- All 69 tests passed, six of them new for the touch layer. Swipes, taps, mouse clicks and the wheel were simulated in a desktop browser with the mobile build and the silent test clip. This has not been run on a phone, in the desktop app or with an online title.
+
 ## Unreleased — Phone, tablet and desktop apps
 
 - Run the TV app on phones, tablets and Android TV with Expo, and on computers with Electron. The screens are the same; `app/` is unchanged.

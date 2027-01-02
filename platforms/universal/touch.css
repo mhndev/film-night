@@ -1,8 +1,8 @@
 /* Touch, mouse and trackpad additions for the Expo and Electron apps. */
 html,body{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-.poster img,.chapter img,.suggestion img{-webkit-user-drag:none}
+.poster img,.chapter img,.related img,.episodeRow img,.playerCard img,.suggestion img{-webkit-user-drag:none}
 @media(hover:hover){
- .poster:hover,.btn:hover,.chip:hover,.key:hover,nav button:hover,.source:hover,.viewerItem:hover,.settingItem:hover,.episodeRow:hover,.seasonCard:hover,.actorTile:hover,.suggestion:hover,.chapter:hover{filter:brightness(1.18)}
+ .poster:hover,.btn:hover,.chip:hover,.key:hover,nav button:hover,.source:hover,.viewerItem:hover,.settingItem:hover,.control:hover,.playerCard:hover,.episodeRow:hover,.seasonCard:hover,.actorTile:hover,.suggestion:hover,.chapter:hover,.related:hover{filter:brightness(1.18)}
 }
 #touchBack,#touchBar button{display:grid;place-items:center;color:#fff;background:none}
 #touchBack{position:fixed;left:0;top:0;width:4.7vw;height:6.3vw;z-index:20}
@@ -10,7 +10,10 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;
 #touchBar{position:fixed;left:0;right:0;bottom:15vw;display:flex;justify-content:center;gap:3vw;z-index:20;pointer-events:none}
 #touchBar button{pointer-events:auto;width:6.4vw;height:6.4vw;border-radius:50%;background:#101014b8;font:700 1.5vw Arial}
 #touchBar svg{width:2.6vw;height:2.6vw}
-.settingTabs b,.settingItem{cursor:pointer}
+.settingItem,.control,.playerCard{cursor:pointer}
+/* The player's buttons are sized for a remote. Give a finger more room. */
+body.fingers .control{height:4.4vw;padding:0 1.8vw;border-radius:2.2vw}
+body.fingers .settingItem{height:4.2vw}
 body.watching.still{cursor:none}
 /* A phone in landscape loses its lower half to the keyboard. */
 body.typing.fingers #overlay{place-items:start center}
