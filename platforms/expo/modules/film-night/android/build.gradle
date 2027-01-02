@@ -1,0 +1,24 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'io.github.mhndev.filmnight'
+version = '1.0.0'
+
+android {
+  namespace "io.github.mhndev.filmnight"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+  sourceSets {
+    main {
+      // The TV app's reviewed site and poster code. Only its activity is replaced here.
+      java.srcDirs += '../../../../android/src/main/java'
+      java.exclude '**/MainActivity.java'
+      assets.srcDirs += '../ios/assets'
+    }
+  }
+  androidResources { noCompress += 'mp4' }
+}

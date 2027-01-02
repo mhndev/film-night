@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Film Night",
+    "slug": "film-night",
+    "version": "2.40.0",
+    "orientation": "landscape",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0c0c0f",
+    "platforms": ["ios", "android"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "io.github.mhndev.filmnight.mobile"
+    },
+    "android": {
+      "package": "io.github.mhndev.filmnight.mobile",
+      "versionCode": 2040000,
+      "allowBackup": false,
+      "adaptiveIcon": {"backgroundColor": "#121216", "foregroundImage": "./assets/adaptive.png"}
+    },
+    "plugins": [
+      ["expo-build-properties", {"android": {"minSdkVersion": 26}}],
+      "./plugins/android-tv.js"
+    ]
+  }
+}

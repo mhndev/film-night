@@ -6,5 +6,7 @@
   "titan":       {"builder":"hosted", "adapter":"platforms/hosted/titan.js"},
   "web":         {"builder":"hosted", "adapter":"platforms/hosted/web.js"},
   "appletv":     {"builder":"xcode",  "sdk":"appletvos"},
-  "appletv-sim": {"builder":"xcode",  "sdk":"appletvsimulator"}
+  "appletv-sim": {"builder":"xcode",  "sdk":"appletvsimulator"},
+  "mobile":      {"builder":"shell",  "adapter":"platforms/universal/adapter.js"},
+  "desktop":     {"builder":"shell",  "adapter":"platforms/universal/adapter.js"}
 }

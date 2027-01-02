@@ -48,3 +48,10 @@ __pycache__/
 /search-index.local.js
 /search-links.local.json
 /title.*.tsv.gz
+
+# Expo and Electron apps: generated native projects and staged pages
+/platforms/expo/ios/
+/platforms/expo/android/
+/platforms/expo/.expo/
+/platforms/expo/modules/film-night/ios/assets/
+/platforms/desktop/site/

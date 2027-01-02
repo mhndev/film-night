@@ -1,0 +1,31 @@
+{
+  "name": "film-night-desktop",
+  "productName": "Film Night",
+  "version": "2.40.0",
+  "description": "Film Night for macOS, Windows and Linux",
+  "author": "Film Night",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "sync": "node sync.js",
+    "start": "npm run sync && electron .",
+    "test": "electron test/check.js",
+    "dist": "npm run sync && electron-builder --publish never",
+    "dist:mac": "npm run dist -- --mac",
+    "dist:win": "npm run dist -- --win",
+    "dist:linux": "npm run dist -- --linux"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "io.github.mhndev.filmnight.desktop",
+    "directories": {"output": "../../dist/desktop-apps"},
+    "files": ["main.js", "preload.js", "site.js", "site/**/*"],
+    "icon": "icon.png",
+    "mac": {"category": "public.app-category.entertainment", "target": ["dmg"], "identity": null},
+    "win": {"target": [{"target": "nsis", "arch": ["x64"]}]},
+    "linux": {"category": "AudioVideo", "target": ["AppImage"]}
+  }
+}

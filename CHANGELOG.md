@@ -1,5 +1,11 @@
 # Film Night change history
 
+## Unreleased — Phone, tablet and desktop apps
+
+- Run the TV app on phones, tablets and Android TV with Expo, and on computers with Electron. The screens are the same; `app/` is unchanged.
+- Add swipe, tap, wheel and mouse input, with on-screen Back and player buttons.
+- All 58 tests passed. Browsing and the silent test clip were checked on an Anker Nebula (D2431), an iPhone simulator, Android phone and TV emulators, and macOS. Sign-in and an online movie have not been tested on the phone and TV apps. iPad, Windows, Linux, the desktop installers and physical phones have not been tested.
+
 ## Unreleased — Sign-in, playback and posters on Google TV
 
 - Open the site's sign-in page on Android, where the first-visit cookie could not be saved. Show a short reason when a page fails to load.

@@ -19,6 +19,10 @@ Install and test it where supported. Check with me before publishing or hosting 
 Guide me through any steps I need to do myself.
 ```
 
+## Phones, tablets and computers
+
+Run the same app on iPhone, iPad, Android, macOS, Windows and Linux with the [Expo and Electron builds](platforms/universal/README.md).
+
 ## Choose your TV
 
 **Check the model and operating system first.** Look under **Settings → System → About** or **Support → TV information**. If the OS is unclear, look up the full model number on the manufacturer’s support site. Models sold under the same brand can run different systems. For an HDMI box or stick, check the device that will run Film Night.
