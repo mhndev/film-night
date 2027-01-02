@@ -90,14 +90,32 @@ function selectResults(){
  return isMovieFeed(name)?orderedTitles(shelves[name],name):shelves[name].filter(id=>films[id].kind==='film');
 }
 // Keep only a few screens of posters mounted for large film collections.
+// Move the window without touching cards that stay in it. A rebuilt card reloads its
+// picture and flashes. Slots keep their order, so one pass over the old cards is enough.
+function keepPosters(el,markup){
+ const fresh=document.createElement('template'),text=b=>b.innerHTML.replace(/<img[^>]*>/g,'');
+ const art=b=>{const i=b.querySelector('img');return i?.dataset.art||i?.getAttribute('src')};
+ fresh.innerHTML=markup;
+ const old=new Map([...el.children].map(b=>[b.dataset.act,b]));
+ let at=el.firstElementChild;
+ const drop=until=>{while(at&&at!==until){const next=at.nextElementSibling;at.remove();at=next}};
+ for(const card of [...fresh.content.children]){
+  const same=old.get(card.dataset.act);
+  card.art=art(card);
+  if(same&&same.art===card.art&&text(same)===text(card)){drop(same);at=same.nextElementSibling}
+  else el.insertBefore(card,at)
+ }
+ drop(null)
+}
 // Button actions retain absolute indexes so focus and Back survive page changes.
 function posterWindow(el,ids,index,step,size,prefix=''){
  const previous=Number(el.dataset.start)||0;
  const start=Math.max(0,Math.floor(index/step)*step-step);
  const end=Math.min(ids.length,start+size);
- if(!el.children.length||previous!==start||el.children.length!==end-start){
+ const shown=[...el.children];
+ if(!shown.length||previous!==start||shown.length!==end-start||shown.some((b,i)=>!b.dataset.act?.endsWith(':'+ids[start+i]))){
   el.dataset.start=start;
-  el.innerHTML=ids.slice(start,end).map((id,i)=>poster(id,prefix+(i+start))).join('')
+  keepPosters(el,ids.slice(start,end).map((id,i)=>poster(id,prefix+(i+start))).join(''))
  }
  el.style.transition=previous===start?'':'none';
  return start
@@ -475,7 +493,7 @@ document.addEventListener('keydown',e=>{
  }
  if(modal==='login'&&e.target.tagName==='INPUT'){
   if([13,65376,40,38,10009,65385,27].includes(k)){
-   e.preventDefault();e.target.blur();mx=[10009,65385,27].includes(k)?mx:Math.min(2,Math.max(0,mx+(k===38?-1:1)));position()
+   e.preventDefault();e.target.blur();mx=[10009,65385,27].includes(k)?mx:Math.min($$('.login input').length,Math.max(0,mx+(k===38?-1:1)));position()
   }
   return
  }

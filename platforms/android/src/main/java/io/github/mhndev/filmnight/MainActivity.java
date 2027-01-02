@@ -32,6 +32,7 @@ public final class MainActivity extends Activity {
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(page, false);
+        Site.rememberDisplay(CookieManager.getInstance(),getResources().getDisplayMetrics().density);
         page.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) {
                 if (r.isForMainFrame()) return !START.equals(r.getUrl().toString());
@@ -40,6 +41,9 @@ public final class MainActivity extends Activity {
             @Override public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 if (r.isForMainFrame() && !START.equals(u.toString())) return missing();
+                if ("GET".equals(r.getMethod()) && Posters.owns(u.toString()))
+                    return new WebResourceResponse("image/jpeg",null,
+                        Posters.open(new File(getCacheDir(),"posters"),u.toString()));
                 if (!"appassets.androidplatform.net".equals(u.getHost())) return null;
                 if (!u.toString().startsWith(ORIGIN + "/")) return missing();
                 return asset(u.getPath().substring(1),r.getRequestHeaders().get("Range"));
@@ -105,7 +109,12 @@ public final class MainActivity extends Activity {
                             reply.put("text",Site.load(query.getString("path"),
                                 query.isNull("body")?null:query.getString("body")));
                             reply.put("returnValue",true);
-                        } catch(Exception failure) { /* No request or response data in logs. */ }
+                        } catch(Exception failure) { // No request or response data in logs.
+                            try {
+                                reply.put("reason",failure instanceof Site.Refused?failure.getMessage()
+                                    :failure.getClass().getSimpleName());
+                            } catch(org.json.JSONException ignored) { }
+                        }
                         runOnUiThread(()->{
                             if (port==endpoint && START.equals(page.getUrl()))
                                 port.postMessage(new WebMessage(reply.toString()));

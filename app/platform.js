@@ -24,7 +24,8 @@ function createTVPlatform(adapter){
     signal?.removeEventListener('abort',abort);
     dispose?.();
     if(reply?.returnValue===true&&typeof reply.text==='string')resolve(reply.text);
-    else reject(Error('Could not load the movie page on this TV. Check the connection and try again.'))
+    else if(reply?.reason==='HTTP 429')reject(Object.assign(Error('Too many requests'),{limited:true}));
+    else reject(Error('Could not load the movie page on this TV. Check the connection and try again.'+(/^[\w .-]{1,60}$/.test(reply?.reason||'')?'  •  '+reply.reason:'')))
    };
    abort=()=>finish();
    const timer=setTimeout(abort,19000);
@@ -53,6 +54,7 @@ function createTVPlatform(adapter){
   connected:adapter.connected||(()=>true),key,register,page,nativePages:!!transport,
   exit:()=>adapter.exit(transport),
   hosted:!!adapter.hosted,
+  mediaCookies:adapter.mediaCookies!==false,
   animatePreview:adapter.animatePreview||(()=>false),
   introduceSync:adapter.introduceSync||(()=>false)
  })

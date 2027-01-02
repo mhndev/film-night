@@ -144,3 +144,7 @@ test('native catalog search uses the shared ranking, numeric aliases and typo ru
  assert.equal(results('RE 2')[0],'23927');assert.equal(results('TMNT 2014')[0],'20851');
  assert.equal(results('Live Die Repeat')[0],'17629')
 });
+test('Android hosts load media without cookies and Samsung keeps them',()=>{
+ for(const [target,expected] of [['android',false],['fireos',false],['samsung',true]])
+  assert.equal(runtime(target,target==='samsung'?{tizen:{}}:{}).api.mediaCookies,expected,target)
+});
