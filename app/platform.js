@@ -55,6 +55,7 @@ function createTVPlatform(adapter){
   exit:()=>adapter.exit(transport),
   hosted:!!adapter.hosted,
   mediaCookies:adapter.mediaCookies!==false,
+  picture:adapter.picture||(url=>url),shrinks:!!adapter.picture,
   animatePreview:adapter.animatePreview||(()=>false),
   introduceSync:adapter.introduceSync||(()=>false)
  })

@@ -24,17 +24,17 @@ function serve(path){
 }
 (async()=>{
  a.mock(serve);
- keys(40,39);assert(act().endsWith(':'+show));assert.match(d.querySelector('.rail h2').textContent,/06:11/);
+ keys(39);assert(act().endsWith(':'+show));assert.match(d.querySelector('#info').textContent,/06:11/);
  keys(13);await tick();assert.equal(a.screen,'player');assert.equal(a.current,'93');
  assert.equal(a.view.index,1);assert.equal(calls.length,2);assert.equal(calls[1],'/stream/93/20922/');
- assert.match(d.querySelector('#hud h2').textContent,/S3 E5.*Home/);
+ assert.match(d.querySelector('#hud').textContent,/Season 3, episode 5.*Home/);
  a.video.onloadedmetadata();assert.equal(a.video.currentTime,371.25);
  a.video.currentTime=401;keys(10009);assert.equal(a.screen,'');assert.equal(act(),'card:0-0:'+show);
  assert.equal(a.saved[show].at,401);
  keys(39,10252);await tick();assert.equal(a.current,'99');a.video.onloadedmetadata();
  assert.equal(a.video.currentTime,742);keys(10009);assert.equal(act(),'card:0-0:'+film);
  // Explicit season browsing must never be hijacked by Continue watching.
- a.details(show);keys(13);await tick();assert.equal(a.screen,'seasons');keys(10009,10009);
+ a.details(show);assert.equal(act(),'continueShow:'+show);keys(39,13);await tick();assert.equal(a.screen,'seasons');keys(10009,10009);
  a.mock(()=>series.replace('/stream/93/20922/',''));keys(39,13);await tick();
  assert.equal(a.screen,'seasons');assert(!a.video);assert.equal(a.saved[show].episode,'93');
  keys(10009,10009);a.mock(()=>'/stream/98/23989/');keys(37,13);await tick();
@@ -45,6 +45,9 @@ function serve(path){
  keys(13);await tick();a.video.onloadedmetadata();a.video.currentTime=0;a.video.onplaying();a.video.onpause();
  assert.match(d.querySelector('#wait').textContent,/start over/);assert(!d.querySelector('#wait').hidden);
  a.video.currentTime=2;keys(10009);assert.equal(a.saved[show].at,401);
+ // Resume on the title page returns to that page, not to Home.
+ a.details(show);keys(13);await tick();assert.equal(a.screen,'player');assert.equal(a.current,'93');
+ keys(10009);assert.equal(a.screen,'episodes');keys(10009,10009,10009);assert.equal(a.screen,'');
  let finish;a.mock(()=>new Promise(r=>finish=r));keys(13,10009);finish(series);await tick();
  assert.equal(a.screen,'');assert(!a.video);
  console.log('Verified one-click episode, cut, movie, timestamp, Back, regular browsing, unavailable versions, retry and cancellation');

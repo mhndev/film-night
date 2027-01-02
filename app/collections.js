@@ -561,35 +561,10 @@ async function findSequels(id,panel,previous){
 }
 
 function familyStrip(family,id){
- const compact=family.ids.length<=3;
  const cards=family.ids.map((v,index)=>{
-  const f=films[v];
-  const kind=family.mixed?(f.kind==='series'?'Show · ':'Film · '):'';
-  const art='<img src="'+safe(artFor(v))+'" alt="" data-film="'+v+'">';
-  return button('chapter:'+v,art+'<b>'+((family.offset||0)+index+1)+'</b><span>'+(compact?'<strong>'+safe(f.name)+'</strong>':'')+kind+safe(f.year)+'</span>',
+  const f=films[v],kind=family.mixed?(f.kind==='series'?'Show · ':'Film · '):'';
+  return button('chapter:'+v,'<img src="'+safe(artFor(v))+'" alt="" data-film="'+v+'"><b>'+((family.offset||0)+index+1)+'</b><span>'+kind+safe(f.year)+'</span>',
    'chapter'+(v===id?' current':''),f.name+' ('+f.year+')')
  }).join('');
- return '<section class="family'+(compact?' compact':'')+'"><h2>'+(family.playlist?'More from this list':'In this collection')+'<small data-label="'+(family.playlist?'List order':'Release order')+'"></small></h2><div class="chapterWindow"><div class="chapters">'+cards+'</div></div></section>'
-}
-function positionChapter(){
- const cards=$$('.chapter');
- if(!cards.length)return;
- const active=cards.findIndex(b=>b===document.activeElement);
- const current=cards.findIndex(b=>b.classList.contains('current'));
- const selected=active<0?current:active;
- const start=Math.max(0,Math.min(selected-3,cards.length-8));
- $('.saga').classList.toggle('choosing',active>=0);
- $('.chapters').style.transform='translateX('+(-start*9.25)+'vw)';
- const caption=$('.family small');
- caption.textContent=active<0?caption.dataset.label:films[cards[active].dataset.act.split(':')[1]].name
-}
-function moveChapter(dx,dy){
- const buttons=$$('#overlay button:not(:disabled)'),first=buttons.findIndex(b=>b.classList.contains('chapter'));
- if(mx<first){
-  if(dy>0){
-   const current=buttons.findIndex(b=>b.classList.contains('current'));
-   mx=current<buttons.length-1?current+1:current-1
-  }else mx=Math.max(0,Math.min(first-1,mx+dx))
- }else mx=dy<0?0:Math.max(first,Math.min(buttons.length-1,mx+dx));
- position()
+ return '<section class="titleRow"><h2>'+(family.playlist?'More from this list':'In this collection')+'<small>'+(family.playlist?'List order':'Release order')+'</small></h2><div class="track group">'+cards+'</div></section>'
 }

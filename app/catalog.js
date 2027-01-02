@@ -610,7 +610,7 @@ function reloadTitles(){
 }
 document.addEventListener('error',e=>{
  let el=e.target;
- if(el.tagName!=='IMG'||el.dataset.retry||el.classList.contains('sharpArt'))return;
+ if(el.tagName!=='IMG'||el.dataset.retry||el.dataset.wide||el.classList.contains('sharpArt'))return;
  const id=el.dataset.film||el.dataset.show;
  const film=films[id]||searchHints.get(id);
  if(el.dataset.film&&film){

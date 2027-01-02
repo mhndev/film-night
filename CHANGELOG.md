@@ -6,6 +6,25 @@
 - Add swipe, tap, wheel and mouse input, with on-screen Back and player buttons.
 - All 58 tests passed. Browsing and the silent test clip were checked on an Anker Nebula (D2431), an iPhone simulator, Android phone and TV emulators, and macOS. Sign-in and an online movie have not been tested on the phone and TV apps. iPad, Windows, Linux, the desktop installers and physical phones have not been tested.
 
+
+## Unreleased — Player buttons and episode row
+
+- Show Subtitles, Audio, Quality and Next episode as buttons under the timeline. Open them with Down or Up. Up no longer switches audio directly.
+- Press Down again during a series to choose another episode of the season. The version you are watching is kept unless the episode has its own saved position.
+- Keep the title's artwork on screen from Play until the first frame.
+- Show the time left and when the title ends. The buffered time and target are now under Load ahead in Quality.
+- All 60 tests and a debug Android build passed. The loading artwork, buttons, episode row, episode switching and loading Farsi subtitles were checked with online titles on an Anker Nebula P1. The new player has not been run on a Samsung TV.
+
+## Unreleased — Full-screen Home, side menu and title pages
+
+- Fill Home with artwork and details for the selected title. Browse one row at a time and open the menu with Left at the start of a row.
+- Give movies and shows a full-screen page. Show related titles under movies, and seasons with episode pictures, lengths, dates and summaries under shows.
+- Continue a series from its page with one press.
+- Shrink large pictures on Android and Fire OS and keep the smaller copies on the device.
+- Read a title's page quietly after a short stay, at most four a minute, and reuse it for Play.
+- Remove the sort shortcut from Home. Use the filters in Shows and Movies. Home keeps the same order.
+- All 56 tests, a debug Android build and random remote input in a desktop browser passed. Home, a movie page, a series page, picture shrinking and the start of one online episode were checked on an Anker Nebula P1. This layout has not been run on a Samsung TV or an emulator.
+
 ## Unreleased — Sign-in, playback and posters on Google TV
 
 - Open the site's sign-in page on Android, where the first-visit cookie could not be saved. Show a short reason when a page fails to load.

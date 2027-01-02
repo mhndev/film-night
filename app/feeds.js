@@ -91,7 +91,7 @@ function feedStatus(name){
 }
 function feedLabels(){
  if(modal)return;
- if(page===1)for(const el of $$('.feedCount'))el.textContent='← Sort · '+orderLabel(el.dataset.feed)+'    /    '+feedStatus(el.dataset.feed);
+ if(page===1)for(const el of $$('.feedCount'))el.textContent=orderLabel(el.dataset.feed)+'  ·  '+feedStatus(el.dataset.feed);
  if(page===3&&isMovieFeed(filters[filter])){
   const count=$('#showCount');
   if(count)count.textContent=feedStatus(filters[filter])+'    /    OK to sort · '+orderLabel(filters[filter])

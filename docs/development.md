@@ -26,7 +26,7 @@ For a quick layout test serve only the app directory. Keep the listener on loopb
 python3 -m http.server 8080 --bind 127.0.0.1 --directory app
 ```
 
-In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:9 viewport such as 1440 × 810. Use arrows, Enter and Escape. For screenshots of the player, open the blue face and select Test player. It is also available on the error panel when the website is offline. Close the preview and stop the server. No login is needed for these screens.
+In a clean browser profile open [the preview](http://127.0.0.1:8080/). Use a 16:9 viewport such as 1440 × 810. Use arrows, Enter and Escape. For screenshots of the player, open **Profile and settings** in the side menu and select Test player. It is also available on the error panel when the website is offline. Close the preview and stop the server. No login is needed for these screens.
 
 ## Source map
 

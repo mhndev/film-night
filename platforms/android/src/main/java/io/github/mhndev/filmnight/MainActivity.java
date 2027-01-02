@@ -46,6 +46,9 @@ public final class MainActivity extends Activity {
                         Posters.open(new File(getCacheDir(),"posters"),u.toString()));
                 if (!"appassets.androidplatform.net".equals(u.getHost())) return null;
                 if (!u.toString().startsWith(ORIGIN + "/")) return missing();
+                if (u.getEncodedPath().startsWith("/shrink/"))
+                    return new WebResourceResponse("image/jpeg",null,
+                        Posters.shrink(new File(getCacheDir(),"posters"),getAssets(),u.getEncodedPath()));
                 return asset(u.getPath().substring(1),r.getRequestHeaders().get("Range"));
             }
             @Override public void onPageFinished(WebView w, String address) {

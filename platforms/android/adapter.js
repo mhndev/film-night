@@ -3,6 +3,8 @@
 const tvPlatform=createTVPlatform({
  keys:{179:10252},
  mediaCookies:false,
+ // The app resizes large artwork before the page decodes it.
+ picture:(url,width)=>'/shrink/'+width+'/'+encodeURIComponent(url),
  connect(receive){
   let port;
   const queue=new Map();

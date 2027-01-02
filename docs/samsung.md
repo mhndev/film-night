@@ -79,7 +79,7 @@ The helper stages only the required runtime files and verifies their bytes and t
 ## 6. Verify and maintain
 
 1. Confirm Film Night opens, Back reaches Home and the remote can focus each button.
-2. Select the blue face in the top bar and **Test player**. The 30-second local clip is silent by design.
+2. Open **Profile and settings** in the side menu and select **Test player**. The 30-second local clip is silent by design.
 3. Play an authorized online title, sign in if prompted and check audio. Test a 10-second skip, a hold and Resume.
 4. Let the Mac sleep and start a different title. The app should still work.
 

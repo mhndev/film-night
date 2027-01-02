@@ -27,7 +27,7 @@ const url='/search/?s=better%20call%20saul';
  assert.equal(act(),'recommend:997715');
  assert.deepEqual(labels().slice(0,3).map(([_,badge])=>badge),['Spin-off','Site','Genre']);
  assert.equal(labels().length,12);assert(!a.films['997716']&&!a.films['997717']&&!a.films['997718']);
- a.action(act());assert.equal(act(),'play:997715');assert.match(d.activeElement.textContent,/Seasons/);
+ a.action(act());assert.equal(act(),'play:997715');assert.match(d.activeElement.textContent,/Episodes/);
  await a.similar();assert.equal(act(),'recommend:20922');assert.equal(labels()[0][1],'Original series');
  assert.equal(calls.filter(p=>p.startsWith('/search/')).length,1);
  a.back();assert.equal(act(),'similar');a.back();assert.equal(act(),'recommend:997715');a.back();assert.equal(act(),'similar');
