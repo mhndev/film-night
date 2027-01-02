@@ -41,7 +41,8 @@ function seriesModel(html,id,links){
  });
  siteNames(html,seasons);
  const imdb=clean(html).match(/https?:\/\/(?:www\.)?imdb\.com\/title\/(tt\d{5,12})\b/i)?.[1];
- return {id,imdb,seasons,index:Math.max(0,seasons.findIndex(s=>s.current>=0))}
+ const index=seasons.findIndex(s=>s.current>=0);
+ return {id,imdb,seasons,index:index<0?placeAfterWatched(id,seasons):index}
 }
 
 function episodeCount(s){return s.episodes.length+(s.episodes.length===1?' episode':' episodes')}
@@ -117,7 +118,7 @@ function positionSeason(){
 function episodeText(e,s){
  const v=e.versions[e.selected],p=bookmark(seriesView.id,v.key),resume=resumable(p),label=episodeLabel(s,e);
  return (e.title?'<small>'+label+'</small><strong dir="auto">'+safe(episodeName(s,e))+'</strong>':'<strong>'+label+'</strong>')+
-  (resume?'<span class="continue">Resume '+stamp(p.at)+'</span>':'')+(v.label?'<span class="cut">'+safe(v.label)+'</span>':'')
+  (resume&&p.at?'<span class="continue">Resume '+stamp(p.at)+'</span>':'')+(v.label?'<span class="cut">'+safe(v.label)+'</span>':'')
 }
 function episodeMarks(e){
  const key=e.versions[e.selected].key,p=bookmark(seriesView.id,key);
